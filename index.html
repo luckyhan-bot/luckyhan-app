@@ -122,6 +122,11 @@ td.px{color:var(--ink);font-weight:500}
 .split.hl .lw{color:var(--sub)}
 .split.hl small{font-weight:400;color:var(--sub)}
 .tool.sm{font-size:13px;padding:4px 10px}
+.pf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pfc{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--panel);color:var(--sub)}
+.pfc.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+.pfc input{margin:0;width:15px;height:15px;accent-color:var(--ink)}
+.secl{font-size:11.5px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:2px;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 14px}
 .chip{font-size:13px;font-weight:500;border-radius:8px;padding:4px 9px;background:var(--panel);border:1px solid var(--line);color:var(--sub)}
 .chip.up{background:var(--buy-soft);border-color:transparent;color:var(--buy)}
@@ -276,6 +281,13 @@ const gIndex = k => DATA.groups.indexOf(k);
 const gSum = (s, g) => Math.round(g.inv.reduce((a, i) => a + (s.v[i] || 0), 0) * 10) / 10;
 const gStreak = (s, g) => (s.s || [])[gIndex(g.k)] || 0;
 const streakText = n => !n ? "연속 기록 없음" : `${Math.abs(n)}일 연속 ${n > 0 ? "매수" : "매도"}`;
+// 60·120일선 가격 (있으면 숫자로)
+function ma60120(s){
+  const m = (s && s.m) || [];
+  if (m[2] && m[3]) return `60일선 <b>${num(m[2], 0)}원</b> · 120일선 <b>${num(m[3], 0)}원</b>`;
+  if (m[2]) return `60일선 <b>${num(m[2], 0)}원</b>`;
+  return "60·120일선";
+}
 const SG_TXT = {
   B1: "매수 1원칙 · 5일선 위 주도주",
   B2: "매수 2원칙 · 5~20일선 사이 눌림목",
@@ -327,7 +339,7 @@ function sgLine(s){
   let arl = "";
   if (g[0] === "B" && s.a) arl = s.a > 0
     ? `<br>${Math.abs(s.a) === 1 ? "정배열(5>10>20>60>120)" : "20일선이 60일선 위"}: 큰 흐름과 같은 방향이에요.`
-    : `<br>${Math.abs(s.a) === 1 ? "역배열" : "20일선이 60일선 아래"}: 위에 60·120일선 저항이 남아 있어 단기 반등일 수 있어요.`;
+    : `<br>${Math.abs(s.a) === 1 ? "역배열" : "20일선이 60일선 아래"}: 위에 ${ma60120(s)} 저항이 남아 있어 단기 반등일 수 있어요.`;
   let syn = "";
   if (s.sec && g[0] === "B") syn = s.sy ? `<br>🔥 ${esc(s.sec)} 업종이 같이 오르는 날이에요 (업종 동조화).`
                                        : `<br>업종(${esc(s.sec)})은 같이 움직이지 않아요. 혼자 오른 거면 단발성일 수 있어요.`;
@@ -872,6 +884,28 @@ function bindSectors(){
   document.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => openSector(+b.dataset.sec, b.dataset.secsrc));
 }
 
+// 외국인 반도체 매도 체크 (앱 반도체 업종 합계, 같은 시간대 과거와 비교)
+function semiCard(){
+  const x = DATA && DATA.semi;
+  if (!x) return "";
+  const slotName = {"11": "11시대", "14": "장중(오후)", "16": "장 마감 직후", "19": "저녁 최종"}[x.slot] || "";
+  const sell = x.f < 0;
+  const strong = sell && x.rank && x.days >= 5 && x.rank <= Math.max(3, Math.ceil(x.days * 0.15));
+  const verdict = !sell ? "외국인 순매수 → 매도 압력 없음"
+    : strong ? "⚠️ 강한 매도: 과거 같은 시간대 상위권이에요. 이런 날은 장 끝까지 더 파는 경우가 많았어요."
+    : "약한 매도 → 큰 하락 압력은 아니에요";
+  const tops = (x.tops || []).filter(t => t[1] < 0).slice(0, 3).map(t =>
+    `<div class="split" style="margin-left:0">${+t[0].slice(4, 6)}/${+t[0].slice(6)} 외국인 <b class="down">${num(t[1], 0)}억</b> (업종 ${pctFmt(t[2])})${t[3] != null && x.slot !== "19" ? ` → 마감 ${num(t[3], 0)}억, ${pctFmt(t[4])}` : ""}${t[0] === DATA.date.replace(/-/g, "") ? " ◀ 오늘" : ""}</div>`).join("");
+  return `<div class="sec">외국인 반도체 체크 <span class="munit">${x.at} · ${slotName}</span></div>
+    <div class="mcard">
+      <div class="mhead"><span class="mn">반도체 업종 외국인</span><span class="mv ${cls(x.f)}">${x.f > 0 ? "+" : ""}${num(x.f, 0)}억</span></div>
+      <div class="split" style="margin-left:0">기관 <b class="${cls(x.i)}">${x.i > 0 ? "+" : ""}${num(x.i, 0)}억</b> · 개인 <b class="${cls(x.p)}">${x.p > 0 ? "+" : ""}${num(x.p, 0)}억</b> · 업종 <b class="${cls(x.chg)}">${pctFmt(x.chg)}</b></div>
+      ${sell && x.rank ? `<div class="split" style="margin-left:0">같은 시간대 매도 <b>${x.rank}위</b> / ${x.days}일</div>` : ""}
+      <div class="split" style="margin-left:0;font-weight:700;color:${strong ? "var(--sell)" : "var(--ink)"}">${verdict}</div>
+      ${tops ? `<div class="split" style="margin-left:0;margin-top:6px"><b>같은 시간대 매도 상위</b></div>${tops}` : ""}
+      <div class="mnote">앱 반도체 업종 ${x.cnt}종목(삼성전자·SK하이닉스 등) 합계예요. 실행할 때마다 기록이 쌓여서, 시간대별 순위는 처음 몇 주는 비교할 날이 적어요.</div>
+    </div>`;
+}
 function renderMacro(){
   if (!MACRO){ $("view").innerHTML = `<div class="panel" style="margin-top:12px"><div class="empty">매크로 자료가 아직 없어요. Actions에서 daily를 실행하면 생겨요.</div></div>`; return; }
   const ranges = [[21, "1개월"], [63, "3개월"], [126, "6개월"]];
@@ -886,6 +920,7 @@ function renderMacro(){
     <div class="top-tools"><p class="gdesc">일봉 차트</p>
       ${ranges.map(([n, t]) => `<button type="button" class="tool ${RANGE === n ? "on" : ""}" data-range="${n}">${t}</button>`).join("")}</div>
     <div class="sec">지수</div>${sec("지수")}
+    ${semiCard()}
     ${sectorSection("d")}
     <div class="sec">금리 · 원자재 · 코인</div>${sec("매크로")}${cdCard(MACRO.cd)}
     <div class="sec">시장 심리</div>${fgCard(MACRO.fg)}${hyCard(MACRO.hy)}
@@ -947,24 +982,51 @@ function hasWarn(s){
   const g = normG(s.g);
   return g && g[0] === "B" && gStreak(s, GROUPS[1]) <= -3;
 }
+// 오늘 후보 업종 필터 (이 폰에 저장)
+const PICK_DEF = ["반도체", "로봇", "전력/에너지", "데이터센터", "광통신", "원자력", "2차전지"];
+const PKEY = "pickfilter-v2";
+let PICKF = null;
+try { const v = JSON.parse(localStorage.getItem(PKEY)); if (Array.isArray(v)) PICKF = v; } catch (e) {}
+if (!PICKF) PICKF = PICK_DEF.slice();
+const savePickF = () => { try { localStorage.setItem(PKEY, JSON.stringify(PICKF)); } catch (e) {} };
+const OTHER = "기타(업종 없음)";
+function pickSecOk(s){
+  const ss = s.secs || (s.sec ? s.sec.split("·") : []);
+  if (!ss.length) return PICKF.includes(OTHER);
+  return ss.some(n => PICKF.includes(n));
+}
+// 성적표(12/1) 기준 우선순위: 정배열 매수② → 매수①★ → 정배열 매수②★ → 나머지 → 약한 신호(역배열 매수②, ★ 없는 역배열 매수①)
+function pickTier(s){
+  const g = normG(s.g), up = (s.a || 0) > 0, dn = (s.a || 0) < 0;
+  if (g[1] === 2 && !g[4] && up) return 0;
+  if (g[1] === 1 && g[4]) return 1;
+  if (g[1] === 2 && g[4] && up) return 2;
+  if ((g[1] === 2 && dn) || (g[1] === 1 && !g[4] && dn)) return 4;
+  return 3;
+}
+const weakPick = s => pickTier(s) === 4;
 function pickList(){
-  const rank = g => (g[1] === 1 ? 0 : 2) + (g[4] ? 0 : 1);   // ①★ → ① → ②★ → ②
   return Object.entries(DATA.stocks)
-    .filter(([c, s]) => { const g = normG(s.g); return g && g[0] === "B" && (g[1] === 1 || g[1] === 2) && !hasWarn(s); })
-    .sort((a, b) => rank(normG(a[1].g)) - rank(normG(b[1].g))
-      || (((b[1].a || 0) > 0) - ((a[1].a || 0) > 0))
+    .filter(([c, s]) => { const g = normG(s.g); return g && g[0] === "B" && (g[1] === 1 || g[1] === 2) && !hasWarn(s) && pickSecOk(s); })
+    .sort((a, b) => pickTier(a[1]) - pickTier(b[1])
       || ((b[1].sy || 0) - (a[1].sy || 0))
       || ((b[1].p || [0, 0, 0])[2] - (a[1].p || [0, 0, 0])[2]))
     .slice(0, 20).map(([c]) => c);
+}
+function pickFilterBar(){
+  const names = [...new Set([...PICK_DEF, ...((DATA.sectors || []).map(x => x.n))])];
+  names.push(OTHER);
+  return `<div class="pf">${names.map(n => `<label class="pfc ${PICKF.includes(n) ? "on" : ""}"><input type="checkbox" data-pf="${esc(n)}" ${PICKF.includes(n) ? "checked" : ""}>${esc(n)}</label>`).join("")}
+    <button type="button" class="tool sm" id="pfreset">AI 관련만</button><button type="button" class="tool sm" id="pfall">전체</button></div>`;
 }
 function sigRow(c, i){
   const s = DATA.stocks[c]; if (!s) return "";
   const p = s.p || [0, 0, 0], g = normG(s.g) || [];
   const dpct = g[3] && p[0] ? (1 - g[3] / p[0]) * 100 : 0;
   const dist = dpct ? ` (−${dpct.toFixed(1)}%)${dpct > 5 ? ` · −5% 선 ${num(Math.round(p[0] * 0.95), 0)}원` : ""}` : "";
-  const arNote = (s.a || 0) < 0 ? `<br><span style="color:var(--sell)">역배열: 위에 60·120일선 저항이 남아 있어요</span>` : "";
-  return `<div class="row" data-code="${c}"><div class="top">
-    <span class="rank">${i + 1}</span><span class="name">${arBadge(s)}${esc(s.n)}${sgBadge(s)}${s.sy ? '<span class="syn">업종↑</span>' : ""}</span>
+  const arNote = (s.a || 0) < 0 ? `<br><span style="color:var(--sell)">역배열: 위에 ${ma60120(s)} 저항이 남아 있어요</span>` : "";
+  return `<div class="row" data-code="${c}"${weakPick(s) ? ' style="opacity:.55"' : ""}><div class="top">
+    <span class="rank">${i + 1}</span><span class="name">${arBadge(s)}${esc(s.n)}${sgBadge(s)}${s.sy ? '<span class="syn">업종↑</span>' : ""}${s.sec ? `<span class="secl">${esc(s.sec)}</span>` : ""}</span>
     <span class="amt ${cls(p[1])}">${pctFmt(p[1])}</span></div>
     <div class="split" style="margin-left:30px">${esc(g[2] || "")}<br><b>가격 ${num(p[0], 0)}원</b>${g[3] ? ` · 손절 ${Number(g[3]).toLocaleString("ko-KR")}원${dist}` : ""} · 거래대금 ${num(p[2], 0)}억${tvRatio(p)}${arNote}</div></div>`;
 }
@@ -977,10 +1039,12 @@ function renderPick(){
   const rest = m && !m.ok
     ? `<div class="panel"><div class="empty">오늘은 해외 분위기가 우호적이 아니라 <b>쉬어가는 날</b>이에요. 아래는 참고만 하세요.</div></div>` : "";
   return `${moodLine}${rest}
-    <div class="panel" style="margin-top:8px">${list.map(sigRow).join("") || '<div class="empty">오늘은 조건에 맞는 후보가 없어요. 쉬어가는 날이에요.</div>'}</div>
+    ${pickFilterBar()}
+    <div class="panel" style="margin-top:8px">${list.map(sigRow).join("") || '<div class="empty">고른 업종에서 조건에 맞는 후보가 없어요. 위에서 업종을 더 체크해 보세요.</div>'}</div>
     <p class="note"><b>오늘 후보 조건</b><br>
-    저녁체크 '우호적' + 매수①★ → 매수① → 매수②★ → 매수② 순서 + 외국인 연속 매도 경고 없는 종목<br>
-    같은 등급 안에서는 정배열 → 업종 동반 강세 → 거래대금 순서예요<br>
+    저녁체크 '우호적' + 외국인 연속 매도 경고 없는 매수①·② 종목 중 위에서 체크한 업종만<br>
+    순서(성적표 기준): <b>정배열 매수②</b> → 매수①★ → 정배열 매수②★ → 나머지 → <span style="opacity:.55">약한 신호(역배열 매수②, ★ 없는 역배열 매수①)</span><br>
+    같은 순위 안에서는 업종 동반 강세 → 거래대금 순서예요<br>
     괄호 안 %는 지금 가격에서 손절가까지 거리예요. 이만큼 손실을 감수할 수 있을 때만 들어가세요.<br>
     '평소의 ○%'는 오늘 거래대금이 최근 20일 평균의 몇 %인지예요. 200% 넘으면 빨간색이에요.</p>`;
 }
@@ -1083,42 +1147,54 @@ function renderMorningTab(){
 }
 const PERF_NAME = {B1: "매수①", "B1★": "매수①★", B2: "매수②", "B2★": "매수②★", B3: "매수③", "B3★": "매수③★",
   S1: "매도①", S2: "매도②", W1: "주의(윗꼬리)", W2: "주의(박스권)", W3: "주의(20일선 저항·보조)", "W3★": "주의(20일선 저항·보조)★", L3: "바닥관찰", "L3★": "바닥관찰★"};
+// 승률: 보합(다음 날 ±1% 안쪽) 제외. 예전 기록(win만 있는 형식)도 처리
+function perfWin(t){
+  if (t.lose == null) return {w: Math.round(t.win / t.n * 100), base: t.n, flat: 0};
+  const base = t.win + t.lose;
+  return {w: base ? Math.round(t.win / base * 100) : null, base, flat: t.flat || 0};
+}
+const PERF_ORDER = ["B1★", "B1", "B2★", "B2", "B3★", "B3", "L3★", "L3", "S1", "S2", "W1", "W2", "W3★", "W3"];
+function perfRow(label, t, k){
+  const pw = perfWin(t), up = /^[BL]/.test(k);
+  const r5 = up ? t.r5 : -t.r5;    // 방향 맞춘 5일 뒤 (매도·주의는 내릴수록 +)
+  return `<tr><td>${label}</td><td class="px">${t.n}</td>
+    <td class="${pw.w == null ? "" : pw.w >= 50 ? "up" : "down"}">${pw.w == null ? "–" : pw.w + "%"}<br><small class="munit">${t.win}/${pw.base}</small></td>
+    <td class="px">${pw.flat}</td><td class="${cls(r5)}">${pctFmt(r5)}</td>
+    <td>${k.startsWith("B") ? Math.round(t.stop / t.n * 100) + "%" : "–"}</td></tr>`;
+}
+const PERF_HEAD = `<thead><tr><th>신호</th><th>건수</th><th>맞음</th><th>보합</th><th>5일 뒤</th><th>손절</th></tr></thead>`;
 function perfArTable(){
   const sa = (PERF && PERF.stats_ar) || {};
-  const keys = ["B1|정", "B1|역", "B2|정", "B2|역", "B3|정", "B3|역"].filter(k => sa[k]);
-  if (!keys.length) return "";
-  const rows = keys.map(k => {
-    const t = sa[k], win = Math.round(t.win / t.n * 100), [b, ar] = k.split("|");
-    return `<tr><td>${PERF_NAME[b]} <span class="ar ${ar === "정" ? "up" : "down"}">${ar}</span></td><td class="px">${t.n}</td>
-      <td class="${win >= 50 ? "up" : "down"}">${win}%</td><td class="${cls(t.r1)}">${pctFmt(t.r1)}</td><td class="${cls(t.r5)}">${pctFmt(t.r5)}</td>
-      <td>${Math.round(t.stop / t.n * 100)}%</td></tr>`;
-  }).join("");
-  return `<div class="sec">배열별 매수 신호 성적</div>
-    <div class="tbl"><table><thead><tr><th>신호</th><th>건수</th><th>맞음</th><th>다음날</th><th>5일 뒤</th><th>손절</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="note">같은 매수 신호라도 정배열(20일선이 60일선 위)과 역배열일 때 결과가 다른지 비교해요.</p>`;
+  const rows = [];
+  PERF_ORDER.forEach(k => ["정", "역"].forEach(ar => {
+    const t = sa[k + "|" + ar] || (k.startsWith("B") && !k.includes("★") ? null : null);
+    if (t) rows.push(perfRow(`${PERF_NAME[k]} <span class="ar ${ar === "정" ? "up" : "down"}">${ar}</span>`, t, k));
+  }));
+  // 예전 형식(B1|정)도 표시
+  if (!rows.length) ["B1|정", "B1|역", "B2|정", "B2|역", "B3|정", "B3|역"].filter(k => sa[k]).forEach(k => {
+    const [b, ar] = k.split("|"); rows.push(perfRow(`${PERF_NAME[b]} <span class="ar ${ar === "정" ? "up" : "down"}">${ar}</span>`, sa[k], b));
+  });
+  if (!rows.length) return "";
+  return `<div class="sec">정배열 · 역배열 나눠 보기</div>
+    <div class="tbl"><table>${PERF_HEAD}<tbody>${rows.join("")}</tbody></table></div>
+    <p class="note">같은 신호라도 정배열(20일선이 60일선 위)과 역배열일 때 결과가 다른지 비교해요.</p>`;
 }
 function renderPerf(){
   if (!PERF || !Object.keys(PERF.stats).length)
     return `<div class="panel"><div class="empty">아직 채점할 기록이 없어요. 저녁 확정 신호가 쌓이면 다음 날부터 채워져요.</div></div>`;
-  const order = ["B1★", "B1", "B2★", "B2", "B3★", "B3", "L3★", "L3", "S1", "S2", "W1", "W2", "W3★", "W3"];
-  const rows = order.filter(k => PERF.stats[k]).map(k => {
-    const t = PERF.stats[k], win = Math.round(t.win / t.n * 100);
-    return `<tr><td>${PERF_NAME[k]}</td><td class="px">${t.n}</td><td class="${win >= 50 ? "up" : "down"}">${win}%</td>
-      <td class="${cls(t.r1)}">${pctFmt(t.r1)}</td><td class="${cls(t.r5)}">${pctFmt(t.r5)}</td>
-      <td>${k.startsWith("B") ? Math.round(t.stop / t.n * 100) + "%" : "–"}</td></tr>`;
-  }).join("");
+  const rows = PERF_ORDER.filter(k => PERF.stats[k]).map(k => perfRow(PERF_NAME[k], PERF.stats[k], k)).join("");
   const rec = PERF.recent.slice(0, 40).map(r => {
-    const [d, c, name, typ, n, star, reason, r1, r5, mh, ml, hit, nd, ar] = r;
-    const ok = (typ === "B" || typ === "L") ? r1 > 0 : r1 < 0;
+    const [d, c, name, typ, n, star, reason, r1, r5, mh, ml, hit, nd, ar, res0] = r;
+    const res = res0 != null ? res0 : (Math.abs(r1) < 1 ? 0 : (((typ === "B" || typ === "L") ? r1 > 0 : r1 < 0) ? 1 : -1));
     const lab = typ === "B" ? `매수${CIRC[n] || ""}${star ? "★" : ""}` : typ === "S" ? `매도${CIRC[n] || ""}` : typ === "L" ? "바닥관찰" : "주의";
     return `<div class="row" data-code="${c}"><div class="top">
       <span class="rank" style="width:42px">${d.slice(4, 6)}/${d.slice(6)}</span><span class="name">${arBadge({a: ar || 0})}<span class="sg ${typ === "B" ? "b" : typ === "S" ? "s" : typ === "L" ? "l" : "w"}" style="margin:0 6px 0 0">${lab}</span>${esc(name)}</span>
-      <span class="amt ${ok ? "up" : "down"}" style="font-size:14px">${ok ? "맞음" : "틀림"}</span></div>
+      <span class="amt ${res > 0 ? "up" : res < 0 ? "down" : "zero"}" style="font-size:14px">${res > 0 ? "맞음" : res < 0 ? "틀림" : "보합"}</span></div>
       <div class="split" style="margin-left:42px">다음 날 ${pctFmt(r1)} · ${nd}일 뒤 ${pctFmt(r5)} · 최고 ${pctFmt(mh)} / 최저 ${pctFmt(ml)}${hit ? " · 손절가 닿음" : ""}</div></div>`;
   }).join("");
   return `<div class="munit" style="margin:10px 2px 6px">${shortDate(PERF.at)} ${PERF.at.slice(11)} 채점</div>
-    <div class="tbl"><table><thead><tr><th>신호</th><th>건수</th><th>맞음</th><th>다음날</th><th>5일 뒤</th><th>손절</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="note">'맞음'은 매수·바닥관찰 신호면 다음 날 올랐을 때, 매도·주의 신호면 다음 날 내렸을 때예요. 다음날·5일 뒤는 신호 날 종가에서 산 것으로 친 평균 수익률이에요. 손절은 5일 안에 손절가에 닿은 비율이에요.</p>
+    <div class="tbl"><table>${PERF_HEAD}<tbody>${rows}</tbody></table></div>
+    <p class="note">'맞음'은 매수·바닥관찰 신호면 다음 날 <b>+1% 이상</b>, 매도·주의 신호면 <b>−1% 이하</b>일 때예요. ±1% 안쪽은 <b>보합</b>으로 승률에서 빼요(거래비용을 빼면 의미 없는 움직임). 5일 뒤는 신호 날 종가 기준 평균이고, 매도·주의는 내릴수록 +로 계산해서 모든 신호가 +면 잘 맞은 거예요. 손절은 5일 안에 손절가에 닿은 비율이에요.</p>
     ${perfArTable()}
     <div class="sec">최근 신호 채점</div>
     <div class="panel">${rec || '<div class="empty">채점된 신호가 아직 없어요.</div>'}</div>
@@ -1157,6 +1233,15 @@ function renderSig(){
     음봉은 종가가 시가보다 낮을 때만 인정해요. 신호는 매일 새로 계산해서, 다음 날 조건이 풀리면 사라져요.<br>
     ★ 외국인·기관이 사고 개인이 판 날(손바뀜). <span class="syn">업종↑</span> 같은 업종이 함께 오르는 날(업종 동조화). 시초가 30분 법칙은 '아침 체크' 탭에서 봐요. 참고용이에요.</p>`;
   document.querySelectorAll("[data-sgside]").forEach(b => b.onclick = () => { SGSIDE = b.dataset.sgside; renderSig(); });
+  document.querySelectorAll("[data-pf]").forEach(el => el.onchange = () => {
+    const n = el.dataset.pf;
+    PICKF = el.checked ? [...new Set([...PICKF, n])] : PICKF.filter(x => x !== n);
+    savePickF(); renderSig();
+  });
+  const pr = document.getElementById("pfreset");
+  if (pr) pr.onclick = () => { PICKF = PICK_DEF.slice(); savePickF(); renderSig(); };
+  const pa = document.getElementById("pfall");
+  if (pa) pa.onclick = () => { PICKF = [...new Set([...PICK_DEF, ...((DATA.sectors || []).map(x => x.n)), OTHER])]; savePickF(); renderSig(); };
 }
 
 // ---------- 탭 ----------

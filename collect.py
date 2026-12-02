@@ -37,7 +37,8 @@ MACRO_DAYS = 200   # 달력 기준 보관 기간
 
 # 국내 업종(섹터) 구성 — 대표 종목을 직접 정해 둠 (빠진 종목·코드 오류는 자동으로 건너뜀)
 SECTORS = [
-    ("반도체", ["005930", "000660", "042700", "403870", "058470", "039030", "240810", "000990", "095340", "357780"]),
+    ("반도체", ["005930", "000660", "042700", "403870", "058470", "039030", "240810", "000990", "095340", "357780",
+               "399720", "200710", "094360", "432720"]),   # AI 칩 설계: 가온칩스·에이디테크놀로지·칩스앤미디어·퀄리타스반도체
     ("전력/에너지", ["034020", "267260", "010120", "298040", "103590", "000500", "015760", "006260", "001440", "052690"]),
     ("바이오", ["207940", "068270", "196170", "000100", "128940", "326030", "141080", "028300", "145020", "302440"]),
     ("IT/플랫폼", ["035420", "035720", "018260", "259960", "036570", "251270", "323410", "377300", "181710", "293490"]),
@@ -46,7 +47,11 @@ SECTORS = [
     ("소비재", ["066570", "003230", "090430", "051900", "097950", "271560", "033780", "004370", "192820", "161890"]),
     ("인프라/건설", ["028260", "000720", "006360", "047040", "375500", "028050", "294870", "002380"]),
     ("기계", ["000150", "241560", "267270", "454910", "112610"]),
-    ("로봇", ["277810", "454910", "232680", "108490", "058610", "117730"]),
+    ("로봇", ["277810", "454910", "232680", "108490", "058610", "117730",
+             "030530", "000150", "437730", "090710", "056080", "090360", "388720", "160190", "079370"]),
+    ("데이터센터", ["001440", "000500", "006260", "053080", "119850", "298040", "267260", "178320", "007660"]),
+    ("광통신", ["010170", "046970", "138080", "050890", "230240", "069540", "056360"]),
+    ("원자력", ["034020", "052690", "051600", "032820", "083650", "105840", "006910", "094820"]),
     ("금융", ["105560", "055550", "086790", "316140", "138040", "032830", "000810", "024110", "071050", "006800"]),
     ("자동차", ["005380", "000270", "012330", "086280", "011210", "204320", "018880"]),
     ("조선/해운", ["329180", "009540", "042660", "010140", "011200", "010620", "017960", "028670"]),
@@ -702,6 +707,10 @@ def run_flows():
         cl = [bars[d][code][3] for d in ma_days if code in bars.get(d, {})]
         if len(cl) >= 20:
             s["m"] = [round(sum(cl[-5:]) / 5), round(sum(cl[-20:]) / 20)]   # 5일선, 20일선 (보유 종목 점검용)
+            if len(cl) >= 60:
+                s["m"].append(round(sum(cl[-60:]) / 60))                     # 60일선
+            if len(cl) >= 120:
+                s["m"].append(round(sum(cl[-120:]) / 120))                   # 120일선
         # 손절 기준③: 최근 20거래일 안에서 가장 가까운 장대양봉(몸통 4% 이상)의 몸통 절반
         for d in reversed(ma_days[-20:]):
             b = bars.get(d, {}).get(code)
@@ -784,10 +793,14 @@ def run_flows():
         sectors.append({"n": name, "tv": round(tv_sum), "chg": round(chg, 2), "up": up, "cnt": len(mem),
                         "strong": 1 if strong else 0, "codes": top})
         for c in mem:
-            stocks[c]["sec"] = name
+            secs_c = stocks[c].setdefault("secs", [])     # 여러 업종에 속하면 모두 기록 (예: 기계·로봇)
+            if name not in secs_c:
+                secs_c.append(name)
+            stocks[c]["sec"] = "·".join(secs_c)
             if strong:
                 stocks[c]["sy"] = 1
     sectors.sort(key=lambda x: -x["tv"])
+    semi = build_semi(stocks, today)
     print("업종", len(sectors), "개, 동반 강세:", [x["n"] for x in sectors if x["strong"]])
 
     # 저녁 확정 자료일 때만 오늘 신호를 기록하고 성적표 갱신
@@ -829,6 +842,7 @@ def run_flows():
         "lists": lists,
         "sig": sig,
         "sectors": sectors,
+        "semi": semi,
     })
 
     for old in ("history.json", "detail.json"):   # 예전 방식 파일 정리
@@ -836,6 +850,66 @@ def run_flows():
         if os.path.exists(p):
             os.remove(p)
     print("수급 완료", today, len(stocks), "종목")
+
+
+PERF_FLAT = 1.0   # 성적표: 다음 날 ±1% 안쪽은 보합
+SEMI_FILE = "semi.json"   # 반도체 업종 외국인 수급 기록 (실행 시간대별)
+
+
+def semi_slot(hm):
+    """실행 시각을 비교용 시간대로 묶기"""
+    if hm < "1300":
+        return "11"
+    if hm < "1600":
+        return "14"
+    if hm < "1800":
+        return "16"
+    return "19"
+
+
+def build_semi(stocks, today):
+    """반도체 업종(앱 업종 목록) 외국인·기관·개인 순매수 합계 + 과거 같은 시간대와 비교한 순위"""
+    try:
+        codes = dict(SECTORS)["반도체"]
+        mem = [c for c in codes if c in stocks and stocks[c].get("v") and stocks[c].get("p")]
+        if not mem:
+            return None
+        f = round(sum(stocks[c]["v"][4] for c in mem))
+        i = round(sum(stocks[c]["v"][3] for c in mem))
+        p = round(sum(stocks[c]["v"][5] for c in mem))
+        tv = sum(stocks[c]["p"][2] for c in mem)
+        chg = round(sum(stocks[c]["p"][1] * stocks[c]["p"][2] for c in mem) / tv, 2) if tv else 0
+        now = kst_now()
+        live = today == now.strftime("%Y%m%d")
+        slot = semi_slot(now.strftime("%H%M")) if live else "19"
+        hist = load(SEMI_FILE, {})
+        if os.path.isdir(DAYS_DIR):     # 처음엔 날짜별 파일로 지난날 장 마감 값을 채워 둠
+            for fn in sorted(os.listdir(DAYS_DIR)):
+                d = fn[:-5]
+                if not fn.endswith(".json") or d >= today or "19" in hist.get(d, {}):
+                    continue
+                rec = load(os.path.join("days", fn), {})
+                rows = [rec[c] for c in codes if c in rec and rec[c][1] is not None]
+                if rows:
+                    hist.setdefault(d, {})["19"] = [round(sum(r[6] for r in rows)), round(sum(r[5] for r in rows)),
+                                                    round(sum(r[7] for r in rows)), round(sum(r[1] for r in rows) / len(rows), 2)]
+        hist.setdefault(today, {})[slot] = [f, i, p, chg]
+        keep = sorted(hist)[-90:]
+        hist = {d: hist[d] for d in keep}
+        save(SEMI_FILE, hist)
+        same = [(d, v[slot]) for d, v in hist.items() if slot in v]
+        same.sort(key=lambda x: x[1][0])               # 외국인 순매도가 큰(가장 마이너스) 순서
+        rank = next((k + 1 for k, (d, _) in enumerate(same) if d == today), None)
+        tops = []
+        for d, v in same[:5]:
+            fin = hist[d].get("19") or hist[d].get("16")
+            tops.append([d, v[0], v[3], fin[0] if fin and d != today else None, fin[3] if fin and d != today else None])
+        print("반도체 외국인", f, "억, 순위", rank, "/", len(same))
+        return {"at": now.strftime("%H:%M") if live else "장 마감", "slot": slot, "f": f, "i": i, "p": p, "chg": chg,
+                "rank": rank, "days": len(same), "tops": tops, "cnt": len(mem)}
+    except Exception as e:
+        print("반도체 외국인 체크 건너뜀", e)
+        return None
 
 
 def build_perf(bars, ma_days, today):
@@ -862,24 +936,27 @@ def build_perf(bars, ma_days, today):
             mh = (max(b[1] for b in bs) / entry - 1) * 100
             ml = (min(b[2] for b in bs) / entry - 1) * 100
             hit_stop = 1 if (stop and min(b[2] for b in bs) <= stop) else 0
-            right = (r1 > 0) if typ in ("B", "L") else (r1 < 0)
+            # 채점: 다음 날 ±1% 안쪽은 보합(승률에서 제외), 그보다 맞는 방향이면 맞음
+            up = typ in ("B", "L")
+            if abs(r1) < PERF_FLAT:
+                res = 0
+            else:
+                res = 1 if ((r1 > 0) if up else (r1 < 0)) else -1
             key = f"{typ}{n}" + ("★" if star else "")
-            st = stats.setdefault(key, {"n": 0, "win": 0, "r1": 0.0, "r5": 0.0, "stop": 0})
-            st["n"] += 1
-            st["win"] += 1 if right else 0
-            st["r1"] += r1
-            st["r5"] += r5
-            st["stop"] += hit_stop
-            if typ == "B" and ar:
-                ka = f"B{n}|" + ("정" if ar > 0 else "역")
-                sa = stats_ar.setdefault(ka, {"n": 0, "win": 0, "r1": 0.0, "r5": 0.0, "stop": 0})
-                sa["n"] += 1
-                sa["win"] += 1 if right else 0
-                sa["r1"] += r1
-                sa["r5"] += r5
-                sa["stop"] += hit_stop
+            keys = [(stats, key)]
+            if ar:
+                keys.append((stats_ar, key + "|" + ("정" if ar > 0 else "역")))
+            for tbl, k in keys:
+                st = tbl.setdefault(k, {"n": 0, "win": 0, "lose": 0, "flat": 0, "r1": 0.0, "r5": 0.0, "stop": 0})
+                st["n"] += 1
+                st["win"] += 1 if res == 1 else 0
+                st["lose"] += 1 if res == -1 else 0
+                st["flat"] += 1 if res == 0 else 0
+                st["r1"] += r1
+                st["r5"] += r5
+                st["stop"] += hit_stop
             recent.append([d, code, name, typ, n, star, reason, round(r1, 2), round(r5, 2),
-                           round(mh, 2), round(ml, 2), hit_stop, len(bs), ar])
+                           round(mh, 2), round(ml, 2), hit_stop, len(bs), ar, res])
     for st in list(stats.values()) + list(stats_ar.values()):
         st["r1"] = round(st["r1"] / st["n"], 2)
         st["r5"] = round(st["r5"] / st["n"], 2)
