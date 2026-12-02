@@ -906,22 +906,29 @@ const EKEY = "ev-v1";
 let EVENTS = [];
 try { EVENTS = JSON.parse(localStorage.getItem(EKEY)) || []; } catch (e) { EVENTS = []; }
 function saveEvents(){ try { localStorage.setItem(EKEY, JSON.stringify(EVENTS)); } catch (e) {} }
+// 브리핑에서 자동으로 넣는 공용 일정(events.json). 지우면 이 폰에서만 숨김.
+const EVHKEY = "ev-hide-v1";
+let SHARED_EV = [], EVHIDE = [];
+try { EVHIDE = JSON.parse(localStorage.getItem(EVHKEY)) || []; } catch (e) { EVHIDE = []; }
+function saveHide(){ try { localStorage.setItem(EVHKEY, JSON.stringify(EVHIDE)); } catch (e) {} }
 function eventsCard(){
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const lim = new Date(Date.now() + 9 * 3600e3 + 8 * 86400e3).toISOString().slice(0, 10);
   EVENTS = EVENTS.filter(e => e.d >= today);
-  const list = EVENTS.filter(e => e.d <= lim).sort((a, b) => a.d < b.d ? -1 : 1);
+  const mine = EVENTS.map(e => ({...e}));
+  const shared = SHARED_EV.filter(e => e && e.d && e.t && !EVHIDE.includes(e.d + "|" + e.t) && !EVENTS.some(x => x.d === e.d && x.t === e.t)).map(e => ({...e, s: 1}));
+  const list = mine.concat(shared).filter(e => e.d >= today && e.d <= lim).sort((a, b) => a.d < b.d ? -1 : 1);
   const DOW = "일월화수목금토";
   const rows = list.map((e, i) => {
     const dt = new Date(e.d + "T00:00:00");
-    return `<div class="eline"><span>${+e.d.slice(5, 7)}/${+e.d.slice(8)}(${DOW[dt.getDay()]}) ${esc(e.t)}</span>
-      <button type="button" class="del" data-evdel="${esc(e.d + "|" + e.t)}">✕</button></div>`;
+    return `<div class="eline"><span>${+e.d.slice(5, 7)}/${+e.d.slice(8)}(${DOW[dt.getDay()]}) ${esc(e.t)}${e.s ? ' <small style="color:var(--sub);font-weight:500">· 브리핑</small>' : ""}</span>
+      <button type="button" class="del" data-evdel="${esc(e.d + "|" + e.t)}"${e.s ? ' data-evs="1"' : ""}>✕</button></div>`;
   }).join("");
   return `<div class="sec">이번 주 일정</div><div class="mcard">
     ${rows || '<div class="empty-sm">앞으로 8일 안의 일정이 없어요. 아래에서 추가하세요.</div>'}
     <div class="evform"><input type="date" id="evd" value="${today}"><input type="text" id="evt" placeholder="예: 미국 CPI 발표, 자본시장 간담회">
       <button type="button" class="tool" id="evadd">추가</button></div>
-    <div class="mnote" style="margin-top:6px">실적 발표, 금리 결정, 지표 발표처럼 시장을 흔들 일정을 적어두는 칸이에요. 이 폰에만 저장되고, 지난 일정은 자동으로 사라져요.</div></div>`;
+    <div class="mnote" style="margin-top:6px">실적 발표, 금리 결정, 지표 발표처럼 시장을 흔들 일정을 적어두는 칸이에요. 직접 적은 건 이 폰에만 저장되고, '브리핑' 표시는 아침노트가 넣은 일정이에요. 지난 일정은 자동으로 사라져요.</div></div>`;
 }
 function renderEve(){
   if (!MACRO){ $("view").innerHTML = `<div class="panel" style="margin-top:12px"><div class="empty">자료가 아직 없어요. Actions에서 daily를 실행하면 생겨요.</div></div>`; return; }
@@ -1409,6 +1416,7 @@ document.addEventListener("click", e => {
   const evd = e.target.closest("[data-evdel]");
   if (evd){
     const [d, ...rest] = evd.dataset.evdel.split("|"), t = rest.join("|");
+    if (evd.dataset.evs){ EVHIDE.push(d + "|" + t); saveHide(); render(); return; }
     EVENTS = EVENTS.filter(x => !(x.d === d && x.t === t)); saveEvents(); render();
     return;
   }
@@ -1470,7 +1478,8 @@ function openHero(code){
 // ---------- 시작 ----------
 (async () => {
   const get = (u, ok) => fetch(u + "?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [d, w, m, mo, pf] = await Promise.all([get("data.json"), get("watchlist.json"), get("macro.json"), get("morning.json"), get("perf.json")]);
+  const [d, w, m, mo, pf, ev] = await Promise.all([get("data.json"), get("watchlist.json"), get("macro.json"), get("morning.json"), get("perf.json"), get("events.json")]);
+  SHARED_EV = Array.isArray(ev) ? ev : [];
   MORNING = mo && mo.items ? mo : null;
   PERF = pf && pf.stats ? pf : null;
   MACRO = m && m.items ? m : null;
