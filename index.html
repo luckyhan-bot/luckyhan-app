@@ -184,7 +184,13 @@ td.px{color:var(--ink);font-weight:500}
 .hlegend i{display:inline-block;width:26px;height:10px;border-radius:2px}
 .eline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .eline:last-of-type{border-bottom:0}
-.eline span:first-child{flex:1;font-weight:600}
+.eline > span:first-child{flex:1;font-weight:600}
+.ev{flex:1;min-width:0}
+.evh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+.eline .evdt{flex:none;font-size:13px;font-weight:700;color:var(--sell);font-variant-numeric:tabular-nums;white-space:nowrap}
+.evtt{font-weight:700}
+.evtag{font-size:11px;font-weight:600;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.evsub{margin-top:2px;font-size:13px;color:var(--sub);line-height:1.4}
 .evform{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .evform input{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .evform input[type=text]{flex:1}
@@ -952,14 +958,15 @@ function eventsCard(){
   EVENTS = EVENTS.filter(e => e.d >= today);
   const mine = EVENTS.map(e => ({...e}));
   const shared = SHARED_EV.filter(e => e && e.d && e.t && !EVHIDE.includes(e.d + "|" + e.t) && !EVENTS.some(x => x.d === e.d && x.t === e.t)).map(e => ({...e, s: 1}));
-  const list = mine.concat(shared).filter(e => e.d >= today && e.d <= lim).sort((a, b) => a.d < b.d ? -1 : 1);
+  const list = mine.concat(shared).filter(e => e.d >= today && e.d <= lim).sort((a, b) => (a.d + (a.tm || "99")) < (b.d + (b.tm || "99")) ? -1 : 1);
   const DOW = "일월화수목금토";
   const rows = list.map((e, i) => {
     const dt = new Date(e.d + "T00:00:00");
-    return `<div class="eline"><span>${+e.d.slice(5, 7)}/${+e.d.slice(8)}(${DOW[dt.getDay()]}) ${esc(e.t)}${e.s ? ' <small style="color:var(--sub);font-weight:500">· 브리핑</small>' : ""}</span>
+    const tm = e.tm ? " " + esc(e.tm.replace(/^0(\d):/, "$1:")) : "";
+    return `<div class="eline"><div class="ev"><div class="evh"><span class="evdt">${+e.d.slice(5, 7)}/${+e.d.slice(8)}(${DOW[dt.getDay()]})${tm}</span><span class="evtt">${esc(e.t)}</span>${e.s ? '<span class="evtag">브리핑</span>' : ""}</div>${e.sub ? `<div class="evsub">- ${esc(e.sub)}</div>` : ""}</div>
       <button type="button" class="del" data-evdel="${esc(e.d + "|" + e.t)}"${e.s ? ' data-evs="1"' : ""}>✕</button></div>`;
   }).join("");
-  return `<div class="sec">이번 주 일정</div><div class="mcard">
+  return `<div class="sec">이번 주 일정 <small style="font-weight:500;color:var(--sub)">한국시간 기준</small></div><div class="mcard">
     ${rows || '<div class="empty-sm">앞으로 8일 안의 일정이 없어요. 아래에서 추가하세요.</div>'}
     <div class="evform"><input type="date" id="evd" value="${today}"><input type="text" id="evt" placeholder="예: 미국 CPI 발표, 자본시장 간담회">
       <button type="button" class="tool" id="evadd">추가</button></div>
