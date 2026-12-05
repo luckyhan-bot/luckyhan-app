@@ -93,6 +93,9 @@ h2{font-size:17px;font-weight:700;margin:26px 2px 10px;letter-spacing:-.01em}
 
 .row[data-code]{cursor:pointer}
 .row[data-code]:active{background:var(--bg)}
+/* 오늘의 리포트 10 바로가기 */
+a.rpt{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c0392b;border-radius:5px;color:#c0392b;font-size:11.5px;font-weight:800;line-height:1.6;vertical-align:2px;text-decoration:none;white-space:nowrap}
+#sname a.rpt{font-size:12.5px;vertical-align:3px}
 .more{color:var(--sub);font-size:13px;margin-left:auto;flex:none}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1588,6 +1591,36 @@ function openHero(code){
   }
   render();
 })();
+// ---------- 오늘의 리포트 10 연결: 증권사 리포트가 있는 종목에 '리포트' 바로가기 ----------
+// (같은 github.io 주소 아래 luckyhan-report의 목차만 읽고, 다른 화면 동작은 바꾸지 않음)
+const RPT_BASE = "../luckyhan-report/";
+let RPT = null;
+function rptLink(c){
+  const r = RPT && RPT[c]; if (!r) return "";
+  return `<a class="rpt" href="${RPT_BASE}?d=${r.d}&c=${r.card}" title="${r.d} 리포트 요약 보기${r.n > 1 ? ` (최근 ${r.n}건)` : ""}">리포트${r.n > 1 ? " " + r.n : ""}</a>`;
+}
+function markRpt(){
+  if (!RPT) return;
+  document.querySelectorAll(".row[data-code]").forEach(row => {
+    const nm = row.querySelector(".name"); if (!nm || nm.querySelector("a.rpt")) return;
+    const h = rptLink(row.dataset.code); if (h) nm.insertAdjacentHTML("beforeend", h);
+  });
+  const sn = document.getElementById("sname");
+  if (sn && typeof OPEN !== "undefined" && OPEN && !sn.querySelector("a.rpt")) { const h = rptLink(OPEN); if (h) sn.insertAdjacentHTML("beforeend", h); }
+}
+// 리포트 칩을 누르면 종목 상세가 열리지 않고 리포트로 이동
+window.addEventListener("click", e => { if (e.target.closest("a.rpt")) e.stopPropagation(); }, true);
+let rptT;
+new MutationObserver(() => { clearTimeout(rptT); rptT = setTimeout(markRpt, 30); }).observe(document.body, {childList: true, subtree: true});
+fetch(RPT_BASE + "data/index.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => {
+  if (!x || !x.days) return;
+  RPT = {};
+  for (const day of x.days) (day.stocks || []).forEach(([c], i) => {   // days는 최신순 → 처음 만난 게 최근 리포트
+    if (!RPT[c]) RPT[c] = {d: day.date, card: i + 4, n: 0};
+    RPT[c].n++;
+  });
+  markRpt();
+}).catch(() => {});
 </script>
 </body>
 </html>
