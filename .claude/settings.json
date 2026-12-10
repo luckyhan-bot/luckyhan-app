@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X POST repos/luckyhan-bot/luckyhan-app/actions/workflows/daily.yml/dispatches -f ref=main)",
+      "Bash(gh api -X POST repos/luckyhan-bot/luckyhan-app/actions/workflows/daily.yml/dispatches -f ref=main && echo OK)"
+    ]
+  }
+}
