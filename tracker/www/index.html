@@ -101,6 +101,10 @@ section.page.on{display:block;animation:fade .18s ease}
 .result .v{font-family:var(--num);font-weight:800;font-size:54px;line-height:1.08;margin:6px 0 4px;letter-spacing:-.03em;word-break:break-all}
 .result .v small{font-family:"Pretendard",sans-serif;font-size:26px;font-weight:800;margin-left:2px}
 .result .s{font-size:14px;font-weight:600;opacity:.8;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.result .can{margin-top:12px;padding-top:12px;border-top:1.5px dashed rgba(20,33,61,.25);font-size:15px;font-weight:700;line-height:1.5}
+.result .can b{font-family:var(--num);font-size:24px;font-weight:800}
+.result .can .num{font-weight:800}
+.result.empty .can{display:none}
 .result.empty .v{font-size:24px;font-family:"Pretendard",sans-serif;margin:10px 0}
 
 .minis{display:flex;gap:8px;margin-bottom:12px}
@@ -214,6 +218,7 @@ nav.tabs button.on{color:var(--tab-on)}
         <div class="k" id="rK">목표 매도가</div>
         <div class="v" id="rV">매수가를 입력해 주세요</div>
         <div class="s"><span id="rS1">입력 후 완료(엔터)를 누르세요</span><span id="rS2"></span></div>
+        <div class="can" id="rCan"></div>
       </button>
 
       <div class="minis" id="minis"></div>
@@ -427,6 +432,9 @@ function renderSell() {
   $("rV").innerHTML = won(p) + "<small>원</small>";
   $("rS1").textContent = "탭하면 복사 · 호가 " + won(tickOf(p)) + "원 단위";
   $("rS2").textContent = signed(p - buy) + "원 (+" + ((p / buy - 1) * 100).toFixed(2) + "%)";
+  const money = startFor(todayTrade()), can = Math.floor(money / (buy * (1 + FEE)));   // 매수 수수료 포함
+  $("rCan").innerHTML = '오늘 금액 <span class="num">' + won(money) + '원</span> 기준<br><b>' + won(can) + '주</b> 살 수 있어요' +
+    (can > 0 ? ' <span style="opacity:.75;font-size:13.5px">(매수금액 <span class="num">' + won(can * buy) + '원</span>)</span>' : "");
   $("minis").innerHTML = TG.map(t => {
     const q = sellPrice(buy, t, S.net);
     return '<button type="button" class="mini' + (t === S.target ? " on" : "") + '" data-p="' + q + '"><div class="p">' + pct(t) + '</div><div class="q">' + won(q) + '</div></button>';
