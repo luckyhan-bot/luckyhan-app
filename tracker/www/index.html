@@ -309,25 +309,27 @@ nav.tabs button svg{width:24px;height:24px}
 .helpbtn span{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
 header .hr{display:flex;align-items:center;gap:6px}
 
-/* 처음 사용 안내 */
-.guide{position:fixed;inset:0;z-index:50;background:rgba(10,16,32,.72);display:none;align-items:flex-end;justify-content:center}
-.guide.on{display:flex}
-.gsheet{width:100%;max-width:480px;background:var(--card);border-radius:24px 24px 0 0;
-  padding:22px 20px calc(18px + max(env(safe-area-inset-bottom),var(--sab)));animation:up .25s ease}
-@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-.gstep{font-size:13px;font-weight:800;color:var(--sub)}
-.gicon{width:56px;height:56px;border-radius:16px;background:var(--navy);color:var(--yellow);display:flex;align-items:center;justify-content:center;margin:10px 0 8px}
-.gicon svg{width:32px;height:32px}
-.gtitle{font-size:22px;font-weight:800;line-height:1.3}
-.glist{margin:12px 0 0;padding:0;list-style:none}
-.glist li{display:flex;gap:10px;padding:7px 0;font-size:15px;line-height:1.5;border-bottom:1px solid var(--line)}
-.glist li:last-child{border:0}
-.glist .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--on-yellow);font-family:var(--num);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.glist b{font-weight:800}
-.gdots{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
-.gdots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
-.gdots i.on{width:22px;background:var(--navy)}
-@media (prefers-color-scheme:dark){.gdots i.on{background:var(--yellow)}}
+/* 처음 사용 안내: 본 화면을 보면서 따라가는 스포트라이트 */
+.tour{position:fixed;inset:0;z-index:50;display:none}
+.tour.on{display:block}
+.tour .block{position:absolute;inset:0}
+.spot{position:fixed;border-radius:16px;box-shadow:0 0 0 3px var(--yellow),0 0 0 9999px rgba(10,16,32,.42);
+  transition:all .25s ease;pointer-events:none}
+.spot.none{box-shadow:0 0 0 9999px rgba(10,16,32,.42);width:0!important;height:0!important}
+.bub{position:fixed;left:12px;right:12px;max-width:456px;margin:0 auto;background:var(--card);color:var(--text);border-radius:18px;
+  padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.3);border:2px solid var(--yellow);transition:top .25s ease}
+.bub .arr{position:absolute;width:16px;height:16px;background:var(--card);transform:rotate(45deg);border:2px solid var(--yellow)}
+.bub .arr.up{top:-9px;border-right:0;border-bottom:0}
+.bub .arr.down{bottom:-9px;border-left:0;border-top:0}
+.bub .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.bub .hd .tg{background:var(--navy);color:#fff;border-radius:99px;padding:2px 9px}
+@media (prefers-color-scheme:dark){.bub .hd .tg{background:var(--yellow);color:var(--on-yellow)}}
+.bub .tt{font-size:17px;font-weight:800;margin:6px 0 2px;line-height:1.35}
+.bub .tx{font-size:14.5px;line-height:1.55}
+.bub .tx b{font-weight:800}
+.bub .bt{display:flex;gap:8px;margin-top:10px}
+.bub .bt .btn{min-height:48px;font-size:15.5px}
+.bub .bt .btn.ghost{flex:0 0 34%}
 
 /* 월별 그래프 더 잘 보이게 */
 .month .mh{align-items:flex-start}
@@ -387,7 +389,7 @@ header .hr{display:flex;align-items:center;gap:6px}
 
       <div class="minis" id="minis"></div>
 
-      <div class="card">
+      <div class="card" id="qtyCard">
         <label class="label" for="qty">수량 (선택)</label>
         <div class="hint" style="margin:-2px 0 8px">이미 산 주식 수를 넣으면, 위 매도가에 팔았을 때 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 계산해 줘요.</div>
         <div class="field"><input id="qty" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="몇 주 샀나요?"><span class="unit">주</span></div>
@@ -411,7 +413,7 @@ header .hr{display:flex;align-items:center;gap:6px}
       </div>
       <div class="card">
         <label class="label" for="tClose">오늘 마감 총금액</label>
-        <div class="inrow"><div class="field"><input id="tClose" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="장 마감 후 총금액"><span class="unit">원</span></div>
+        <div class="inrow" id="tCloseRow"><div class="field"><input id="tClose" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="장 마감 후 총금액"><span class="unit">원</span></div>
         <button class="btn" id="tSave" type="button">저장</button></div>
         <div class="status" id="tStatus"></div>
       </div>
@@ -474,14 +476,15 @@ header .hr{display:flex;align-items:center;gap:6px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>월별</button>
   </div></nav>
 </div>
-<div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="사용법">
-  <div class="gsheet">
-    <div class="gstep" id="gStep"></div>
-    <div class="gicon" id="gIcon"></div>
-    <div class="gtitle" id="gTitle"></div>
-    <ul class="glist" id="gList"></ul>
-    <div class="gdots" id="gDots"></div>
-    <div class="row"><button type="button" class="btn ghost" id="gSkip">건너뛰기</button><button type="button" class="btn" id="gNext">다음</button></div>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="사용법">
+  <div class="block"></div>
+  <div class="spot" id="tSpot"></div>
+  <div class="bub" id="tBub">
+    <i class="arr" id="tArr"></i>
+    <div class="hd"><span class="tg" id="tTab"></span><span id="tNum"></span></div>
+    <div class="tt" id="tTitle"></div>
+    <div class="tx" id="tText"></div>
+    <div class="bt"><button type="button" class="btn ghost" id="tPrev">이전</button><button type="button" class="btn" id="tNext">다음</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -924,59 +927,89 @@ document.querySelector("main").addEventListener("touchend", e => {
 window.__setInsets = (t, b) => { const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); };
 try { if (window.AndroidBridge && AndroidBridge.insets) { const a = String(AndroidBridge.insets()).split(","); window.__setInsets(+a[0] || 0, +a[1] || 0); } } catch (e) {}
 
-/* ===== 처음 사용 안내 ===== */
-const ICON = {
-  hi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
-  sell: document.querySelector('nav button[data-p="sell"] svg').outerHTML,
-  today: document.querySelector('nav button[data-p="today"] svg').outerHTML,
-  cal: document.querySelector('nav button[data-p="cal"] svg').outerHTML,
-  month: document.querySelector('nav button[data-p="month"] svg').outerHTML
-};
-const GUIDE = [
-  { i: "hi", t: "하루 1% 트래커에 오신 걸 환영해요", tab: "sell", l: [
-    "매일 <b>1%씩</b> 벌어서 돈을 불려 가는 계획을 도와주는 앱이에요.",
-    "아래 <b>탭 4개</b>(매도가·오늘·달력·월별)를 눌러서 써요. 화면을 <b>옆으로 밀어도</b> 넘어가요.",
-    "기록은 <b>내 폰에만</b> 저장돼요. 오른쪽 위 <b>?</b> 를 누르면 이 설명을 다시 볼 수 있어요."] },
-  { i: "sell", t: "매도가 — 얼마에 팔지 알려줘요", tab: "sell", l: [
-    "<b>매수가</b>(주식을 산 가격)를 넣어요. <b>− +</b> 는 한 호가씩, <b>✕</b> 는 지우기.",
-    "<b>1% · 0.5% · 0.3%</b> 는 <b>목표 수익률</b>이에요. 얼마 벌고 팔지 골라요.",
-    "<b>노란 카드</b>의 큰 숫자가 팔 가격이에요. <b>누르면 복사</b>돼서 증권 앱에 바로 붙여넣어요.",
-    "<b>수량</b>을 넣으면 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 보여줘요."] },
-  { i: "today", t: "오늘 — 오늘 목표와 결과", tab: "today", l: [
-    "<b>오늘 시작 금액</b>과 <b>오늘 목표 금액</b>(시작 × 1.01)을 보여줘요.",
-    "장이 끝나면 계좌 <b>총금액</b>을 넣고 <b>저장</b>을 눌러요.",
-    "목표를 넘으면 <b>성공(초록)</b>, 못 넘으면 <b>실패(빨강)</b>로 표시돼요."] },
-  { i: "cal", t: "달력 — 하루하루 한눈에", tab: "cal", l: [
-    "날짜 칸 <b>윗줄은 계획 금액</b>, <b>아랫줄은 실제 금액</b>이에요 (만원 단위).",
-    "성공한 날은 <b>초록</b>, 실패한 날은 <b>빨강</b>, 쉬는 날은 빨간 글씨예요.",
-    "날짜를 누르면 <b>지난 기록을 넣거나 고칠</b> 수 있어요."] },
-  { i: "month", t: "월별 — 얼마나 불었나", tab: "month", l: [
-    "맨 위에 <b>처음 시작 금액</b>과 지금까지 <b>수익률</b>이 나와요.",
-    "달마다 <b>목표 달성률</b>과 <b>날짜별 그래프</b>(점선 목표 · 파란 선 실제)를 볼 수 있어요.",
-    "<b>시작 금액 바꾸기</b>로 처음 원금을 바꾸면 계획이 다시 계산돼요."] }
+/* ===== 처음 사용 안내 (본 화면 위에 반투명으로) ===== */
+const TOUR = [
+  { tab: "sell", el: null, t: "하루 1% 트래커에 오신 걸 환영해요 👋",
+    x: "매일 <b>1%씩</b> 벌어서 돈을 불려 가는 계획을 도와주는 앱이에요.<br>화면을 보면서 하나씩 알려드릴게요." },
+  { tab: "sell", el: ".stepper", t: "① 매수가 = 주식을 산 가격",
+    x: "산 가격을 넣어요. <b>− +</b> 는 한 호가씩 내리고 올리고, <b>✕</b> 는 지우기예요." },
+  { tab: "sell", el: "#seg", t: "② 목표 수익률",
+    x: "얼마 벌고 팔지 골라요. <b>1%</b> 를 누르면 산 가격보다 1% 비싼 팔 가격을 계산해요." },
+  { tab: "sell", el: "#result", t: "③ 팔 가격 (매도가)",
+    x: "큰 숫자가 <b>팔 가격</b>이에요. 카드를 <b>누르면 복사</b>돼서 증권 앱에 붙여넣으면 돼요.<br>아래에는 오늘 금액으로 <b>몇 주 살 수 있는지</b> 나와요." },
+  { tab: "sell", el: "#minis", t: "④ 퍼센트별 한눈에 보기",
+    x: "1% · 0.5% · 0.3% 팔 가격과 <b>예상 수익</b>이에요. 눌러도 복사돼요." },
+  { tab: "sell", el: "#qtyCard .field", up: true, t: "⑤ 수량 (안 넣어도 돼요)",
+    x: "이미 산 <b>주식 수</b>를 넣으면 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 알려줘요." },
+  { tab: "today", el: ".tcard", t: "⑥ 오늘 목표",
+    x: "<b>오늘 시작 금액</b>과 <b>목표 금액</b>(시작 × 1.01)이에요. 오늘 이만큼 되면 성공!" },
+  { tab: "today", el: "#tCloseRow", t: "⑦ 장 끝나면 총금액 저장",
+    x: "장이 끝나면 계좌 <b>총금액</b>을 넣고 <b>저장</b>. 목표를 넘으면 <b>성공(초록)</b>, 아니면 <b>실패(빨강)</b>." },
+  { tab: "cal", el: "#cGrid", t: "⑧ 달력",
+    x: "칸 <b>윗줄은 계획</b>, <b>아랫줄은 실제</b> 금액(만원)이에요. 초록 성공 · 빨강 실패.<br>날짜를 누르면 <b>지난 기록을 고칠</b> 수 있어요." },
+  { tab: "month", el: ".mtop", t: "⑨ 원금과 수익률",
+    x: "<b>처음 시작 금액</b>과 지금까지 <b>수익률</b>이에요. 원금은 <b>시작 금액 바꾸기</b>로 바꿔요." },
+  { tab: "month", el: ".month.cur", up: true, t: "⑩ 달마다 달성률과 그래프",
+    x: "그달 목표를 얼마나 채웠는지, <b>점선(목표)</b> 과 <b>파란 선(실제)</b> 그래프로 보여줘요." },
+  { tab: "sell", el: "nav.tabs", up: true, t: "끝! 이렇게 이동해요",
+    x: "아래 <b>탭</b>을 누르거나 화면을 <b>옆으로 밀면</b> 넘어가요.<br>오른쪽 위 <b>?</b> 를 누르면 이 설명을 다시 볼 수 있어요." }
 ];
-let gi = 0;
-function showGuide(i) {
-  gi = i; const g = GUIDE[i];
-  go(g.tab);
-  $("gStep").textContent = (i + 1) + " / " + GUIDE.length;
-  $("gIcon").innerHTML = ICON[g.i]; $("gTitle").textContent = g.t;
-  $("gList").innerHTML = g.l.map((x, k) => '<li><span class="n">' + (k + 1) + "</span><span>" + x + "</span></li>").join("");
-  $("gDots").innerHTML = GUIDE.map((_, k) => '<i class="' + (k === i ? "on" : "") + '"></i>').join("");
-  $("gNext").textContent = i === GUIDE.length - 1 ? "시작하기" : "다음";
-  $("gSkip").textContent = i === 0 ? "건너뛰기" : "이전";
-  $("guide").classList.add("on");
+const TABNAME = { sell: "매도가", today: "오늘", cal: "달력", month: "월별" };
+let ti = 0, tourDemo = null;
+function placeTour() {
+  const st = TOUR[ti], spot = $("tSpot"), bub = $("tBub"), arr = $("tArr");
+  const el = st.el ? document.querySelector(st.el) : null;
+  const vh = window.innerHeight, pad = 6;
+  if (!el || !el.getBoundingClientRect().height) {
+    spot.className = "spot none"; spot.style.cssText = "top:50%;left:50%";
+    arr.style.display = "none"; bub.style.top = Math.max(80, vh / 2 - bub.offsetHeight / 2) + "px"; return;
+  }
+  const r = el.getBoundingClientRect();
+  spot.className = "spot";
+  spot.style.cssText = "top:" + (r.top - pad) + "px;left:" + (r.left - pad) + "px;width:" + (r.width + pad * 2) + "px;height:" + (r.height + pad * 2) + "px";
+  const bh = bub.offsetHeight, below = vh - r.bottom, above = r.top;
+  const putBelow = !st.up && below > bh + 24 || (st.up && above < bh + 24 && below > bh + 24);
+  const top = putBelow ? r.bottom + pad + 14 : Math.max(8, r.top - pad - 14 - bh);
+  bub.style.top = top + "px";
+  arr.style.display = "block"; arr.className = "arr " + (putBelow ? "up" : "down");
+  const bl = bub.getBoundingClientRect().left;
+  arr.style.left = Math.min(Math.max(16, r.left + r.width / 2 - bl - 8), bub.offsetWidth - 32) + "px";
 }
-function closeGuide() { $("guide").classList.remove("on"); S.seenGuide = true; save(); go("sell"); }
-$("gNext").onclick = () => gi < GUIDE.length - 1 ? showGuide(gi + 1) : closeGuide();
-$("gSkip").onclick = () => gi === 0 ? closeGuide() : showGuide(gi - 1);
-$("helpBtn").onclick = () => showGuide(0);
+function showTour(i) {
+  ti = i; const st = TOUR[i];
+  if (page !== st.tab) go(st.tab);
+  $("tTab").textContent = TABNAME[st.tab] + " 탭"; $("tNum").textContent = (i + 1) + " / " + TOUR.length;
+  $("tTitle").textContent = st.t; $("tText").innerHTML = st.x;
+  $("tPrev").textContent = i === 0 ? "건너뛰기" : "이전";
+  $("tNext").textContent = i === TOUR.length - 1 ? "시작하기" : "다음";
+  $("tour").classList.add("on");
+  const el = st.el && document.querySelector(st.el);
+  if (el && st.el !== "nav.tabs") {
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 80) window.scrollBy(0, r.top - 90);
+  }
+  requestAnimationFrame(placeTour);
+}
+function startTour() {
+  // 매수가가 비어 있으면 예시(27,500원)로 화면을 채워서 보여줌 (저장 안 함)
+  if (!S.buy) { tourDemo = { buy: S.buy, qty: S.qty }; S.buy = 27500; S.qty = 36; show($("buy"), 27500); show($("qty"), 36); renderSell(); }
+  showTour(0);
+}
+function endTour() {
+  $("tour").classList.remove("on");
+  if (tourDemo) { S.buy = tourDemo.buy; S.qty = tourDemo.qty; tourDemo = null; show($("buy"), S.buy); show($("qty"), S.qty); }
+  S.seenGuide = true; save(); go("sell");
+}
+$("tNext").onclick = () => ti < TOUR.length - 1 ? showTour(ti + 1) : endTour();
+$("tPrev").onclick = () => ti === 0 ? endTour() : showTour(ti - 1);
+$("helpBtn").onclick = startTour;
+window.addEventListener("resize", () => { if ($("tour").classList.contains("on")) placeTour(); });
 
 /* 시작 */
 show($("buy"), S.buy); show($("qty"), S.qty);
 setCalTo(todayTrade());
 renderAll();
-if (!S.seenGuide) showGuide(0);
+if (!S.seenGuide) startTour();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.activeElement.matches("input")) renderAll(); });
 if ("serviceWorker" in navigator && !window.AndroidBridge && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
