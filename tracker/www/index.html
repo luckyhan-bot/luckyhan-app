@@ -24,6 +24,7 @@
   --bg:#f1f3f7;--card:#ffffff;--text:#111827;--sub:#6b7280;--line:#e5e7eb;--field:#f6f7fa;
   --green:#15803d;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;
   --tab:#ffffff;--tab-on:#14213d;--tab-off:#9aa3b2;
+  --act:#2563eb;
   --sat:0px;--sab:0px;
   --num:"Manrope","Pretendard",system-ui,sans-serif;
 }
@@ -31,7 +32,7 @@
   :root{
     --navy:#0f1a33;--bg:#0a1020;--card:#151e33;--text:#eef2f8;--sub:#97a3b8;--line:#25314c;--field:#0f172a;
     --green:#4ade80;--green-bg:rgba(34,197,94,.22);--red:#f87171;--red-bg:rgba(239,68,68,.22);
-    --tab:#121a2d;--tab-on:#ffcf3f;--tab-off:#6f7c95;
+    --tab:#121a2d;--tab-on:#ffcf3f;--tab-off:#6f7c95;--act:#60a5fa;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -172,6 +173,23 @@ section.page.on{display:block;animation:fade .18s ease}
 .month .g{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 .month .g .k{color:var(--sub);font-weight:600}
 .month .g .v{text-align:right;font-family:var(--num);font-weight:800;font-size:16px}
+.month .mh{cursor:pointer}
+.mtoggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;
+  background:var(--field);color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
+.chart{margin-top:12px}
+.chart .lg{display:flex;gap:16px;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.chart .lg i{display:inline-block;width:20px;height:0;border-top:2px dashed var(--sub);vertical-align:4px;margin-right:6px}
+.chart .lg i.a{border-top:3px solid var(--act)}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--sub);font-family:var(--num);font-size:10px;font-weight:700}
+.chart .pl{fill:none;stroke:var(--sub);stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round}
+.chart .ac{fill:none;stroke:var(--act);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--act);stroke:var(--card);stroke-width:2}
+.chart .cross{stroke:var(--text);stroke-width:1;opacity:.35}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .read{min-height:44px;margin-top:6px;border-radius:12px;background:var(--field);padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--sub)}
+.chart .read b{font-family:var(--num);color:var(--text);font-weight:800}
 .bar{height:12px;border-radius:99px;background:var(--field);margin-top:12px;overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--yellow);transition:width .3s}
 .bar i.full{background:var(--green)}
@@ -582,7 +600,48 @@ $("cPrev").onclick = () => { if (--calM < 1) { calM = 12; calY--; } renderCal();
 $("cNext").onclick = () => { if (++calM > 12) { calM = 1; calY++; } renderCal(); };
 
 /* ===== 탭4: 월별 ===== */
+let openMonth = null, chartSel = null;
+function chartHTML(y, m) {
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate(), ks = [];
+  for (let d = 1; d <= days; d++) { const k = keyOf(y, m, d); if (k >= START && isTrading(k)) ks.push(k); }
+  if (!ks.length) return "";
+  const plan = ks.map(planEnd), act = ks.map(k => S.records[k] > 0 ? S.records[k] : null);
+  const all = plan.concat(act.filter(v => v));
+  let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.12 || hi * 0.01; lo -= padv; hi += padv;
+  const W = 320, H = 170, L = 44, R = 10, T = 8, B = 22, n = ks.length;
+  const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
+  const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let g = "";
+  for (let j = 0; j <= 3; j++) { const v = lo + (hi - lo) * j / 3, yy = Y(v).toFixed(1);
+    g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+yy + 3.5) + '" text-anchor="end">' + man(v) + "</text>"; }
+  const xl = n === 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1];
+  xl.forEach(i => { g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + parts(ks[i])[2] + "일</text>"; });
+  const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  g += '<path class="pl" d="' + path(plan.map((v, i) => [X(i), Y(v)])) + '"/>';
+  const ap = []; act.forEach((v, i) => { if (v) ap.push([X(i), Y(v)]); });
+  if (ap.length > 1) g += '<path class="ac" d="' + path(ap) + '"/>';
+  const si = ks.indexOf(chartSel);
+  if (si >= 0) g += '<line class="cross" x1="' + X(si).toFixed(1) + '" x2="' + X(si).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+  ap.forEach(p => { g += '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5"/>'; });
+  const step = n === 1 ? (W - L - R) : (W - L - R) / (n - 1);
+  ks.forEach((k, i) => { g += '<rect class="hit" data-k="' + k + '" x="' + (X(i) - step / 2).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + H + '"/>'; });
+  let read = "그래프를 탭하면 그날 금액이 보여요.";
+  if (si >= 0) { const a = act[si];
+    read = label(ks[si]) + " · 목표 <b>" + won(plan[si]) + "원</b><br>실제 " + (a ? "<b>" + won(a) + '원</b> <span class="' + cls(a - plan[si]) + '">(' + signed(a - plan[si]) + "원)</span>" : "기록 없음"); }
+  return '<div class="chart"><div class="lg"><span><i></i>목표(계획)</span><span><i class="a"></i>실제</span></div>' +
+    '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + "년 " + m + '월 날짜별 목표·실제 금액">' + g + "</svg>" +
+    '<div class="read">' + read + "</div></div>";
+}
+$("mList").addEventListener("click", e => {
+  const hit = e.target.closest(".hit");
+  if (hit) { chartSel = hit.dataset.k; renderMonth(); return; }
+  const card = e.target.closest(".month");
+  if (card && (e.target.closest(".mtoggle") || e.target.closest(".mh"))) {
+    openMonth = openMonth === card.dataset.m ? "" : card.dataset.m; chartSel = null; renderMonth();
+  }
+});
 function renderMonth() {
+  if (openMonth === null) { const t = todayTrade(); openMonth = t.slice(0, 7); }
   const today = kstToday(); const [ty, tm] = parts(today);
   const keys = recKeys(); const last = keys.length ? parts(keys[keys.length - 1]) : [2026, 12];
   let endY = 2027, endM = 12;
@@ -597,12 +656,15 @@ function renderMonth() {
     if (lastT) {
       const tgt = planEnd(lastT), act = lastR ? S.records[lastR] : null, rate = act ? act / tgt * 100 : 0;
       const cur = y === ty && m === tm;
-      h += '<div class="month' + (cur ? " cur" : "") + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? " · 이번 달" : "") + "</span>" +
+      const mk = y + "-" + pad(m), open = mk === openMonth;
+      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? " · 이번 달" : "") + "</span>" +
         '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '">' + (act ? rate.toFixed(1) + "%" : "—") + "</span></div>" +
         '<div class="g"><span class="k">목표 금액</span><span class="v">' + won(tgt) + "원</span>" +
         '<span class="k">실제 금액</span><span class="v">' + (act ? won(act) + "원" : '<span class="small">기록 없음</span>') + "</span>" +
         '<span class="k">차이</span><span class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) + "원" : "—") + "</span></div>" +
-        '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div></div>';
+        '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div>' +
+        (open ? chartHTML(y, m) : "") +
+        '<button type="button" class="mtoggle">' + (open ? "그래프 닫기 ▲" : "날짜별 그래프 보기 ▼") + "</button></div>";
     }
     if (++m > 12) { m = 1; y++; }
   }
