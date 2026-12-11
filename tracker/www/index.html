@@ -290,21 +290,85 @@ nav.tabs button svg{width:24px;height:24px}
 .chart .read{min-height:40px;margin-top:4px;padding:6px 10px;font-size:12.5px;line-height:1.45}
 .calnote{font-size:13px;color:var(--sub);font-weight:600;line-height:1.5}
 .calnote b{color:var(--text)}
+/* 매수가 − ✕ + */
+.stepper{display:flex;gap:6px;align-items:stretch}
+.stepper .field{flex:1;min-width:0;padding:0 6px 0 12px}
+.stepper .field input{font-size:28px;width:100%}
+.stp{flex:none;width:52px;border-radius:14px;border:2px solid var(--line);background:var(--field);font-size:28px;font-weight:800;
+  color:var(--text);cursor:pointer;touch-action:manipulation;user-select:none}
+.stp:active{background:var(--line)}
+.clr{flex:none;width:40px;height:48px;border:0;background:transparent;color:var(--sub);font-size:20px;font-weight:800;cursor:pointer;padding:0}
+.clr span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:14px}
+.lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.lblrow .label{margin:0}
+.lblrow .tip{font-size:12px;color:var(--sub);font-weight:600;text-align:right}
+.seglbl{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.seglbl b{color:var(--text)}
+.seg{margin-top:6px}
+.helpbtn{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.helpbtn span{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+header .hr{display:flex;align-items:center;gap:6px}
+
+/* 처음 사용 안내 */
+.guide{position:fixed;inset:0;z-index:50;background:rgba(10,16,32,.72);display:none;align-items:flex-end;justify-content:center}
+.guide.on{display:flex}
+.gsheet{width:100%;max-width:480px;background:var(--card);border-radius:24px 24px 0 0;
+  padding:22px 20px calc(18px + max(env(safe-area-inset-bottom),var(--sab)));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.gstep{font-size:13px;font-weight:800;color:var(--sub)}
+.gicon{width:56px;height:56px;border-radius:16px;background:var(--navy);color:var(--yellow);display:flex;align-items:center;justify-content:center;margin:10px 0 8px}
+.gicon svg{width:32px;height:32px}
+.gtitle{font-size:22px;font-weight:800;line-height:1.3}
+.glist{margin:12px 0 0;padding:0;list-style:none}
+.glist li{display:flex;gap:10px;padding:7px 0;font-size:15px;line-height:1.5;border-bottom:1px solid var(--line)}
+.glist li:last-child{border:0}
+.glist .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--on-yellow);font-family:var(--num);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.glist b{font-weight:800}
+.gdots{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}
+.gdots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+.gdots i.on{width:22px;background:var(--navy)}
+@media (prefers-color-scheme:dark){.gdots i.on{background:var(--yellow)}}
+
+/* 월별 그래프 더 잘 보이게 */
+.month .mh{align-items:flex-start}
+.month .mt{font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.month .mt .cur{font-size:11.5px;font-weight:800;background:var(--yellow);color:var(--on-yellow);border-radius:99px;padding:2px 8px}
+.month .rate{white-space:nowrap;text-align:right;line-height:1.15}
+.month .rate small{display:block;font-family:"Pretendard",sans-serif;font-size:11.5px;color:var(--sub);font-weight:700}
+.chart .lg{font-size:13px;gap:14px;margin:4px 0}
+.chart .lg i{width:22px}
+.chart .ax{font-size:11px}
+.chart .pl{stroke-width:2.2}
+.chart .ac{stroke-width:3}
+.chart .pdot{fill:var(--card);stroke:var(--sub);stroke-width:2}
+.chart .lab{font-family:var(--num);font-size:11.5px;font-weight:800}
+.chart .lab.a{fill:var(--act)}
+.chart .lab.p{fill:var(--sub)}
+.chart .selp{fill:var(--card);stroke:var(--sub);stroke-width:2.5}
+.chart .sela{fill:var(--act);stroke:var(--card);stroke-width:2.5}
+.chart .read{font-size:13px}
+.mgbtn{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:var(--field);color:var(--sub);font-weight:800;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="t2" id="hTitle">매도가 계산기</div>
-    <div class="t1">하루 1% 트래커</div>
+    <div class="hr"><div class="t1">하루 1% 트래커</div><button type="button" class="helpbtn" id="helpBtn" aria-label="사용법 보기"><span>?</span></button></div>
   </header>
 
   <main>
     <!-- 탭1: 매도가 -->
     <section class="page on" id="p-sell">
       <div class="card">
-        <label class="label" for="buy">매수가</label>
-        <div class="field big"><input id="buy" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="매수가 입력"><span class="unit">원</span></div>
+        <div class="lblrow"><label class="label" for="buy">매수가 (산 가격)</label><span class="tip">−/+ 는 한 호가씩</span></div>
+        <div class="stepper">
+          <button type="button" class="stp" id="bMinus" aria-label="한 호가 내리기">−</button>
+          <div class="field big"><input id="buy" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="매수가">
+            <button type="button" class="clr" id="bClr" aria-label="매수가 지우기"><span>✕</span></button></div>
+          <button type="button" class="stp" id="bPlus" aria-label="한 호가 올리기">+</button>
+        </div>
+        <div class="seglbl"><b>목표 수익률</b> · 얼마 벌고 팔지 골라요</div>
         <div class="seg" id="seg">
           <button data-t="0.01">1%</button><button data-t="0.005">0.5%</button><button data-t="0.003">0.3%</button>
         </div>
@@ -325,6 +389,7 @@ nav.tabs button svg{width:24px;height:24px}
 
       <div class="card">
         <label class="label" for="qty">수량 (선택)</label>
+        <div class="hint" style="margin:-2px 0 8px">이미 산 주식 수를 넣으면, 위 매도가에 팔았을 때 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 계산해 줘요.</div>
         <div class="field"><input id="qty" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="몇 주 샀나요?"><span class="unit">주</span></div>
         <div id="calc"></div>
       </div>
@@ -408,6 +473,16 @@ nav.tabs button svg{width:24px;height:24px}
     <button type="button" data-p="month">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>월별</button>
   </div></nav>
+</div>
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="사용법">
+  <div class="gsheet">
+    <div class="gstep" id="gStep"></div>
+    <div class="gicon" id="gIcon"></div>
+    <div class="gtitle" id="gTitle"></div>
+    <ul class="glist" id="gList"></ul>
+    <div class="gdots" id="gDots"></div>
+    <div class="row"><button type="button" class="btn ghost" id="gSkip">건너뛰기</button><button type="button" class="btn" id="gNext">다음</button></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -568,6 +643,19 @@ $("seg").addEventListener("click", e => {
   const v = parseNum($("buy").value); if (v !== S.buy) { S.buy = v; show($("buy"), v); }   // 입력 중이던 값도 반영
   S.target = +b.dataset.t; save(); renderSell();
 });
+function stepBuy(dir) {
+  let v = parseNum($("buy").value) || S.buy; if (!v) { $("buy").focus(); return; }
+  if (dir > 0) { const t = tickOf(v); v = (Math.floor(v / t) + 1) * t; }
+  else { const t = tickOf(Math.max(1, v - 1)); v = Math.max(t, (Math.ceil(v / t) - 1) * t); }
+  S.buy = v; save(); show($("buy"), v); renderSell();
+}
+let holdT, holdI;
+[["bMinus", -1], ["bPlus", 1]].forEach(([id, dir]) => {
+  const b = $(id);
+  b.addEventListener("pointerdown", e => { e.preventDefault(); stepBuy(dir); holdT = setTimeout(() => { holdI = setInterval(() => stepBuy(dir), 90); }, 450); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { clearTimeout(holdT); clearInterval(holdI); }));
+});
+$("bClr").addEventListener("click", () => { S.buy = null; save(); $("buy").value = ""; renderSell(); $("buy").focus(); });
 $("net").addEventListener("change", e => { S.net = e.target.checked; save(); renderSell(); });
 $("result").addEventListener("click", e => {
   const a = e.target.closest("#rAcct"); if (a) { copyPrice(+a.dataset.p); return; }
@@ -705,28 +793,41 @@ function chartHTML(y, m) {
   if (!ks.length) return "";
   const plan = ks.map(planEnd), act = ks.map(k => S.records[k] > 0 ? S.records[k] : null);
   const all = plan.concat(act.filter(v => v));
-  let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.12 || hi * 0.01; lo -= padv; hi += padv;
-  const W = 320, H = 128, L = 44, R = 10, T = 6, B = 18, n = ks.length;
+  let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.15 || hi * 0.01; lo -= padv; hi += padv;
+  const W = 330, H = 170, L = 46, R = 50, T = 12, B = 22, n = ks.length;
   const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
   const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   let g = "";
   for (let j = 0; j <= 3; j++) { const v = lo + (hi - lo) * j / 3, yy = Y(v).toFixed(1);
-    g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+yy + 3.5) + '" text-anchor="end">' + man(v) + "</text>"; }
-  const xl = n === 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1];
-  xl.forEach(i => { g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + parts(ks[i])[2] + "일</text>"; });
+    g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+yy + 4) + '" text-anchor="end">' + man(v) + "</text>"; }
+  // 가로축: 매주 첫 거래일 날짜
+  let lastW = -1, lastX = -99; ks.forEach((k, i) => { const [yy, mm, dd] = parts(k), wk = Math.floor((dd + new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay() - 1) / 7);
+    if (wk !== lastW && X(i) - lastX >= 34) { lastW = wk; lastX = X(i); g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + mm + "/" + dd + "</text>"; } });
   const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  // 목표(계획): 회색 점선 + 끝에 금액
   g += '<path class="pl" d="' + path(plan.map((v, i) => [X(i), Y(v)])) + '"/>';
-  const ap = []; act.forEach((v, i) => { if (v) ap.push([X(i), Y(v)]); });
-  if (ap.length > 1) g += '<path class="ac" d="' + path(ap) + '"/>';
-  const si = ks.indexOf(chartSel);
-  if (si >= 0) g += '<line class="cross" x1="' + X(si).toFixed(1) + '" x2="' + X(si).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
-  ap.forEach(p => { g += '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5"/>'; });
+  g += '<text class="lab p" x="' + (X(n - 1) + 6).toFixed(1) + '" y="' + (Y(plan[n - 1]) + 4).toFixed(1) + '">' + man(plan[n - 1]) + "</text>";
+  // 실제: 파란 실선 + 점 + 마지막 기록에 금액
+  const ai = []; act.forEach((v, i) => { if (v) ai.push(i); });
+  if (ai.length > 1) g += '<path class="ac" d="' + path(ai.map(i => [X(i), Y(act[i])])) + '"/>';
+  ai.forEach(i => { g += '<circle class="dot" cx="' + X(i).toFixed(1) + '" cy="' + Y(act[i]).toFixed(1) + '" r="5"/>'; });
+  if (ai.length) { const li = ai[ai.length - 1], below = Y(act[li]) < Y(plan[li]) ? -10 : 18;
+    g += '<text class="lab a" x="' + X(li).toFixed(1) + '" y="' + (Y(act[li]) + below).toFixed(1) + '" text-anchor="' + (li > n * 0.75 ? "end" : "middle") + '">' + man(act[li]) + "</text>"; }
+  // 선택한 날: 세로줄 + 두 점 강조 (처음엔 마지막 기록한 날, 없으면 오늘)
+  let si = ks.indexOf(chartSel);
+  if (si < 0) si = ai.length ? ai[ai.length - 1] : ks.indexOf(todayTrade());
+  if (si >= 0) {
+    g += '<line class="cross" x1="' + X(si).toFixed(1) + '" x2="' + X(si).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+    g += '<circle class="selp" cx="' + X(si).toFixed(1) + '" cy="' + Y(plan[si]).toFixed(1) + '" r="5"/>';
+    if (act[si]) g += '<circle class="sela" cx="' + X(si).toFixed(1) + '" cy="' + Y(act[si]).toFixed(1) + '" r="7"/>';
+  }
   const step = n === 1 ? (W - L - R) : (W - L - R) / (n - 1);
   ks.forEach((k, i) => { g += '<rect class="hit" data-k="' + k + '" x="' + (X(i) - step / 2).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + H + '"/>'; });
-  let read = "그래프를 탭하면 그날 금액이 보여요.";
+  let read = "그래프의 날짜를 탭하면 그날 금액이 보여요.";
   if (si >= 0) { const a = act[si];
-    read = label(ks[si]) + " · 목표 <b>" + won(plan[si]) + "원</b><br>실제 " + (a ? "<b>" + won(a) + '원</b> <span class="' + cls(a - plan[si]) + '">(' + signed(a - plan[si]) + "원)</span>" : "기록 없음"); }
-  return '<div class="chart"><div class="lg"><span><i></i>목표(계획)</span><span><i class="a"></i>실제</span></div>' +
+    read = "<b>" + label(ks[si]) + "</b><br>목표 <b>" + won(plan[si]) + "원</b> · 실제 " +
+      (a ? "<b>" + won(a) + '원</b> <span class="' + cls(a - plan[si]) + '">(' + signed(a - plan[si]) + "원)</span>" : "기록 없음"); }
+  return '<div class="chart"><div class="lg"><span><i></i>목표 (계획)</span><span><i class="a"></i>실제 (내 기록)</span></div>' +
     '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + "년 " + m + '월 날짜별 목표·실제 금액">' + g + "</svg>" +
     '<div class="read">' + read + "</div></div>";
 }
@@ -734,7 +835,7 @@ $("mList").addEventListener("click", e => {
   const hit = e.target.closest(".hit");
   if (hit) { chartSel = hit.dataset.k; renderMonth(); return; }
   const card = e.target.closest(".month");
-  if (card && e.target.closest(".mh")) {
+  if (card && (e.target.closest(".mh") || e.target.closest(".mgbtn"))) {
     openMonth = openMonth === card.dataset.m ? "" : card.dataset.m; chartSel = null; renderMonth();
   }
 });
@@ -755,18 +856,18 @@ function renderMonth() {
       const tgt = planEnd(lastT), act = lastR ? S.records[lastR] : null, rate = act ? act / tgt * 100 : 0;
       const cur = y === ty && m === tm;
       const mk = y + "-" + pad(m), open = mk === openMonth;
-      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? " · 이번 달" : "") +
-        '<span class="chev">' + (open ? "그래프 ▲" : "그래프 ▼") + "</span></span>" +
-        '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '">' + (act ? "달성 " + rate.toFixed(1) + "%" : "—") + "</span></div>" +
+      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? '<span class="cur">이번 달</span>' : "") + "</span>" +
+        '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '"><small>달성률</small>' + (act ? rate.toFixed(1) + "%" : "—") + "</span></div>" +
         '<div class="m3"><div><div class="k">목표 금액</div><div class="v">' + won(tgt) + '</div></div>' +
         '<div><div class="k">실제 금액</div><div class="v">' + (act ? won(act) : "기록 없음") + '</div></div>' +
         '<div><div class="k">차이</div><div class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) : "—") + "</div></div></div>" +
         '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div>' +
-        (open ? chartHTML(y, m) : "") + "</div>";
+        (open ? chartHTML(y, m) : "") +
+        '<button type="button" class="mgbtn">' + (open ? "그래프 접기 ▲" : "날짜별 그래프 보기 ▼") + "</button></div>";
     }
     if (++m > 12) { m = 1; y++; }
   }
-  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록 · 달 이름을 누르면 그래프가 열려요</div>';
+  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
   // 맨 위: 처음 시작 금액 대비 지금 수익률
   $("mStartV").textContent = won(S.startAmt) + "원";
   const lk = keys.length ? keys[keys.length - 1] : null, now = lk ? S.records[lk] : S.startAmt;
@@ -823,10 +924,59 @@ document.querySelector("main").addEventListener("touchend", e => {
 window.__setInsets = (t, b) => { const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); };
 try { if (window.AndroidBridge && AndroidBridge.insets) { const a = String(AndroidBridge.insets()).split(","); window.__setInsets(+a[0] || 0, +a[1] || 0); } } catch (e) {}
 
+/* ===== 처음 사용 안내 ===== */
+const ICON = {
+  hi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  sell: document.querySelector('nav button[data-p="sell"] svg').outerHTML,
+  today: document.querySelector('nav button[data-p="today"] svg').outerHTML,
+  cal: document.querySelector('nav button[data-p="cal"] svg').outerHTML,
+  month: document.querySelector('nav button[data-p="month"] svg').outerHTML
+};
+const GUIDE = [
+  { i: "hi", t: "하루 1% 트래커에 오신 걸 환영해요", tab: "sell", l: [
+    "매일 <b>1%씩</b> 벌어서 돈을 불려 가는 계획을 도와주는 앱이에요.",
+    "아래 <b>탭 4개</b>(매도가·오늘·달력·월별)를 눌러서 써요. 화면을 <b>옆으로 밀어도</b> 넘어가요.",
+    "기록은 <b>내 폰에만</b> 저장돼요. 오른쪽 위 <b>?</b> 를 누르면 이 설명을 다시 볼 수 있어요."] },
+  { i: "sell", t: "매도가 — 얼마에 팔지 알려줘요", tab: "sell", l: [
+    "<b>매수가</b>(주식을 산 가격)를 넣어요. <b>− +</b> 는 한 호가씩, <b>✕</b> 는 지우기.",
+    "<b>1% · 0.5% · 0.3%</b> 는 <b>목표 수익률</b>이에요. 얼마 벌고 팔지 골라요.",
+    "<b>노란 카드</b>의 큰 숫자가 팔 가격이에요. <b>누르면 복사</b>돼서 증권 앱에 바로 붙여넣어요.",
+    "<b>수량</b>을 넣으면 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 보여줘요."] },
+  { i: "today", t: "오늘 — 오늘 목표와 결과", tab: "today", l: [
+    "<b>오늘 시작 금액</b>과 <b>오늘 목표 금액</b>(시작 × 1.01)을 보여줘요.",
+    "장이 끝나면 계좌 <b>총금액</b>을 넣고 <b>저장</b>을 눌러요.",
+    "목표를 넘으면 <b>성공(초록)</b>, 못 넘으면 <b>실패(빨강)</b>로 표시돼요."] },
+  { i: "cal", t: "달력 — 하루하루 한눈에", tab: "cal", l: [
+    "날짜 칸 <b>윗줄은 계획 금액</b>, <b>아랫줄은 실제 금액</b>이에요 (만원 단위).",
+    "성공한 날은 <b>초록</b>, 실패한 날은 <b>빨강</b>, 쉬는 날은 빨간 글씨예요.",
+    "날짜를 누르면 <b>지난 기록을 넣거나 고칠</b> 수 있어요."] },
+  { i: "month", t: "월별 — 얼마나 불었나", tab: "month", l: [
+    "맨 위에 <b>처음 시작 금액</b>과 지금까지 <b>수익률</b>이 나와요.",
+    "달마다 <b>목표 달성률</b>과 <b>날짜별 그래프</b>(점선 목표 · 파란 선 실제)를 볼 수 있어요.",
+    "<b>시작 금액 바꾸기</b>로 처음 원금을 바꾸면 계획이 다시 계산돼요."] }
+];
+let gi = 0;
+function showGuide(i) {
+  gi = i; const g = GUIDE[i];
+  go(g.tab);
+  $("gStep").textContent = (i + 1) + " / " + GUIDE.length;
+  $("gIcon").innerHTML = ICON[g.i]; $("gTitle").textContent = g.t;
+  $("gList").innerHTML = g.l.map((x, k) => '<li><span class="n">' + (k + 1) + "</span><span>" + x + "</span></li>").join("");
+  $("gDots").innerHTML = GUIDE.map((_, k) => '<i class="' + (k === i ? "on" : "") + '"></i>').join("");
+  $("gNext").textContent = i === GUIDE.length - 1 ? "시작하기" : "다음";
+  $("gSkip").textContent = i === 0 ? "건너뛰기" : "이전";
+  $("guide").classList.add("on");
+}
+function closeGuide() { $("guide").classList.remove("on"); S.seenGuide = true; save(); go("sell"); }
+$("gNext").onclick = () => gi < GUIDE.length - 1 ? showGuide(gi + 1) : closeGuide();
+$("gSkip").onclick = () => gi === 0 ? closeGuide() : showGuide(gi - 1);
+$("helpBtn").onclick = () => showGuide(0);
+
 /* 시작 */
 show($("buy"), S.buy); show($("qty"), S.qty);
 setCalTo(todayTrade());
 renderAll();
+if (!S.seenGuide) showGuide(0);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.activeElement.matches("input")) renderAll(); });
 if ("serviceWorker" in navigator && !window.AndroidBridge && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
