@@ -232,6 +232,13 @@ nav.tabs button.on{color:var(--tab-on)}
         <div class="k" id="tDate"></div>
         <div class="k" style="margin-top:10px">오늘 시작 금액</div>
         <div class="v num" id="tStart"></div>
+        <div class="hint" id="tStartWhy"></div>
+        <div class="row" style="margin-top:10px" id="tStartBtns"><button class="btn ghost" id="tStartEdit" type="button">시작 금액 바꾸기</button></div>
+        <div id="tStartBox" style="display:none;margin-top:10px">
+          <div class="field"><input id="tStartIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="오늘 시작 금액"><span class="unit">원</span></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="tStartSave" type="button">저장</button><button class="btn ghost" id="tStartCancel" type="button">취소</button></div>
+          <div class="hint" id="tStartInfo"></div>
+        </div>
       </div>
       <div class="result" style="cursor:default">
         <div class="k">오늘 목표 금액 (시작 × 1.01)</div>
@@ -279,9 +286,9 @@ nav.tabs button.on{color:var(--tab-on)}
     <section class="page" id="p-month">
       <div id="mList"></div>
       <div class="card">
-        <label class="label" for="mStart">시작 금액 설정</label>
+        <label class="label" for="mStart">처음 시작 금액 (원금)</label>
         <div class="field"><input id="mStart" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span class="unit">원</span></div>
-        <div class="row" style="margin-top:10px"><button class="btn" id="mSave" type="button">저장</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="mSave" type="button">시작 금액 바꾸기</button></div>
         <div class="hint">시작일 2026년 12월 11일 · 바꾸면 계획 금액이 모두 다시 계산돼요.</div>
       </div>
     </section>
@@ -304,10 +311,11 @@ nav.tabs button.on{color:var(--tab-on)}
 "use strict";
 /* ===== 저장 ===== */
 const KEY = "d1p.v1";
-const DEF = { buy: null, qty: null, target: 0.01, net: false, startAmt: 1000000, records: {} };
+const DEF = { buy: null, qty: null, target: 0.01, net: false, startAmt: 1000000, records: {}, starts: {} };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
 if (!S.records || typeof S.records !== "object") S.records = {};
+if (!S.starts || typeof S.starts !== "object") S.starts = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ===== 숫자 ===== */
@@ -371,7 +379,9 @@ const planStart = k => S.startAmt * Math.pow(1.01, idxOf(k));     // 그날 시�
 
 /* ===== 기록 ===== */
 const recKeys = () => Object.keys(S.records).filter(k => S.records[k] > 0).sort();
-function startFor(k) {            // 그날 시작 금액 = 그 전 가장 최근 기록
+function hasRecBefore(k) { return recKeys().some(r => r < k); }
+function startFor(k) {            // 그날 시작 금액 = 직접 바꾼 값 > 그 전 가장 최근 기록 > 처음 시작 금액
+  if (S.starts[k] > 0) return S.starts[k];
   let s = S.startAmt; for (const r of recKeys()) { if (r < k) s = S.records[r]; else break; } return s;
 }
 const goalFor = k => Math.round(startFor(k) * 1.01);
@@ -455,6 +465,7 @@ function renderToday() {
   const st = startFor(T), goal = Math.round(st * 1.01);
   $("tDate").textContent = label(T) + " · " + (idxOf(T) + 1) + "번째 거래일";
   $("tStart").textContent = won(st) + "원";
+  $("tStartWhy").textContent = S.starts[T] > 0 ? "직접 바꾼 금액이에요" : hasRecBefore(T) ? "지난 거래일 마감 총금액이에요" : "처음 시작 금액(원금)이에요";
   $("tGoal").innerHTML = won(goal) + "<small>원</small>";
   $("tGoalDiff").textContent = "오늘 " + signed(goal - st) + "원 더 벌면 성공";
   const rec = S.records[T];
@@ -484,6 +495,34 @@ $("tSave").addEventListener("click", () => {
   const T = todayTrade(); saveRecord(T, v);
   toast(resultOf(T) === "ok" ? "성공! 저장했어요" : "저장했어요");
 });
+
+function startEditOpen(open) {
+  $("tStartBox").style.display = open ? "block" : "none";
+  $("tStartBtns").style.display = open ? "none" : "flex";
+  if (open) {
+    const T = todayTrade(); show($("tStartIn"), startFor(T));
+    $("tStartInfo").textContent = hasRecBefore(T)
+      ? "오늘 하루의 시작 금액만 바뀌어요 (입금·출금했을 때). 지운 채 저장하면 원래대로 돌아가요."
+      : "아직 기록이 없어서 처음 시작 금액(원금)이 바뀌고, 계획 금액도 모두 다시 계산돼요.";
+    $("tStartIn").focus();
+  }
+}
+function startEditSave() {
+  const T = todayTrade(), v = parseNum($("tStartIn").value);
+  if (hasRecBefore(T)) {
+    if (v > 0) S.starts[T] = v; else delete S.starts[T];
+    toast(v > 0 ? "오늘 시작 금액을 " + won(v) + "원으로 바꿨어요" : "원래 시작 금액으로 돌렸어요");
+  } else {
+    if (!v) { toast("금액을 입력해 주세요"); return; }
+    S.startAmt = v; delete S.starts[T];
+    toast("시작 금액 " + won(v) + "원으로 바꿨어요");
+  }
+  save(); startEditOpen(false); renderAll();
+}
+$("tStartEdit").addEventListener("click", () => startEditOpen(true));
+$("tStartCancel").addEventListener("click", () => startEditOpen(false));
+$("tStartSave").addEventListener("click", startEditSave);
+$("tStartIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); startEditSave(); } });
 
 /* ===== 탭3: 달력 ===== */
 let calY, calM, sel = null;
