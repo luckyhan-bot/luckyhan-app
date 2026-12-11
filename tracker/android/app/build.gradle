@@ -18,6 +18,13 @@ android {
     }
 
     signingConfigs {
+        // 테스트용 apk 는 항상 같은 키로 서명 → 새 버전을 덮어써서 설치할 수 있음 (플레이 스토어용 키 아님)
+        debug {
+            storeFile file('test-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         release {
             if (ksPath) {
                 storeFile file(ksPath)
