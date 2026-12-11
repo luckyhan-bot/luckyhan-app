@@ -51,6 +51,11 @@ header .t2{font-size:22px;font-weight:800;margin-top:2px}
 main{padding:14px 14px calc(96px + max(env(safe-area-inset-bottom),var(--sab)))}
 section.page{display:none}
 section.page.on{display:block;animation:fade .18s ease}
+section.page.on.from-right{animation:slideR .22s ease}
+section.page.on.from-left{animation:slideL .22s ease}
+@keyframes slideR{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
+main{touch-action:pan-y}
 @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 .card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
@@ -787,15 +792,32 @@ $("mSave").addEventListener("click", () => {
 /* ===== 탭 전환 ===== */
 const TITLES = { sell: "매도가 계산기", today: "오늘", cal: "달력", month: "월별" };
 let page = "sell";
-function go(p) {
+function go(p, dir) {
   page = p;
-  document.querySelectorAll("section.page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+  document.querySelectorAll("section.page").forEach(s => { s.classList.toggle("on", s.id === "p-" + p); s.classList.remove("from-left", "from-right"); if (dir && s.id === "p-" + p) s.classList.add(dir === "left" ? "from-right" : "from-left"); });
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("hTitle").textContent = TITLES[p];
   renderAll(); window.scrollTo(0, 0);
 }
 document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { if (document.activeElement) document.activeElement.blur(); go(b.dataset.p); } });
 function renderAll() { renderSell(); renderToday(); renderCal(); renderMonth(); }
+
+/* 화면을 옆으로 밀어서 탭 넘기기: 손가락을 왼쪽으로 → 오른쪽(다음) 탭, 오른쪽으로 → 이전 탭 */
+const ORDER = ["sell", "today", "cal", "month"];
+let sw = null;
+document.querySelector("main").addEventListener("touchstart", e => {
+  if (e.touches.length !== 1 || e.target.closest("input")) { sw = null; return; }
+  const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now() };
+}, { passive: true });
+document.querySelector("main").addEventListener("touchend", e => {
+  if (!sw) return; const t = e.changedTouches[0];
+  const dx = t.clientX - sw.x, dy = t.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 700) return;
+  const i = ORDER.indexOf(page) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= ORDER.length) return;
+  if (document.activeElement) document.activeElement.blur();
+  go(ORDER[i], dx < 0 ? "left" : "right");
+}, { passive: true });
 
 /* 안드로이드 앱(WebView)에서 상태바·내비게이션바 영역 */
 window.__setInsets = (t, b) => { const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); };
