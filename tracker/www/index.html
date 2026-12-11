@@ -498,7 +498,8 @@ let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
 if (!S.records || typeof S.records !== "object") S.records = {};
 if (!S.starts || typeof S.starts !== "object") S.starts = {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let MB = {};   // 달마다 계획 기준 (저장할 때마다 다시 계산)
+const save = () => { MB = {}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ===== 숫자 ===== */
 const $ = id => document.getElementById(id);
@@ -556,8 +557,25 @@ function idxOf(k) {               // 시작일부터 몇 번째 거래일인지 
   while (idxEnd <= k) { if (isTrading(idxEnd)) IDX[idxEnd] = idxN++; idxEnd = addDays(idxEnd, 1); }
   return IDX[k] === undefined ? -1 : IDX[k];
 }
-const planEnd = k => S.startAmt * Math.pow(1.01, idxOf(k) + 1);   // 그날 마감 계획
-const planStart = k => S.startAmt * Math.pow(1.01, idxOf(k));     // 그날 시작 계획
+/* 계획: 첫 달은 처음 시작 금액에서, 다음 달부터는 "지난달 마지막 마감 금액"에서 다시 1%씩 */
+function firstTradeOfMonth(ym) { let k = ym + "-01"; if (k < START) k = START; return nextTrading(k); }
+function monthBase(ym) {
+  if (MB[ym]) return MB[ym];
+  const f = firstTradeOfMonth(ym), from = idxOf(f);
+  let r;
+  if (ym <= START.slice(0, 7)) r = { base: S.startAmt, from, src: "start" };
+  else {
+    const prev = recKeys().filter(k => k < ym + "-01");
+    if (prev.length) { const lk = prev[prev.length - 1]; r = { base: S.records[lk], from, src: "rec", key: lk }; }
+    else { // 기록이 없으면 원래 계획을 이어감
+      const [y, m] = parts(ym + "-01"), pm = m === 1 ? (y - 1) + "-12" : y + "-" + pad(m - 1), pb = monthBase(pm);
+      r = { base: pb.base * Math.pow(1.01, from - pb.from), from, src: "plan" };
+    }
+  }
+  return (MB[ym] = r);
+}
+const planEnd = k => { const b = monthBase(k.slice(0, 7)); return b.base * Math.pow(1.01, idxOf(k) - b.from + 1); };   // 그날 마감 계획
+const planStart = k => { const b = monthBase(k.slice(0, 7)); return b.base * Math.pow(1.01, idxOf(k) - b.from); };     // 그날 시작 계획
 
 /* ===== 기록 ===== */
 const recKeys = () => Object.keys(S.records).filter(k => S.records[k] > 0).sort();
@@ -857,6 +875,9 @@ function renderMonth() {
     for (let d = 1; d <= days; d++) { const k = keyOf(y, m, d); if (k >= START && isTrading(k)) lastT = k; if (S.records[k] > 0) lastR = k; }
     if (lastT) {
       const tgt = planEnd(lastT), act = lastR ? S.records[lastR] : null, rate = act ? act / tgt * 100 : 0;
+      const mb = monthBase(y + "-" + pad(m));
+      const baseTxt = "이 달 계획 시작 <b class=\"num\">" + won(mb.base) + "원</b> · " +
+        (mb.src === "start" ? "처음 시작 금액" : mb.src === "rec" ? parts(mb.key)[1] + "/" + parts(mb.key)[2] + " 마감 금액" : "지난달 기록이 없어 원래 계획");
       const cur = y === ty && m === tm;
       const mk = y + "-" + pad(m), open = mk === openMonth;
       h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? '<span class="cur">이번 달</span>' : "") + "</span>" +
@@ -865,12 +886,13 @@ function renderMonth() {
         '<div><div class="k">실제 금액</div><div class="v">' + (act ? won(act) : "기록 없음") + '</div></div>' +
         '<div><div class="k">차이</div><div class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) : "—") + "</div></div></div>" +
         '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div>' +
+        '<div class="small mbase" style="margin-top:6px">' + baseTxt + "</div>" +
         (open ? chartHTML(y, m) : "") +
         '<button type="button" class="mgbtn">' + (open ? "그래프 접기 ▲" : "날짜별 그래프 보기 ▼") + "</button></div>";
     }
     if (++m > 12) { m = 1; y++; }
   }
-  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
+  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">매달 계획은 <b>지난달 마지막 마감 금액</b>에서 다시 하루 1%씩 시작해요 (첫 달은 처음 시작 금액).<br>목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
   // 맨 위: 처음 시작 금액 대비 지금 수익률
   $("mStartV").textContent = won(S.startAmt) + "원";
   const lk = keys.length ? keys[keys.length - 1] : null, now = lk ? S.records[lk] : S.startAmt;
@@ -946,11 +968,13 @@ const TOUR = [
   { tab: "today", el: "#tCloseRow", t: "⑦ 장 끝나면 총금액 저장",
     x: "장이 끝나면 계좌 <b>총금액</b>을 넣고 <b>저장</b>. 목표를 넘으면 <b>성공(초록)</b>, 아니면 <b>실패(빨강)</b>." },
   { tab: "cal", el: "#cGrid", t: "⑧ 달력",
-    x: "칸 <b>윗줄은 계획</b>, <b>아랫줄은 실제</b> 금액(만원)이에요. 초록 성공 · 빨강 실패.<br>날짜를 누르면 <b>지난 기록을 고칠</b> 수 있어요." },
+    x: "칸 <b>윗줄은 계획</b>, <b>아랫줄은 실제</b> 금액(만원)이에요. 초록 성공 · 빨강 실패.<br>계획은 매달 <b>지난달 마감 금액</b>에서 새로 계산돼요. 날짜를 누르면 <b>지난 기록을 고칠</b> 수 있어요." },
   { tab: "month", el: ".mtop", t: "⑨ 원금과 수익률",
     x: "<b>처음 시작 금액</b>과 지금까지 <b>수익률</b>이에요. 원금은 <b>시작 금액 바꾸기</b>로 바꿔요." },
   { tab: "month", el: ".month.cur", up: true, t: "⑩ 달마다 달성률과 그래프",
     x: "그달 목표를 얼마나 채웠는지, <b>점선(목표)</b> 과 <b>파란 선(실제)</b> 그래프로 보여줘요." },
+  { tab: "month", el: ".month.cur .mbase", t: "⑪ 매달 목표는 새로 시작해요",
+    x: "새 달이 되면 <b>지난달 마지막 마감 금액</b>에서 다시 하루 1%씩 계획을 세워요.<br>지난달에 못 채웠어도 <b>이번 달은 실제 금액 기준</b>으로 새 출발! (첫 달은 처음 시작 금액)" },
   { tab: "sell", el: "nav.tabs", up: true, t: "끝! 이렇게 이동해요",
     x: "아래 <b>탭</b>을 누르거나 화면을 <b>옆으로 밀면</b> 넘어가요.<br>오른쪽 위 <b>?</b> 를 누르면 이 설명을 다시 볼 수 있어요." }
 ];
