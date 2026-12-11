@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def vc = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+
+android {
+    namespace 'com.luckyhan.daily1'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.luckyhan.daily1percent'
+        minSdk 26
+        targetSdk 36
+        versionCode vc
+        versionName "1.0." + vc
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "upload"
+                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+
+    // 웹앱(www 폴더)을 그대로 앱 안에 넣음
+    sourceSets {
+        main { assets.srcDirs = ['../../www'] }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
