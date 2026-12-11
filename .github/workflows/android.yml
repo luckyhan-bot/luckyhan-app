@@ -27,9 +27,20 @@ jobs:
         id: key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_ONE: ${{ secrets.ANDROID_SIGNING }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          # ANDROID_SIGNING = "비밀번호:키파일base64" 한 줄 (폰에서 한 번에 붙여넣기 쉽게)
+          if [ -n "$KS_ONE" ]; then
+            KS_ONE=$(printf '%s' "$KS_ONE" | tr -d ' \r\n')
+            KS_B64="${KS_ONE#*:}"
+            echo "::add-mask::${KS_ONE%%:*}"
+            echo "ANDROID_KEYSTORE_PASSWORD=${KS_ONE%%:*}" >> "$GITHUB_ENV"
+          elif [ -n "$KS_PW" ]; then
+            echo "ANDROID_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+          fi
           if [ -z "$KS_B64" ]; then
-            echo "::warning::서명 키(ANDROID_KEYSTORE_B64)가 아직 없어서 테스트용 apk만 만들어요"
+            echo "::warning::서명 키(ANDROID_SIGNING)가 아직 없어서 테스트용 apk만 만들어요"
             echo "signed=false" >> "$GITHUB_OUTPUT"
           else
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
@@ -40,7 +51,6 @@ jobs:
         working-directory: tracker/android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           SIGNED: ${{ steps.key.outputs.signed }}
         run: |
           if [ "$SIGNED" = "true" ]; then gradle --no-daemon bundleRelease assembleRelease
