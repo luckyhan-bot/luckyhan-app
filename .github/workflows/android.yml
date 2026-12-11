@@ -1,0 +1,89 @@
+name: android
+# 하루 1% 트래커 → 구글 플레이용 .aab + 폰 설치용 .apk 를 만들어 Releases 에 올림
+on:
+  push:
+    paths:
+      - "tracker/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: 서명 키 준비
+        id: key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_ONE: ${{ secrets.ANDROID_SIGNING }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # ANDROID_SIGNING = "비밀번호:키파일base64" 한 줄 (폰에서 한 번에 붙여넣기 쉽게)
+          if [ -n "$KS_ONE" ]; then
+            KS_ONE=$(printf '%s' "$KS_ONE" | tr -d ' \r\n')
+            KS_B64="${KS_ONE#*:}"
+            echo "::add-mask::${KS_ONE%%:*}"
+            echo "ANDROID_KEYSTORE_PASSWORD=${KS_ONE%%:*}" >> "$GITHUB_ENV"
+          elif [ -n "$KS_PW" ]; then
+            echo "ANDROID_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+          fi
+          if [ -z "$KS_B64" ]; then
+            echo "::warning::서명 키(ANDROID_SIGNING)가 아직 없어서 테스트용 apk만 만들어요"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 빌드
+        working-directory: tracker/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          if [ "$SIGNED" = "true" ]; then gradle --no-daemon bundleRelease assembleRelease assembleDebug
+          else gradle --no-daemon assembleDebug; fi
+      - name: 파일 정리
+        env:
+          N: ${{ github.run_number }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          mkdir -p out
+          B=tracker/android/app/build/outputs
+          if [ "$SIGNED" = "true" ]; then
+            cp $B/bundle/release/app-release.aab "out/daily1percent-v$N.aab"
+            cp $B/apk/release/app-release.apk "out/daily1percent-v$N.apk"
+            cp $B/apk/debug/app-debug.apk "out/daily1percent-v$N-test.apk"
+          else
+            cp $B/apk/debug/app-debug.apk "out/daily1percent-v$N-test.apk"
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily1percent-v${{ github.run_number }}
+          path: out/*
+      - name: Releases 에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          if [ "$SIGNED" = "true" ]; then
+            NOTES=$'• .aab → 구글 플레이 콘솔에 올리는 파일\n• -test.apk → 지금 폰에 깔린 테스트 앱 위에 덮어 설치하는 파일\n• .apk → 플레이와 같은 키로 서명된 설치 파일 (테스트 앱과는 같이 못 깔아요)'
+            gh release create "tracker-v$N" out/* --target "$GITHUB_SHA" --title "하루 1% 트래커 1.0.$N" --notes "$NOTES"
+          else
+            NOTES=$'• 테스트용 apk (폰에 바로 설치해서 써보기)\n• 플레이 스토어용 .aab 는 서명 키를 등록하면 만들어져요'
+            gh release create "tracker-v$N" out/* --target "$GITHUB_SHA" --title "하루 1% 트래커 1.0.$N (테스트용)" --notes "$NOTES" --prerelease
+          fi

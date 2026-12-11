@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>하루 1% 트래커</title>
+<meta name="theme-color" content="#14213d">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="하루 1%">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:800;font-display:swap;src:url(fonts/Pretendard-ExtraBold.subset.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:200 800;font-display:swap;src:url(fonts/manrope.woff2) format("woff2");unicode-range:U+0000-00FF,U+2212,U+2013}
+
+:root{
+  --navy:#14213d;--yellow:#ffcf3f;--on-yellow:#14213d;
+  --bg:#f1f3f7;--card:#ffffff;--text:#111827;--sub:#6b7280;--line:#e5e7eb;--field:#f6f7fa;
+  --green:#15803d;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;
+  --tab:#ffffff;--tab-on:#14213d;--tab-off:#9aa3b2;
+  --act:#2563eb;
+  --sat:0px;--sab:0px;
+  --num:"Manrope","Pretendard",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --navy:#0f1a33;--bg:#0a1020;--card:#151e33;--text:#eef2f8;--sub:#97a3b8;--line:#25314c;--field:#0f172a;
+    --green:#4ade80;--green-bg:rgba(34,197,94,.22);--red:#f87171;--red-bg:rgba(239,68,68,.22);
+    --tab:#121a2d;--tab-on:#ffcf3f;--tab-off:#6f7c95;--act:#60a5fa;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:"Pretendard",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;overscroll-behavior-y:none;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{font-family:inherit;color:inherit}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;
+  padding:calc(max(env(safe-area-inset-top),var(--sat)) + 14px) 20px 16px}
+header .t1{font-size:13px;color:#c9d2e6;font-weight:600}
+header .t2{font-size:22px;font-weight:800;margin-top:2px}
+main{padding:14px 14px calc(96px + max(env(safe-area-inset-bottom),var(--sab)))}
+section.page{display:none}
+section.page.on{display:block;animation:fade .18s ease}
+section.page.on.from-right{animation:slideR .22s ease}
+section.page.on.from-left{animation:slideL .22s ease}
+@keyframes slideR{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
+main{touch-action:pan-y}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.label{font-size:14px;color:var(--sub);font-weight:600;margin-bottom:8px;display:block}
+.hint{font-size:12.5px;color:var(--sub);margin-top:8px}
+
+.field{display:flex;align-items:center;background:var(--field);border:2px solid var(--line);border-radius:14px;
+  min-height:56px;padding:0 16px;transition:border-color .15s}
+.field:focus-within{border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.field:focus-within{border-color:var(--yellow)}}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
+  font-family:var(--num);font-weight:700;font-size:22px;height:52px;padding:0;font-variant-numeric:tabular-nums}
+.field input::placeholder{color:var(--tab-off);font-weight:600;font-family:"Pretendard",sans-serif;font-size:18px}
+.field .unit{font-weight:700;color:var(--sub);margin-left:6px;font-size:17px}
+.field.big{min-height:72px}
+.field.big input{font-size:34px;height:68px;font-weight:800}
+
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.btn{min-height:52px;border-radius:14px;border:0;font-size:17px;font-weight:800;cursor:pointer;
+  background:var(--navy);color:#fff;padding:0 16px;touch-action:manipulation}
+@media (prefers-color-scheme:dark){.btn{background:#2a3a63}}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--field);color:var(--text);border:2px solid var(--line)}
+.btn.danger{background:var(--red-bg);color:var(--red)}
+.btn.yellow{background:var(--yellow);color:var(--on-yellow)}
+
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--field);
+  font-family:var(--num);font-size:20px;font-weight:800;color:var(--text);cursor:pointer;touch-action:manipulation}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}}
+
+.switch{display:flex;align-items:center;gap:12px;min-height:56px;margin-top:6px;cursor:pointer}
+.switch .txt{flex:1;font-size:15px;font-weight:600}
+.switch .txt small{display:block;font-weight:400;color:var(--sub);font-size:12.5px}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .knob{width:54px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch .knob:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.switch input:checked+.knob{background:var(--green)}
+.switch input:checked+.knob:after{transform:translateX(22px)}
+
+.result{display:block;width:100%;text-align:left;border:0;background:var(--yellow);color:var(--on-yellow);
+  border-radius:22px;padding:20px 20px 18px;margin-bottom:12px;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 6px 18px rgba(255,207,63,.28)}
+.result:active{transform:scale(.99)}
+.result .k{font-size:15px;font-weight:800;opacity:.85}
+.result .v{font-family:var(--num);font-weight:800;font-size:54px;line-height:1.08;margin:6px 0 4px;letter-spacing:-.03em;word-break:break-all}
+.result .v small{font-family:"Pretendard",sans-serif;font-size:26px;font-weight:800;margin-left:2px}
+.result .s{font-size:14px;font-weight:600;opacity:.8;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.result .can{margin-top:12px;padding-top:12px;border-top:1.5px dashed rgba(20,33,61,.25);font-size:15px;font-weight:700;line-height:1.5}
+.result .can b{font-family:var(--num);font-size:24px;font-weight:800}
+.result .can .num{font-weight:800}
+.result.empty .can{display:none}
+.result.empty .v{font-size:24px;font-family:"Pretendard",sans-serif;margin:10px 0}
+
+.minis{display:flex;gap:8px;margin-bottom:12px}
+.mini{flex:1;min-height:72px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer;
+  padding:8px 4px;text-align:center;touch-action:manipulation}
+.mini .p{font-size:13px;font-weight:700;color:var(--sub)}
+.mini .q{font-family:var(--num);font-size:18px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.mini.on{border-color:var(--yellow);background:rgba(255,207,63,.16)}
+.mini:active{transform:scale(.97)}
+
+.lines{margin-top:14px;border-top:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.line:last-child{border-bottom:0}
+.line .k{color:var(--sub);font-weight:600}
+.line .v{font-family:var(--num);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.net{margin-top:10px;border-radius:16px;padding:14px 16px;background:var(--field)}
+.net .k{font-size:14px;font-weight:700;color:var(--sub)}
+.net .v{font-family:var(--num);font-size:30px;font-weight:800;line-height:1.2}
+.plus{color:var(--green)}.minus{color:var(--red)}
+
+.hero{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+.hero .k{font-size:14px;color:var(--sub);font-weight:700}
+.hero .v{font-family:var(--num);font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.notice{font-size:13.5px;background:rgba(255,207,63,.18);color:var(--text);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 14px;font-weight:800;font-size:16px}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.no{background:var(--red-bg);color:var(--red)}
+.status{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub);font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{border-radius:16px;padding:12px 14px;background:var(--field)}
+.stat .k{font-size:13px;color:var(--sub);font-weight:700}
+.stat .v{font-family:var(--num);font-size:26px;font-weight:800}
+.stat.ok .v{color:var(--green)}.stat.no .v{color:var(--red)}
+
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead .ttl{font-size:20px;font-weight:800}
+.calhead button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--field);font-size:22px;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:4px 0}
+.wd.sun{color:var(--red)}.wd.sat{color:#3b82f6}
+.cell{min-height:66px;border-radius:10px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;
+  background:var(--field);border:2px solid transparent;cursor:default;overflow:hidden;font-size:10.5px}
+.cell.blank{background:transparent}
+.cell .d{font-family:var(--num);font-weight:800;font-size:13px;line-height:1.2}
+.cell .pl{font-family:var(--num);color:var(--sub);font-weight:700;font-size:10px;margin-top:3px;white-space:nowrap;letter-spacing:-.03em}
+.cell .ac{font-family:var(--num);font-weight:800;font-size:10.5px;white-space:nowrap;letter-spacing:-.03em}
+.cell .hn{color:var(--red);font-weight:700;font-size:10px;line-height:1.15;text-align:center;margin-top:3px;word-break:keep-all}
+.cell.off{background:transparent}
+.cell.off .d{color:var(--tab-off)}
+.cell.hol .d{color:var(--red)}
+.cell.trade{cursor:pointer}
+.cell.ok{background:var(--green-bg)}.cell.ok .ac{color:var(--green)}
+.cell.no{background:var(--red-bg)}.cell.no .ac{color:var(--red)}
+.cell.today{border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.cell.today{border-color:var(--yellow)}}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--yellow)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:10px;font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+
+.month{background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px;border:2px solid transparent}
+.month.cur{border-color:var(--yellow)}
+.month .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.month .mt{font-size:18px;font-weight:800}
+.month .rate{font-family:var(--num);font-size:22px;font-weight:800}
+.month .g{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.month .g .k{color:var(--sub);font-weight:600}
+.month .g .v{text-align:right;font-family:var(--num);font-weight:800;font-size:16px}
+.month .mh{cursor:pointer}
+.mtoggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;
+  background:var(--field);color:var(--sub);font-size:14px;font-weight:700;cursor:pointer}
+.chart{margin-top:12px}
+.chart .lg{display:flex;gap:16px;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.chart .lg i{display:inline-block;width:20px;height:0;border-top:2px dashed var(--sub);vertical-align:4px;margin-right:6px}
+.chart .lg i.a{border-top:3px solid var(--act)}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--sub);font-family:var(--num);font-size:10px;font-weight:700}
+.chart .pl{fill:none;stroke:var(--sub);stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round}
+.chart .ac{fill:none;stroke:var(--act);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--act);stroke:var(--card);stroke-width:2}
+.chart .cross{stroke:var(--text);stroke-width:1;opacity:.35}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .read{min-height:44px;margin-top:6px;border-radius:12px;background:var(--field);padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--sub)}
+.chart .read b{font-family:var(--num);color:var(--text);font-weight:800}
+.bar{height:12px;border-radius:99px;background:var(--field);margin-top:12px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--yellow);transition:width .3s}
+.bar i.full{background:var(--green)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tab);border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom),var(--sab))}
+nav.tabs .in{max-width:480px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;height:66px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:var(--tab-off);font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button.on{color:var(--tab-on)}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + max(env(safe-area-inset-bottom),var(--sab)));transform:translate(-50%,20px);
+  background:#111827;color:#fff;padding:13px 20px;border-radius:99px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;
+  transition:all .2s;z-index:20;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){.toast{background:#f1f5f9;color:#0f172a}}
+.small{font-size:12px;color:var(--sub)}
+/* ---- 한 화면에 보이도록 줄인 배치 ---- */
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:calc(max(env(safe-area-inset-top),var(--sat)) + 12px) 18px 12px}
+header .t2{font-size:20px;margin:0}
+header .t1{font-size:12.5px}
+main{padding:10px 12px calc(76px + max(env(safe-area-inset-bottom),var(--sab)))}
+.card{padding:14px;margin-bottom:10px;border-radius:18px}
+.label{margin-bottom:6px;font-size:13.5px}
+nav.tabs button{height:60px;font-size:12px;gap:2px}
+nav.tabs button svg{width:24px;height:24px}
+.toast{bottom:calc(84px + max(env(safe-area-inset-bottom),var(--sab)))}
+.field.big{min-height:60px}
+.field.big input{font-size:30px;height:56px}
+.seg{margin-top:10px}
+.seg button{min-height:50px;font-size:19px}
+.switch{min-height:48px;margin-top:4px}
+.switch .txt{font-size:14.5px}
+.switch .txt small{font-size:12px}
+.result{padding:14px 16px;margin-bottom:10px;border-radius:20px}
+.result .k{font-size:14px}
+.result .v{font-size:46px;margin:2px 0}
+.result .v small{font-size:22px}
+.result .s{font-size:13px}
+.result .can{margin-top:10px;padding-top:10px;font-size:13.5px;line-height:1.45}
+.result .can b{font-size:20px}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:6px 12px;
+  border:0;border-radius:12px;background:rgba(20,33,61,.1);color:var(--on-yellow);text-align:left;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.3}
+.acct b{font-family:var(--num);font-size:20px;font-weight:800;white-space:nowrap}
+.minis{margin-bottom:10px}
+.mini{min-height:78px;padding:6px 2px}
+.mini .q{font-size:17px}
+.mini .e{font-family:var(--num);font-size:11.5px;font-weight:700;color:var(--sub);margin-top:2px;white-space:nowrap;letter-spacing:-.02em}
+.mini .e .plus{color:var(--green)}
+
+/* 오늘 탭 */
+.tcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tcard .top .k{font-size:13.5px;color:var(--sub);font-weight:700}
+.linkbtn{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}
+.trow .k{font-size:14px;font-weight:700;color:var(--sub)}
+.trow .k small{display:block;font-size:11.5px;font-weight:600}
+.trow .v{font-family:var(--num);font-size:26px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.trow .v small{font-family:"Pretendard",sans-serif;font-size:15px;margin-left:1px}
+.trow.goal{background:var(--yellow);color:var(--on-yellow);border-radius:14px;padding:10px 12px;margin-top:4px}
+.trow.goal .k{color:var(--on-yellow);opacity:.85}
+.inrow{display:flex;gap:8px}
+.inrow .field{flex:1;min-width:0}
+.inrow .field input{width:100%}
+.inrow .btn{flex:none;width:84px;min-height:56px}
+.status{margin-top:8px;min-height:36px}
+.badge{padding:5px 12px;font-size:15px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quad .stat{padding:10px 12px}
+.quad .stat .k{font-size:12.5px}
+.quad .stat .v{font-size:19px;white-space:nowrap}
+.quad .stat.big .v{font-size:24px}
+
+/* 월별 탭 */
+.mtop .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mtop .k{font-size:13px;color:var(--sub);font-weight:700}
+.mtop .v{font-family:var(--num);font-size:20px;font-weight:800;white-space:nowrap}
+.mtop .profit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mtop .pr{font-family:var(--num);font-size:30px;font-weight:800;line-height:1.1;text-align:right;white-space:nowrap}
+.mtop .pw{font-family:var(--num);font-size:14px;font-weight:800;text-align:right}
+.month{padding:12px 14px;margin-bottom:8px}
+.month .mh{min-height:40px;margin-bottom:4px}
+.month .mt{font-size:17px}
+.month .mt .chev{font-size:13px;color:var(--sub);margin-left:6px}
+.month .rate{font-size:20px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.m3 .k{font-size:11.5px;color:var(--sub);font-weight:700}
+.m3 .v{font-family:var(--num);font-size:14px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.bar{height:8px;margin-top:8px}
+.chart{margin-top:8px}
+.chart .lg{font-size:12px;margin-bottom:2px}
+.chart .read{min-height:40px;margin-top:4px;padding:6px 10px;font-size:12.5px;line-height:1.45}
+.calnote{font-size:13px;color:var(--sub);font-weight:600;line-height:1.5}
+.calnote b{color:var(--text)}
+/* 매수가 − ✕ + */
+.stepper{display:flex;gap:6px;align-items:stretch}
+.stepper .field{flex:1;min-width:0;padding:0 6px 0 12px}
+.stepper .field input{font-size:28px;width:100%}
+.stp{flex:none;width:52px;border-radius:14px;border:2px solid var(--line);background:var(--field);font-size:28px;font-weight:800;
+  color:var(--text);cursor:pointer;touch-action:manipulation;user-select:none}
+.stp:active{background:var(--line)}
+.clr{flex:none;width:40px;height:48px;border:0;background:transparent;color:var(--sub);font-size:20px;font-weight:800;cursor:pointer;padding:0}
+.clr span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:14px}
+.lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.lblrow .label{margin:0}
+.lblrow .tip{font-size:12px;color:var(--sub);font-weight:600;text-align:right}
+.seglbl{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.seglbl b{color:var(--text)}
+.seg{margin-top:6px}
+.helpbtn{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.helpbtn span{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+header .hr{display:flex;align-items:center;gap:6px}
+
+/* 처음 사용 안내: 본 화면을 보면서 따라가는 스포트라이트 */
+.tour{position:fixed;inset:0;z-index:50;display:none}
+.tour.on{display:block}
+.tour .block{position:absolute;inset:0}
+.spot{position:fixed;border-radius:16px;box-shadow:0 0 0 3px var(--yellow),0 0 0 9999px rgba(10,16,32,.42);
+  transition:all .25s ease;pointer-events:none}
+.spot.none{box-shadow:0 0 0 9999px rgba(10,16,32,.42);width:0!important;height:0!important}
+.bub{position:fixed;left:12px;right:12px;max-width:456px;margin:0 auto;background:var(--card);color:var(--text);border-radius:18px;
+  padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.3);border:2px solid var(--yellow);transition:top .25s ease}
+.bub .arr{position:absolute;width:16px;height:16px;background:var(--card);transform:rotate(45deg);border:2px solid var(--yellow)}
+.bub .arr.up{top:-9px;border-right:0;border-bottom:0}
+.bub .arr.down{bottom:-9px;border-left:0;border-top:0}
+.bub .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.bub .hd .tg{background:var(--navy);color:#fff;border-radius:99px;padding:2px 9px}
+@media (prefers-color-scheme:dark){.bub .hd .tg{background:var(--yellow);color:var(--on-yellow)}}
+.bub .tt{font-size:17px;font-weight:800;margin:6px 0 2px;line-height:1.35}
+.bub .tx{font-size:14.5px;line-height:1.55}
+.bub .tx b{font-weight:800}
+.bub .bt{display:flex;gap:8px;margin-top:10px}
+.bub .bt .btn{min-height:48px;font-size:15.5px}
+.bub .bt .btn.ghost{flex:0 0 34%}
+
+/* 월별 그래프 더 잘 보이게 */
+.month .mh{align-items:flex-start}
+.month .mt{font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.month .mt .cur{font-size:11.5px;font-weight:800;background:var(--yellow);color:var(--on-yellow);border-radius:99px;padding:2px 8px}
+.month .rate{white-space:nowrap;text-align:right;line-height:1.15}
+.month .rate small{display:block;font-family:"Pretendard",sans-serif;font-size:11.5px;color:var(--sub);font-weight:700}
+.chart .lg{font-size:13px;gap:14px;margin:4px 0}
+.chart .lg i{width:22px}
+.chart .ax{font-size:11px}
+.chart .pl{stroke-width:2.2}
+.chart .ac{stroke-width:3}
+.chart .pdot{fill:var(--card);stroke:var(--sub);stroke-width:2}
+.chart .lab{font-family:var(--num);font-size:11.5px;font-weight:800}
+.chart .lab.a{fill:var(--act)}
+.chart .lab.p{fill:var(--sub)}
+.chart .selp{fill:var(--card);stroke:var(--sub);stroke-width:2.5}
+.chart .sela{fill:var(--act);stroke:var(--card);stroke-width:2.5}
+.chart .read{font-size:13px}
+.mgbtn{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:var(--field);color:var(--sub);font-weight:800;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="t2" id="hTitle">매도가 계산기</div>
+    <div class="hr"><div class="t1">하루 1% 트래커</div><button type="button" class="helpbtn" id="helpBtn" aria-label="사용법 보기"><span>?</span></button></div>
+  </header>
+
+  <main>
+    <!-- 탭1: 매도가 -->
+    <section class="page on" id="p-sell">
+      <div class="card">
+        <div class="lblrow"><label class="label" for="buy">매수가 (산 가격)</label><span class="tip">−/+ 는 한 호가씩</span></div>
+        <div class="stepper">
+          <button type="button" class="stp" id="bMinus" aria-label="한 호가 내리기">−</button>
+          <div class="field big"><input id="buy" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="매수가">
+            <button type="button" class="clr" id="bClr" aria-label="매수가 지우기"><span>✕</span></button></div>
+          <button type="button" class="stp" id="bPlus" aria-label="한 호가 올리기">+</button>
+        </div>
+        <div class="seglbl"><b>목표 수익률</b> · 얼마 벌고 팔지 골라요</div>
+        <div class="seg" id="seg">
+          <button data-t="0.01">1%</button><button data-t="0.005">0.5%</button><button data-t="0.003">0.3%</button>
+        </div>
+        <label class="switch">
+          <span class="txt">세금·수수료 빼고도 목표만큼 남기기<small>세금 0.20% · 수수료 0.015% 반영</small></span>
+          <input type="checkbox" id="net"><span class="knob"></span>
+        </label>
+      </div>
+
+      <div class="result empty" id="result" role="button" tabindex="0">
+        <div class="k" id="rK">목표 매도가</div>
+        <div class="v" id="rV">매수가를 입력해 주세요</div>
+        <div class="s"><span id="rS1">입력 후 완료(엔터)를 누르세요</span><span id="rS2"></span></div>
+        <div class="can" id="rCan"></div>
+      </div>
+
+      <div class="minis" id="minis"></div>
+
+      <div class="card" id="qtyCard">
+        <label class="label" for="qty">수량 (선택)</label>
+        <div class="hint" style="margin:-2px 0 8px">이미 산 주식 수를 넣으면, 위 매도가에 팔았을 때 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 계산해 줘요.</div>
+        <div class="field"><input id="qty" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="몇 주 샀나요?"><span class="unit">주</span></div>
+        <div id="calc"></div>
+      </div>
+    </section>
+
+    <!-- 탭2: 오늘 -->
+    <section class="page" id="p-today">
+      <div id="tNotice"></div>
+      <div class="card tcard">
+        <div class="top"><span class="k" id="tDate"></span><button class="linkbtn" id="tStartEdit" type="button">시작 금액 바꾸기</button></div>
+        <div id="tStartBox" style="display:none;margin-bottom:8px">
+          <div class="inrow"><div class="field"><input id="tStartIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="오늘 시작 금액"><span class="unit">원</span></div>
+          <button class="btn" id="tStartSave" type="button">저장</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost" id="tStartCancel" type="button" style="min-height:48px">취소</button></div>
+          <div class="hint" id="tStartInfo"></div>
+        </div>
+        <div class="trow"><span class="k">오늘 시작 금액<small id="tStartWhy"></small></span><span class="v" id="tStart"></span></div>
+        <div class="trow goal"><span class="k">오늘 목표 금액<small id="tGoalDiff"></small></span><span class="v" id="tGoal"></span></div>
+      </div>
+      <div class="card">
+        <label class="label" for="tClose">오늘 마감 총금액</label>
+        <div class="inrow" id="tCloseRow"><div class="field"><input id="tClose" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="장 마감 후 총금액"><span class="unit">원</span></div>
+        <button class="btn" id="tSave" type="button">저장</button></div>
+        <div class="status" id="tStatus"></div>
+      </div>
+      <div class="card">
+        <div class="quad">
+          <div class="stat"><div class="k">계획상 오늘 금액</div><div class="v num" id="tPlan"></div></div>
+          <div class="stat"><div class="k" id="tDiffK">계획 대비 차이</div><div class="v num" id="tDiff"></div></div>
+          <div class="stat ok big"><div class="k">성공</div><div class="v" id="tOk">0회</div></div>
+          <div class="stat no big"><div class="k">실패</div><div class="v" id="tNo">0회</div></div>
+        </div>
+        <div class="hint" id="tRate" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- 탭3: 달력 -->
+    <section class="page" id="p-cal">
+      <div class="card" style="padding:14px 10px">
+        <div class="calhead">
+          <button type="button" id="cPrev" aria-label="이전 달">‹</button>
+          <div class="ttl" id="cTitle"></div>
+          <button type="button" id="cNext" aria-label="다음 달">›</button>
+        </div>
+        <div class="grid" id="cGrid"></div>
+        <div class="legend">
+          <span><i style="background:var(--green-bg)"></i>성공</span>
+          <span><i style="background:var(--red-bg)"></i>실패</span>
+          <span><i style="border:2px solid var(--navy)"></i>오늘</span>
+          <span>윗줄 계획 · 아랫줄 실제 (만원)</span>
+        </div>
+        <div class="small" id="cEst" style="margin-top:6px"></div>
+      </div>
+      <div class="card" id="cEdit"></div>
+    </section>
+
+    <!-- 탭4: 월별 -->
+    <section class="page" id="p-month">
+      <div class="card mtop">
+        <div class="r"><div><div class="k">처음 시작 금액 · 2026.12.11</div><div class="v" id="mStartV"></div></div>
+          <button class="linkbtn" id="mEdit" type="button">시작 금액 바꾸기</button></div>
+        <div id="mBox" style="display:none;margin-top:8px">
+          <div class="inrow"><div class="field"><input id="mStart" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span class="unit">원</span></div>
+          <button class="btn" id="mSave" type="button">저장</button></div>
+          <div class="hint">바꾸면 계획 금액이 모두 다시 계산돼요. 기록은 그대로예요.</div>
+        </div>
+        <div class="r profit"><div><div class="k" id="mNowK">현재 금액</div><div class="v" id="mNow"></div></div>
+          <div><div class="k" style="text-align:right">시작 대비 수익률</div><div class="pr" id="mRate"></div><div class="pw" id="mWon"></div></div></div>
+      </div>
+      <div id="mList"></div>
+    </section>
+  </main>
+
+  <nav class="tabs"><div class="in">
+    <button type="button" data-p="sell" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h2M12 12h0M16 12h0M8 16h2M12 16h0M16 16h0"/></svg>매도가</button>
+    <button type="button" data-p="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>오늘</button>
+    <button type="button" data-p="cal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>달력</button>
+    <button type="button" data-p="month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>월별</button>
+  </div></nav>
+</div>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="사용법">
+  <div class="block"></div>
+  <div class="spot" id="tSpot"></div>
+  <div class="bub" id="tBub">
+    <i class="arr" id="tArr"></i>
+    <div class="hd"><span class="tg" id="tTab"></span><span id="tNum"></span></div>
+    <div class="tt" id="tTitle"></div>
+    <div class="tx" id="tText"></div>
+    <div class="bt"><button type="button" class="btn ghost" id="tPrev">이전</button><button type="button" class="btn" id="tNext">다음</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== 저장 ===== */
+const KEY = "d1p.v1";
+const DEF = { buy: null, qty: null, target: 0.01, net: false, startAmt: 1000000, records: {}, starts: {} };
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = Object.assign({}, DEF); }
+if (!S.records || typeof S.records !== "object") S.records = {};
+if (!S.starts || typeof S.starts !== "object") S.starts = {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ===== 숫자 ===== */
+const $ = id => document.getElementById(id);
+const won = v => Math.round(v).toLocaleString("ko-KR");
+const signed = v => { const r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toLocaleString("ko-KR"); };
+const cls = v => Math.round(v) > 0 ? "plus" : Math.round(v) < 0 ? "minus" : "";
+const parseNum = s => { const d = String(s || "").replace(/[^\d]/g, ""); return d ? parseInt(d, 10) : null; };
+const man = v => (v < 1e7 ? String(Math.round(v / 1000) / 10) : Math.round(v / 10000).toLocaleString("ko-KR")) + "만";
+
+/* ===== 호가 단위 (올림) ===== */
+function tickOf(p) {
+  if (p < 2000) return 1; if (p < 5000) return 5; if (p < 20000) return 10;
+  if (p < 50000) return 50; if (p < 200000) return 100; if (p < 500000) return 500; return 1000;
+}
+function ceilTick(raw) {
+  raw = Math.round(raw * 1e6) / 1e6;           // 부동소수 오차 제거
+  let p = Math.ceil(raw / tickOf(raw)) * tickOf(raw);
+  // 올림 결과가 다음 구간으로 넘어가면 그 구간 단위로 한 번 더 맞춤
+  if (p % tickOf(p) !== 0) p = Math.ceil(p / tickOf(p)) * tickOf(p);
+  return p;
+}
+const TAX = 0.002, FEE = 0.00015;
+function sellPrice(buy, t, net) {
+  const raw = net ? buy * (1 + t + FEE) / (1 - TAX - FEE) : buy * (1 + t);
+  return ceilTick(raw);
+}
+
+/* ===== 날짜 (한국 시간, toISOString 사용 안 함) ===== */
+const pad = n => (n < 10 ? "0" : "") + n;
+const keyOf = (y, m, d) => y + "-" + pad(m) + "-" + pad(d);
+function kstToday() { const n = new Date(Date.now() + 9 * 3600000); return keyOf(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate()); }
+function parts(k) { const a = k.split("-"); return [+a[0], +a[1], +a[2]]; }
+function dowOf(k) { const [y, m, d] = parts(k); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
+function addDays(k, n) { const [y, m, d] = parts(k); const t = new Date(Date.UTC(y, m - 1, d + n)); return keyOf(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+function label(k) { const [, m, d] = parts(k); return m + "월 " + d + "일 (" + WD[dowOf(k)] + ")"; }
+
+const HOL = {
+  "2026-12-25": "성탄절", "2026-12-31": "연말 휴장",
+  "2027-01-01": "신정", "2027-02-08": "설날", "2027-02-09": "설 대체", "2027-03-01": "삼일절",
+  "2027-05-03": "휴장일", "2027-05-05": "어린이날", "2027-05-13": "부처님 오신 날", "2027-07-19": "제헌절 대체",
+  "2027-08-16": "광복절 대체", "2027-09-14": "추석", "2027-09-15": "추석", "2027-09-16": "추석",
+  "2027-10-04": "개천절 대체", "2027-10-11": "한글날 대체", "2027-12-27": "성탄절 대체", "2027-12-31": "연말 휴장"
+};
+const FIXED = { "01-01": "신정", "03-01": "삼일절", "05-05": "어린이날", "06-06": "현충일", "08-15": "광복절",
+  "10-03": "개천절", "10-09": "한글날", "12-25": "성탄절", "12-31": "연말 휴장" };
+function holName(k) { const y = +k.slice(0, 4); return y >= 2028 ? (FIXED[k.slice(5)] || null) : (HOL[k] || null); }
+function isTrading(k) { const w = dowOf(k); return w !== 0 && w !== 6 && !holName(k); }
+function nextTrading(k) { while (!isTrading(k)) k = addDays(k, 1); return k; }
+
+const START = "2026-12-11";
+const IDX = {}; let idxEnd = START, idxN = 0;
+function idxOf(k) {               // 시작일부터 몇 번째 거래일인지 (0부터)
+  if (k < START) return -1;
+  while (idxEnd <= k) { if (isTrading(idxEnd)) IDX[idxEnd] = idxN++; idxEnd = addDays(idxEnd, 1); }
+  return IDX[k] === undefined ? -1 : IDX[k];
+}
+const planEnd = k => S.startAmt * Math.pow(1.01, idxOf(k) + 1);   // 그날 마감 계획
+const planStart = k => S.startAmt * Math.pow(1.01, idxOf(k));     // 그날 시작 계획
+
+/* ===== 기록 ===== */
+const recKeys = () => Object.keys(S.records).filter(k => S.records[k] > 0).sort();
+function hasRecBefore(k) { return recKeys().some(r => r < k); }
+function startFor(k) {            // 그날 시작 금액 = 직접 바꾼 값 > 그 전 가장 최근 기록 > 처음 시작 금액
+  if (S.starts[k] > 0) return S.starts[k];
+  let s = S.startAmt; for (const r of recKeys()) { if (r < k) s = S.records[r]; else break; } return s;
+}
+const goalFor = k => Math.round(startFor(k) * 1.01);
+function resultOf(k) { const v = S.records[k]; if (!(v > 0)) return null; return v >= goalFor(k) ? "ok" : "no"; }
+
+/* ===== 공통 UI ===== */
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600); }
+function copyText(text) {
+  try { if (window.AndroidBridge && AndroidBridge.copy) { AndroidBridge.copy(text); return Promise.resolve(); } } catch (e) {}
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text) {
+  const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:-100px;opacity:0"; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {} ta.remove();
+}
+function copyPrice(p) { copyText(String(p)).then(() => toast(won(p) + "원 복사됐어요")); }
+
+/* 입력칸: 칠 때는 아무것도 안 하고, 엔터·다른 곳 탭(change)·저장 버튼으로만 반영 */
+function bindInput(el, onCommit) {
+  el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+  el.addEventListener("change", () => onCommit(parseNum(el.value)));
+}
+const show = (el, v) => { el.value = v ? won(v) : ""; };
+
+/* ===== 탭1: 매도가 ===== */
+const TG = [0.01, 0.005, 0.003];
+const pct = t => (t * 100).toString() + "%";
+function renderSell() {
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", +b.dataset.t === S.target));
+  $("net").checked = !!S.net;
+  const r = $("result"), buy = S.buy;
+  if (!buy) {
+    r.classList.add("empty"); $("rK").textContent = "목표 " + pct(S.target) + " 매도가";
+    $("rV").textContent = "매수가를 입력해 주세요"; $("rS1").textContent = "입력 후 완료(엔터)를 누르세요"; $("rS2").textContent = "";
+    $("minis").innerHTML = ""; $("calc").innerHTML = ""; return;
+  }
+  const p = sellPrice(buy, S.target, S.net);
+  r.classList.remove("empty");
+  $("rK").textContent = "목표 " + pct(S.target) + " 매도가" + (S.net ? " · 세금·수수료 포함" : "");
+  $("rV").innerHTML = won(p) + "<small>원</small>";
+  $("rS1").textContent = "탭하면 복사 · 호가 " + won(tickOf(p)) + "원 단위";
+  $("rS2").textContent = signed(p - buy) + "원 (+" + ((p / buy - 1) * 100).toFixed(2) + "%)";
+  // 오늘 금액으로 살 수 있는 주식 수 (매수 수수료 포함) + 남는 현금
+  const money = startFor(todayTrade()), can = Math.floor(money / (buy * (1 + FEE)));
+  const cost = can * buy * (1 + FEE), cash = money - cost;
+  const profitAt = q => can * q * (1 - TAX - FEE) - cost;          // 그 가격에 다 팔면 실제로 남는 돈
+  let acctHTML = "";
+  if (can > 0) {
+    // 남는 현금은 그대로 있으니, 계좌 전체가 목표%가 되려면 주식에서 조금 더 벌어야 함
+    const goal = Math.round(money * (1 + S.target));
+    const ap = ceilTick((goal - cash) / (can * (1 - TAX - FEE)));
+    acctHTML = '<button type="button" class="acct" id="rAcct" data-p="' + ap + '"><span>계좌 전체 +' + pct(S.target) + ' 맞추는 매도가<br><span style="opacity:.7">목표 ' + won(goal) + '원 · 남는 현금·세금 포함</span></span><b>' + won(ap) + '원</b></button>';
+  }
+  $("rCan").innerHTML = '오늘 금액 <span class="num">' + won(money) + '원</span> 기준 <b>' + won(can) + '주</b> 매수 가능<br>' +
+    '<span style="opacity:.8">매수금액 <span class="num">' + won(cost) + '원</span> · 남는 현금 <span class="num">' + won(cash) + '원</span></span>' + acctHTML;
+  $("minis").innerHTML = TG.map(t => {
+    const q = sellPrice(buy, t, S.net), pf = profitAt(q);
+    return '<button type="button" class="mini' + (t === S.target ? " on" : "") + '" data-p="' + q + '"><div class="p">' + pct(t) + '</div><div class="q">' + won(q) + '</div>' +
+      (can > 0 ? '<div class="e">' + won(can) + '주 <span class="' + cls(pf) + '">' + signed(pf) + '</span></div>' : "") + '</button>';
+  }).join("");
+  const qty = S.qty;
+  if (!qty) { $("calc").innerHTML = '<div class="hint">수량을 넣으면 실제 남는 돈을 계산해 드려요.</div>'; return; }
+  const bAmt = buy * qty, sAmt = p * qty, tax = sAmt * TAX, fee = bAmt * FEE + sAmt * FEE, net = sAmt - bAmt - tax - fee, rate = net / bAmt * 100;
+  $("calc").innerHTML =
+    '<div class="lines">' +
+    '<div class="line"><span class="k">매수금액</span><span class="v">' + won(bAmt) + '원</span></div>' +
+    '<div class="line"><span class="k">매도금액</span><span class="v">' + won(sAmt) + '원</span></div>' +
+    '<div class="line"><span class="k">세금 (0.20%)</span><span class="v">' + won(tax) + '원</span></div>' +
+    '<div class="line"><span class="k">수수료 (0.015% × 2)</span><span class="v">' + won(fee) + '원</span></div></div>' +
+    '<div class="net"><div class="k">실제 남는 돈</div><div class="v ' + cls(net) + '">' + signed(net) + '원</div>' +
+    '<div class="k ' + cls(net) + '" style="font-family:var(--num);font-size:17px">' + (rate >= 0 ? "+" : "−") + Math.abs(rate).toFixed(2) + '%</div></div>';
+}
+bindInput($("buy"), v => { S.buy = v; save(); show($("buy"), v); renderSell(); });
+bindInput($("qty"), v => { S.qty = v; save(); show($("qty"), v); renderSell(); });
+$("seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const v = parseNum($("buy").value); if (v !== S.buy) { S.buy = v; show($("buy"), v); }   // 입력 중이던 값도 반영
+  S.target = +b.dataset.t; save(); renderSell();
+});
+function stepBuy(dir) {
+  let v = parseNum($("buy").value) || S.buy; if (!v) { $("buy").focus(); return; }
+  if (dir > 0) { const t = tickOf(v); v = (Math.floor(v / t) + 1) * t; }
+  else { const t = tickOf(Math.max(1, v - 1)); v = Math.max(t, (Math.ceil(v / t) - 1) * t); }
+  S.buy = v; save(); show($("buy"), v); renderSell();
+}
+let holdT, holdI;
+[["bMinus", -1], ["bPlus", 1]].forEach(([id, dir]) => {
+  const b = $(id);
+  b.addEventListener("pointerdown", e => { e.preventDefault(); stepBuy(dir); holdT = setTimeout(() => { holdI = setInterval(() => stepBuy(dir), 90); }, 450); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { clearTimeout(holdT); clearInterval(holdI); }));
+});
+$("bClr").addEventListener("click", () => { S.buy = null; save(); $("buy").value = ""; renderSell(); $("buy").focus(); });
+$("net").addEventListener("change", e => { S.net = e.target.checked; save(); renderSell(); });
+$("result").addEventListener("click", e => {
+  const a = e.target.closest("#rAcct"); if (a) { copyPrice(+a.dataset.p); return; }
+  if (S.buy) copyPrice(sellPrice(S.buy, S.target, S.net));
+});
+$("minis").addEventListener("click", e => { const b = e.target.closest(".mini"); if (b) copyPrice(+b.dataset.p); });
+
+/* ===== 탭2: 오늘 ===== */
+function todayTrade() { let k = kstToday(); if (k < START) k = START; return nextTrading(k); }
+function renderToday() {
+  const real = kstToday(), T = todayTrade();
+  const hn = holName(real), w = dowOf(real);
+  $("tNotice").innerHTML = (T !== real && real >= START)
+    ? '<div class="notice">오늘은 ' + (hn ? hn + "(휴장)" : (w === 0 || w === 6 ? "주말" : "휴장일")) + "이라 다음 거래일 " + label(T) + " 기준이에요.</div>"
+    : (real < START ? '<div class="notice">' + label(START) + "부터 시작해요.</div>" : "");
+  const st = startFor(T), goal = Math.round(st * 1.01);
+  $("tDate").textContent = label(T) + " · " + (idxOf(T) + 1) + "번째 거래일";
+  $("tStart").innerHTML = won(st) + "<small>원</small>";
+  $("tStartWhy").textContent = S.starts[T] > 0 ? "직접 바꾼 금액" : hasRecBefore(T) ? "지난 거래일 마감" : "처음 시작 금액";
+  $("tGoal").innerHTML = won(goal) + "<small>원</small>";
+  $("tGoalDiff").textContent = "×1.01 · " + signed(goal - st) + "원 더 벌면 성공";
+  const rec = S.records[T];
+  if (document.activeElement !== $("tClose")) show($("tClose"), rec);
+  const res = resultOf(T);
+  $("tStatus").innerHTML = res
+    ? '<span class="badge ' + res + '">' + (res === "ok" ? "✓ 성공" : "✕ 실패") + '</span><span class="num">목표 대비 ' + signed(rec - goal) + "원</span>"
+    : '<span class="small">저장하면 성공·실패가 자동으로 표시돼요.</span>';
+  const pe = planEnd(T);
+  $("tPlan").textContent = won(pe) + "원";
+  let diff;
+  if (rec > 0) { diff = rec - pe; $("tDiffK").textContent = "계획 대비 (마감)"; }
+  else { diff = st - planStart(T); $("tDiffK").textContent = "계획 대비 (시작)"; }
+  $("tDiff").innerHTML = '<span class="' + cls(diff) + '">' + signed(diff) + "원</span>";
+  let ok = 0, no = 0; recKeys().forEach(k => { const r = resultOf(k); if (r === "ok") ok++; else if (r === "no") no++; });
+  $("tOk").textContent = ok + "회"; $("tNo").textContent = no + "회";
+  $("tRate").textContent = ok + no ? "성공률 " + Math.round(ok / (ok + no) * 100) + "% · 기록 " + (ok + no) + "일" : "아직 기록이 없어요.";
+}
+function saveRecord(k, v) {
+  if (v > 0) S.records[k] = v; else delete S.records[k];
+  save(); renderAll();
+}
+bindInput($("tClose"), v => { show($("tClose"), v); });
+$("tSave").addEventListener("click", () => {
+  const v = parseNum($("tClose").value);
+  if (!v) { toast("금액을 입력해 주세요"); return; }
+  const T = todayTrade(); saveRecord(T, v);
+  toast(resultOf(T) === "ok" ? "성공! 저장했어요" : "저장했어요");
+});
+
+function startEditOpen(open) {
+  $("tStartBox").style.display = open ? "block" : "none";
+  $("tStartEdit").style.visibility = open ? "hidden" : "visible";
+  if (open) {
+    const T = todayTrade(); show($("tStartIn"), startFor(T));
+    $("tStartInfo").textContent = hasRecBefore(T)
+      ? "오늘 하루의 시작 금액만 바뀌어요 (입금·출금했을 때). 지운 채 저장하면 원래대로 돌아가요."
+      : "아직 기록이 없어서 처음 시작 금액(원금)이 바뀌고, 계획 금액도 모두 다시 계산돼요.";
+    $("tStartIn").focus();
+  }
+}
+function startEditSave() {
+  const T = todayTrade(), v = parseNum($("tStartIn").value);
+  if (hasRecBefore(T)) {
+    if (v > 0) S.starts[T] = v; else delete S.starts[T];
+    toast(v > 0 ? "오늘 시작 금액을 " + won(v) + "원으로 바꿨어요" : "원래 시작 금액으로 돌렸어요");
+  } else {
+    if (!v) { toast("금액을 입력해 주세요"); return; }
+    S.startAmt = v; delete S.starts[T];
+    toast("시작 금액 " + won(v) + "원으로 바꿨어요");
+  }
+  save(); startEditOpen(false); renderAll();
+}
+$("tStartEdit").addEventListener("click", () => startEditOpen(true));
+$("tStartCancel").addEventListener("click", () => startEditOpen(false));
+$("tStartSave").addEventListener("click", startEditSave);
+$("tStartIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); startEditSave(); } });
+
+/* ===== 탭3: 달력 ===== */
+let calY, calM, sel = null;
+function setCalTo(k) { const [y, m] = parts(k); calY = y; calM = m; }
+function renderCal() {
+  $("cTitle").textContent = calY + "년 " + calM + "월";
+  const today = kstToday(), first = keyOf(calY, calM, 1);
+  const days = new Date(Date.UTC(calY, calM, 0)).getUTCDate();
+  let h = WD.map((d, i) => '<div class="wd' + (i === 0 ? " sun" : i === 6 ? " sat" : "") + '">' + d + "</div>").join("");
+  for (let i = 0; i < dowOf(first); i++) h += '<div class="cell blank"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = keyOf(calY, calM, d), w = dowOf(k), hn = holName(k);
+    const c = ["cell"]; let inner = '<div class="d">' + d + "</div>";
+    if (k === today) c.push("today");
+    if (k === sel) c.push("sel");
+    if (hn && w !== 0 && w !== 6) { c.push("off", "hol"); inner += '<div class="hn">' + hn + "</div>"; }
+    else if (w === 0 || w === 6) { c.push("off"); if (w === 0) c.push("hol"); }
+    else if (k < START) { c.push("off"); }
+    else {
+      c.push("trade"); inner += '<div class="pl">' + man(planEnd(k)) + "</div>";
+      const r = resultOf(k); if (r) { c.push(r); inner += '<div class="ac">' + man(S.records[k]) + "</div>"; }
+    }
+    h += '<div class="' + c.join(" ") + '" data-k="' + k + '">' + inner + "</div>";
+  }
+  $("cGrid").innerHTML = h;
+  $("cEst").textContent = calY >= 2028 ? "※ 2028년 이후 휴장일은 추정이에요 (주말·고정 공휴일만 제외)." : "";
+  renderEdit();
+}
+function renderEdit() {
+  const box = $("cEdit");
+  if (!sel) { box.innerHTML = '<div class="calnote">날짜를 누르면 <b>그날 마감 총금액</b>을 넣거나 고칠 수 있어요.<br>오늘 기록은 <b>오늘 탭</b>에서 넣는 것과 같은 기록이에요. 여기서는 지난 날짜를 깜빡했거나 잘못 넣었을 때 고쳐요.</div>'; return; }
+  const rec = S.records[sel], st = startFor(sel), goal = Math.round(st * 1.01), r = resultOf(sel);
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label class="label" for="eIn" style="margin:0">' + label(sel) + " 마감 총금액</label>" +
+    '<button type="button" class="linkbtn" id="eClose">닫기</button></div>' +
+    (sel === todayTrade() ? '<div class="hint" style="margin:2px 0 6px">오늘 탭의 마감 총금액과 같은 기록이에요.</div>' : '<div style="height:6px"></div>') +
+    '<div class="field"><input id="eIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="마감 총금액"><span class="unit">원</span></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" id="eSave" type="button">저장</button><button class="btn danger" id="eDel" type="button"' + (rec ? "" : " disabled style=\"opacity:.4\"") + ">삭제</button></div>" +
+    '<div class="lines" style="margin-top:12px">' +
+    '<div class="line"><span class="k">그날 시작 금액</span><span class="v">' + won(st) + "원</span></div>" +
+    '<div class="line"><span class="k">그날 목표 (× 1.01)</span><span class="v">' + won(goal) + "원</span></div>" +
+    '<div class="line"><span class="k">계획 금액</span><span class="v">' + won(planEnd(sel)) + "원</span></div></div>" +
+    (r ? '<div class="status"><span class="badge ' + r + '">' + (r === "ok" ? "✓ 성공" : "✕ 실패") + '</span><span class="num">목표 대비 ' + signed(rec - goal) + "원</span></div>" : "");
+  const inp = $("eIn"); show(inp, rec);
+  bindInput(inp, v => show(inp, v));
+  $("eSave").onclick = () => { const v = parseNum(inp.value); if (!v) { toast("금액을 입력해 주세요"); return; } saveRecord(sel, v); toast(label(sel) + " 저장했어요"); };
+  $("eClose").onclick = () => { sel = null; renderCal(); };
+  $("eDel").onclick = () => { if (!S.records[sel]) return; if (confirm(label(sel) + " 기록을 삭제할까요?")) { saveRecord(sel, 0); toast("삭제했어요"); } };
+}
+$("cGrid").addEventListener("click", e => { const c = e.target.closest(".cell.trade"); if (!c) return; sel = c.dataset.k; renderCal(); $("cEdit").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+$("cPrev").onclick = () => { if (--calM < 1) { calM = 12; calY--; } renderCal(); };
+$("cNext").onclick = () => { if (++calM > 12) { calM = 1; calY++; } renderCal(); };
+
+/* ===== 탭4: 월별 ===== */
+let openMonth = null, chartSel = null;
+function chartHTML(y, m) {
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate(), ks = [];
+  for (let d = 1; d <= days; d++) { const k = keyOf(y, m, d); if (k >= START && isTrading(k)) ks.push(k); }
+  if (!ks.length) return "";
+  const plan = ks.map(planEnd), act = ks.map(k => S.records[k] > 0 ? S.records[k] : null);
+  const all = plan.concat(act.filter(v => v));
+  let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.15 || hi * 0.01; lo -= padv; hi += padv;
+  const W = 330, H = 170, L = 46, R = 50, T = 12, B = 22, n = ks.length;
+  const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
+  const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let g = "";
+  for (let j = 0; j <= 3; j++) { const v = lo + (hi - lo) * j / 3, yy = Y(v).toFixed(1);
+    g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+yy + 4) + '" text-anchor="end">' + man(v) + "</text>"; }
+  // 가로축: 매주 첫 거래일 날짜
+  let lastW = -1, lastX = -99; ks.forEach((k, i) => { const [yy, mm, dd] = parts(k), wk = Math.floor((dd + new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay() - 1) / 7);
+    if (wk !== lastW && X(i) - lastX >= 34) { lastW = wk; lastX = X(i); g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + mm + "/" + dd + "</text>"; } });
+  const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  // 목표(계획): 회색 점선 + 끝에 금액
+  g += '<path class="pl" d="' + path(plan.map((v, i) => [X(i), Y(v)])) + '"/>';
+  g += '<text class="lab p" x="' + (X(n - 1) + 6).toFixed(1) + '" y="' + (Y(plan[n - 1]) + 4).toFixed(1) + '">' + man(plan[n - 1]) + "</text>";
+  // 실제: 파란 실선 + 점 + 마지막 기록에 금액
+  const ai = []; act.forEach((v, i) => { if (v) ai.push(i); });
+  if (ai.length > 1) g += '<path class="ac" d="' + path(ai.map(i => [X(i), Y(act[i])])) + '"/>';
+  ai.forEach(i => { g += '<circle class="dot" cx="' + X(i).toFixed(1) + '" cy="' + Y(act[i]).toFixed(1) + '" r="5"/>'; });
+  if (ai.length) { const li = ai[ai.length - 1], below = Y(act[li]) < Y(plan[li]) ? -10 : 18;
+    g += '<text class="lab a" x="' + X(li).toFixed(1) + '" y="' + (Y(act[li]) + below).toFixed(1) + '" text-anchor="' + (li > n * 0.75 ? "end" : "middle") + '">' + man(act[li]) + "</text>"; }
+  // 선택한 날: 세로줄 + 두 점 강조 (처음엔 마지막 기록한 날, 없으면 오늘)
+  let si = ks.indexOf(chartSel);
+  if (si < 0) si = ai.length ? ai[ai.length - 1] : ks.indexOf(todayTrade());
+  if (si >= 0) {
+    g += '<line class="cross" x1="' + X(si).toFixed(1) + '" x2="' + X(si).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+    g += '<circle class="selp" cx="' + X(si).toFixed(1) + '" cy="' + Y(plan[si]).toFixed(1) + '" r="5"/>';
+    if (act[si]) g += '<circle class="sela" cx="' + X(si).toFixed(1) + '" cy="' + Y(act[si]).toFixed(1) + '" r="7"/>';
+  }
+  const step = n === 1 ? (W - L - R) : (W - L - R) / (n - 1);
+  ks.forEach((k, i) => { g += '<rect class="hit" data-k="' + k + '" x="' + (X(i) - step / 2).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + H + '"/>'; });
+  let read = "그래프의 날짜를 탭하면 그날 금액이 보여요.";
+  if (si >= 0) { const a = act[si];
+    read = "<b>" + label(ks[si]) + "</b><br>목표 <b>" + won(plan[si]) + "원</b> · 실제 " +
+      (a ? "<b>" + won(a) + '원</b> <span class="' + cls(a - plan[si]) + '">(' + signed(a - plan[si]) + "원)</span>" : "기록 없음"); }
+  return '<div class="chart"><div class="lg"><span><i></i>목표 (계획)</span><span><i class="a"></i>실제 (내 기록)</span></div>' +
+    '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + "년 " + m + '월 날짜별 목표·실제 금액">' + g + "</svg>" +
+    '<div class="read">' + read + "</div></div>";
+}
+$("mList").addEventListener("click", e => {
+  const hit = e.target.closest(".hit");
+  if (hit) { chartSel = hit.dataset.k; renderMonth(); return; }
+  const card = e.target.closest(".month");
+  if (card && (e.target.closest(".mh") || e.target.closest(".mgbtn"))) {
+    openMonth = openMonth === card.dataset.m ? "" : card.dataset.m; chartSel = null; renderMonth();
+  }
+});
+function renderMonth() {
+  if (openMonth === null) { const t = todayTrade(); openMonth = t.slice(0, 7); }
+  const today = kstToday(); const [ty, tm] = parts(today);
+  const keys = recKeys(); const last = keys.length ? parts(keys[keys.length - 1]) : [2026, 12];
+  let endY = 2027, endM = 12;
+  const later = (y, m) => y > endY || (y === endY && m > endM);
+  if (later(ty, tm + 3 > 12 ? 12 : tm + 3)) { endY = ty; endM = Math.min(12, tm + 3); }
+  if (later(last[0], last[1])) { endY = last[0]; endM = last[1]; }
+  let y = 2026, m = 12, h = "";
+  while (!(y > endY || (y === endY && m > endM))) {
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    let lastT = null, lastR = null;
+    for (let d = 1; d <= days; d++) { const k = keyOf(y, m, d); if (k >= START && isTrading(k)) lastT = k; if (S.records[k] > 0) lastR = k; }
+    if (lastT) {
+      const tgt = planEnd(lastT), act = lastR ? S.records[lastR] : null, rate = act ? act / tgt * 100 : 0;
+      const cur = y === ty && m === tm;
+      const mk = y + "-" + pad(m), open = mk === openMonth;
+      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? '<span class="cur">이번 달</span>' : "") + "</span>" +
+        '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '"><small>달성률</small>' + (act ? rate.toFixed(1) + "%" : "—") + "</span></div>" +
+        '<div class="m3"><div><div class="k">목표 금액</div><div class="v">' + won(tgt) + '</div></div>' +
+        '<div><div class="k">실제 금액</div><div class="v">' + (act ? won(act) : "기록 없음") + '</div></div>' +
+        '<div><div class="k">차이</div><div class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) : "—") + "</div></div></div>" +
+        '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div>' +
+        (open ? chartHTML(y, m) : "") +
+        '<button type="button" class="mgbtn">' + (open ? "그래프 접기 ▲" : "날짜별 그래프 보기 ▼") + "</button></div>";
+    }
+    if (++m > 12) { m = 1; y++; }
+  }
+  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
+  // 맨 위: 처음 시작 금액 대비 지금 수익률
+  $("mStartV").textContent = won(S.startAmt) + "원";
+  const lk = keys.length ? keys[keys.length - 1] : null, now = lk ? S.records[lk] : S.startAmt;
+  $("mNowK").textContent = lk ? "현재 금액 (" + parts(lk)[1] + "/" + parts(lk)[2] + " 마감)" : "현재 금액 (기록 없음)";
+  $("mNow").textContent = won(now) + "원";
+  const pr = (now / S.startAmt - 1) * 100;
+  $("mRate").innerHTML = '<span class="' + cls(pr * 100) + '">' + (pr > 0 ? "+" : pr < 0 ? "−" : "") + Math.abs(pr).toFixed(2) + "%</span>";
+  $("mWon").innerHTML = '<span class="' + cls(now - S.startAmt) + '">' + signed(now - S.startAmt) + "원</span>";
+}
+bindInput($("mStart"), v => show($("mStart"), v));
+$("mEdit").addEventListener("click", () => {
+  const box = $("mBox"), open = box.style.display === "none";
+  box.style.display = open ? "block" : "none"; $("mEdit").textContent = open ? "닫기" : "시작 금액 바꾸기";
+  if (open) { show($("mStart"), S.startAmt); $("mStart").focus(); }
+});
+$("mSave").addEventListener("click", () => {
+  const v = parseNum($("mStart").value);
+  if (!v) { toast("금액을 입력해 주세요"); show($("mStart"), S.startAmt); return; }
+  S.startAmt = v; save(); $("mBox").style.display = "none"; $("mEdit").textContent = "시작 금액 바꾸기";
+  renderAll(); toast("시작 금액 " + won(v) + "원으로 바꿨어요");
+});
+
+/* ===== 탭 전환 ===== */
+const TITLES = { sell: "매도가 계산기", today: "오늘", cal: "달력", month: "월별" };
+let page = "sell";
+function go(p, dir) {
+  page = p;
+  document.querySelectorAll("section.page").forEach(s => { s.classList.toggle("on", s.id === "p-" + p); s.classList.remove("from-left", "from-right"); if (dir && s.id === "p-" + p) s.classList.add(dir === "left" ? "from-right" : "from-left"); });
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $("hTitle").textContent = TITLES[p];
+  renderAll(); window.scrollTo(0, 0);
+}
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { if (document.activeElement) document.activeElement.blur(); go(b.dataset.p); } });
+function renderAll() { renderSell(); renderToday(); renderCal(); renderMonth(); }
+
+/* 화면을 옆으로 밀어서 탭 넘기기: 손가락을 왼쪽으로 → 오른쪽(다음) 탭, 오른쪽으로 → 이전 탭 */
+const ORDER = ["sell", "today", "cal", "month"];
+let sw = null;
+document.querySelector("main").addEventListener("touchstart", e => {
+  if (e.touches.length !== 1 || e.target.closest("input")) { sw = null; return; }
+  const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now() };
+}, { passive: true });
+document.querySelector("main").addEventListener("touchend", e => {
+  if (!sw) return; const t = e.changedTouches[0];
+  const dx = t.clientX - sw.x, dy = t.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 700) return;
+  const i = ORDER.indexOf(page) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= ORDER.length) return;
+  if (document.activeElement) document.activeElement.blur();
+  go(ORDER[i], dx < 0 ? "left" : "right");
+}, { passive: true });
+
+/* 안드로이드 앱(WebView)에서 상태바·내비게이션바 영역 */
+window.__setInsets = (t, b) => { const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); };
+try { if (window.AndroidBridge && AndroidBridge.insets) { const a = String(AndroidBridge.insets()).split(","); window.__setInsets(+a[0] || 0, +a[1] || 0); } } catch (e) {}
+
+/* ===== 처음 사용 안내 (본 화면 위에 반투명으로) ===== */
+const TOUR = [
+  { tab: "sell", el: null, t: "하루 1% 트래커에 오신 걸 환영해요 👋",
+    x: "매일 <b>1%씩</b> 벌어서 돈을 불려 가는 계획을 도와주는 앱이에요.<br>화면을 보면서 하나씩 알려드릴게요." },
+  { tab: "sell", el: ".stepper", t: "① 매수가 = 주식을 산 가격",
+    x: "산 가격을 넣어요. <b>− +</b> 는 한 호가씩 내리고 올리고, <b>✕</b> 는 지우기예요." },
+  { tab: "sell", el: "#seg", t: "② 목표 수익률",
+    x: "얼마 벌고 팔지 골라요. <b>1%</b> 를 누르면 산 가격보다 1% 비싼 팔 가격을 계산해요." },
+  { tab: "sell", el: "#result", t: "③ 팔 가격 (매도가)",
+    x: "큰 숫자가 <b>팔 가격</b>이에요. 카드를 <b>누르면 복사</b>돼서 증권 앱에 붙여넣으면 돼요.<br>아래에는 오늘 금액으로 <b>몇 주 살 수 있는지</b> 나와요." },
+  { tab: "sell", el: "#minis", t: "④ 퍼센트별 한눈에 보기",
+    x: "1% · 0.5% · 0.3% 팔 가격과 <b>예상 수익</b>이에요. 눌러도 복사돼요." },
+  { tab: "sell", el: "#qtyCard .field", up: true, t: "⑤ 수량 (안 넣어도 돼요)",
+    x: "이미 산 <b>주식 수</b>를 넣으면 세금·수수료를 빼고 <b>실제로 남는 돈</b>을 알려줘요." },
+  { tab: "today", el: ".tcard", t: "⑥ 오늘 목표",
+    x: "<b>오늘 시작 금액</b>과 <b>목표 금액</b>(시작 × 1.01)이에요. 오늘 이만큼 되면 성공!" },
+  { tab: "today", el: "#tCloseRow", t: "⑦ 장 끝나면 총금액 저장",
+    x: "장이 끝나면 계좌 <b>총금액</b>을 넣고 <b>저장</b>. 목표를 넘으면 <b>성공(초록)</b>, 아니면 <b>실패(빨강)</b>." },
+  { tab: "cal", el: "#cGrid", t: "⑧ 달력",
+    x: "칸 <b>윗줄은 계획</b>, <b>아랫줄은 실제</b> 금액(만원)이에요. 초록 성공 · 빨강 실패.<br>날짜를 누르면 <b>지난 기록을 고칠</b> 수 있어요." },
+  { tab: "month", el: ".mtop", t: "⑨ 원금과 수익률",
+    x: "<b>처음 시작 금액</b>과 지금까지 <b>수익률</b>이에요. 원금은 <b>시작 금액 바꾸기</b>로 바꿔요." },
+  { tab: "month", el: ".month.cur", up: true, t: "⑩ 달마다 달성률과 그래프",
+    x: "그달 목표를 얼마나 채웠는지, <b>점선(목표)</b> 과 <b>파란 선(실제)</b> 그래프로 보여줘요." },
+  { tab: "sell", el: "nav.tabs", up: true, t: "끝! 이렇게 이동해요",
+    x: "아래 <b>탭</b>을 누르거나 화면을 <b>옆으로 밀면</b> 넘어가요.<br>오른쪽 위 <b>?</b> 를 누르면 이 설명을 다시 볼 수 있어요." }
+];
+const TABNAME = { sell: "매도가", today: "오늘", cal: "달력", month: "월별" };
+let ti = 0, tourDemo = null;
+function placeTour() {
+  const st = TOUR[ti], spot = $("tSpot"), bub = $("tBub"), arr = $("tArr");
+  const el = st.el ? document.querySelector(st.el) : null;
+  const vh = window.innerHeight, pad = 6;
+  if (!el || !el.getBoundingClientRect().height) {
+    spot.className = "spot none"; spot.style.cssText = "top:50%;left:50%";
+    arr.style.display = "none"; bub.style.top = Math.max(80, vh / 2 - bub.offsetHeight / 2) + "px"; return;
+  }
+  const r = el.getBoundingClientRect();
+  spot.className = "spot";
+  spot.style.cssText = "top:" + (r.top - pad) + "px;left:" + (r.left - pad) + "px;width:" + (r.width + pad * 2) + "px;height:" + (r.height + pad * 2) + "px";
+  const bh = bub.offsetHeight, below = vh - r.bottom, above = r.top;
+  const putBelow = !st.up && below > bh + 24 || (st.up && above < bh + 24 && below > bh + 24);
+  const top = putBelow ? r.bottom + pad + 14 : Math.max(8, r.top - pad - 14 - bh);
+  bub.style.top = top + "px";
+  arr.style.display = "block"; arr.className = "arr " + (putBelow ? "up" : "down");
+  const bl = bub.getBoundingClientRect().left;
+  arr.style.left = Math.min(Math.max(16, r.left + r.width / 2 - bl - 8), bub.offsetWidth - 32) + "px";
+}
+function showTour(i) {
+  ti = i; const st = TOUR[i];
+  if (page !== st.tab) go(st.tab);
+  $("tTab").textContent = TABNAME[st.tab] + " 탭"; $("tNum").textContent = (i + 1) + " / " + TOUR.length;
+  $("tTitle").textContent = st.t; $("tText").innerHTML = st.x;
+  $("tPrev").textContent = i === 0 ? "건너뛰기" : "이전";
+  $("tNext").textContent = i === TOUR.length - 1 ? "시작하기" : "다음";
+  $("tour").classList.add("on");
+  const el = st.el && document.querySelector(st.el);
+  if (el && st.el !== "nav.tabs") {
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 80) window.scrollBy(0, r.top - 90);
+  }
+  requestAnimationFrame(placeTour);
+}
+function startTour() {
+  // 매수가가 비어 있으면 예시(27,500원)로 화면을 채워서 보여줌 (저장 안 함)
+  if (!S.buy) { tourDemo = { buy: S.buy, qty: S.qty }; S.buy = 27500; S.qty = 36; show($("buy"), 27500); show($("qty"), 36); renderSell(); }
+  showTour(0);
+}
+function endTour() {
+  $("tour").classList.remove("on");
+  if (tourDemo) { S.buy = tourDemo.buy; S.qty = tourDemo.qty; tourDemo = null; show($("buy"), S.buy); show($("qty"), S.qty); }
+  S.seenGuide = true; save(); go("sell");
+}
+$("tNext").onclick = () => ti < TOUR.length - 1 ? showTour(ti + 1) : endTour();
+$("tPrev").onclick = () => ti === 0 ? endTour() : showTour(ti - 1);
+$("helpBtn").onclick = startTour;
+window.addEventListener("resize", () => { if ($("tour").classList.contains("on")) placeTour(); });
+
+/* 시작 */
+show($("buy"), S.buy); show($("qty"), S.qty);
+setCalTo(todayTrade());
+renderAll();
+if (!S.seenGuide) startTour();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !document.activeElement.matches("input")) renderAll(); });
+if ("serviceWorker" in navigator && !window.AndroidBridge && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
