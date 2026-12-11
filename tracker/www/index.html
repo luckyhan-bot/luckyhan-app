@@ -208,13 +208,90 @@ nav.tabs button.on{color:var(--tab-on)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-color-scheme:dark){.toast{background:#f1f5f9;color:#0f172a}}
 .small{font-size:12px;color:var(--sub)}
+/* ---- 한 화면에 보이도록 줄인 배치 ---- */
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:calc(max(env(safe-area-inset-top),var(--sat)) + 12px) 18px 12px}
+header .t2{font-size:20px;margin:0}
+header .t1{font-size:12.5px}
+main{padding:10px 12px calc(76px + max(env(safe-area-inset-bottom),var(--sab)))}
+.card{padding:14px;margin-bottom:10px;border-radius:18px}
+.label{margin-bottom:6px;font-size:13.5px}
+nav.tabs button{height:60px;font-size:12px;gap:2px}
+nav.tabs button svg{width:24px;height:24px}
+.toast{bottom:calc(84px + max(env(safe-area-inset-bottom),var(--sab)))}
+.field.big{min-height:60px}
+.field.big input{font-size:30px;height:56px}
+.seg{margin-top:10px}
+.seg button{min-height:50px;font-size:19px}
+.switch{min-height:48px;margin-top:4px}
+.switch .txt{font-size:14.5px}
+.switch .txt small{font-size:12px}
+.result{padding:14px 16px;margin-bottom:10px;border-radius:20px}
+.result .k{font-size:14px}
+.result .v{font-size:46px;margin:2px 0}
+.result .v small{font-size:22px}
+.result .s{font-size:13px}
+.result .can{margin-top:10px;padding-top:10px;font-size:13.5px;line-height:1.45}
+.result .can b{font-size:20px}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:6px 12px;
+  border:0;border-radius:12px;background:rgba(20,33,61,.1);color:var(--on-yellow);text-align:left;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.3}
+.acct b{font-family:var(--num);font-size:20px;font-weight:800;white-space:nowrap}
+.minis{margin-bottom:10px}
+.mini{min-height:78px;padding:6px 2px}
+.mini .q{font-size:17px}
+.mini .e{font-family:var(--num);font-size:11.5px;font-weight:700;color:var(--sub);margin-top:2px;white-space:nowrap;letter-spacing:-.02em}
+.mini .e .plus{color:var(--green)}
+
+/* 오늘 탭 */
+.tcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tcard .top .k{font-size:13.5px;color:var(--sub);font-weight:700}
+.linkbtn{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}
+.trow .k{font-size:14px;font-weight:700;color:var(--sub)}
+.trow .k small{display:block;font-size:11.5px;font-weight:600}
+.trow .v{font-family:var(--num);font-size:26px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.trow .v small{font-family:"Pretendard",sans-serif;font-size:15px;margin-left:1px}
+.trow.goal{background:var(--yellow);color:var(--on-yellow);border-radius:14px;padding:10px 12px;margin-top:4px}
+.trow.goal .k{color:var(--on-yellow);opacity:.85}
+.inrow{display:flex;gap:8px}
+.inrow .field{flex:1;min-width:0}
+.inrow .field input{width:100%}
+.inrow .btn{flex:none;width:84px;min-height:56px}
+.status{margin-top:8px;min-height:36px}
+.badge{padding:5px 12px;font-size:15px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quad .stat{padding:10px 12px}
+.quad .stat .k{font-size:12.5px}
+.quad .stat .v{font-size:19px;white-space:nowrap}
+.quad .stat.big .v{font-size:24px}
+
+/* 월별 탭 */
+.mtop .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mtop .k{font-size:13px;color:var(--sub);font-weight:700}
+.mtop .v{font-family:var(--num);font-size:20px;font-weight:800;white-space:nowrap}
+.mtop .profit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mtop .pr{font-family:var(--num);font-size:30px;font-weight:800;line-height:1.1;text-align:right;white-space:nowrap}
+.mtop .pw{font-family:var(--num);font-size:14px;font-weight:800;text-align:right}
+.month{padding:12px 14px;margin-bottom:8px}
+.month .mh{min-height:40px;margin-bottom:4px}
+.month .mt{font-size:17px}
+.month .mt .chev{font-size:13px;color:var(--sub);margin-left:6px}
+.month .rate{font-size:20px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.m3 .k{font-size:11.5px;color:var(--sub);font-weight:700}
+.m3 .v{font-family:var(--num);font-size:14px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.bar{height:8px;margin-top:8px}
+.chart{margin-top:8px}
+.chart .lg{font-size:12px;margin-bottom:2px}
+.chart .read{min-height:40px;margin-top:4px;padding:6px 10px;font-size:12.5px;line-height:1.45}
+.calnote{font-size:13px;color:var(--sub);font-weight:600;line-height:1.5}
+.calnote b{color:var(--text)}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="t1">하루 1% 트래커</div>
     <div class="t2" id="hTitle">매도가 계산기</div>
+    <div class="t1">하루 1% 트래커</div>
   </header>
 
   <main>
@@ -227,17 +304,17 @@ nav.tabs button.on{color:var(--tab-on)}
           <button data-t="0.01">1%</button><button data-t="0.005">0.5%</button><button data-t="0.003">0.3%</button>
         </div>
         <label class="switch">
-          <span class="txt">세금·수수료 빼고도 목표만큼 남기기<small>세금 0.20% · 수수료 0.015%(매수·매도 각각) 반영</small></span>
+          <span class="txt">세금·수수료 빼고도 목표만큼 남기기<small>세금 0.20% · 수수료 0.015% 반영</small></span>
           <input type="checkbox" id="net"><span class="knob"></span>
         </label>
       </div>
 
-      <button class="result empty" id="result" type="button">
+      <div class="result empty" id="result" role="button" tabindex="0">
         <div class="k" id="rK">목표 매도가</div>
         <div class="v" id="rV">매수가를 입력해 주세요</div>
         <div class="s"><span id="rS1">입력 후 완료(엔터)를 누르세요</span><span id="rS2"></span></div>
         <div class="can" id="rCan"></div>
-      </button>
+      </div>
 
       <div class="minis" id="minis"></div>
 
@@ -251,37 +328,31 @@ nav.tabs button.on{color:var(--tab-on)}
     <!-- 탭2: 오늘 -->
     <section class="page" id="p-today">
       <div id="tNotice"></div>
-      <div class="hero">
-        <div class="k" id="tDate"></div>
-        <div class="k" style="margin-top:10px">오늘 시작 금액</div>
-        <div class="v num" id="tStart"></div>
-        <div class="hint" id="tStartWhy"></div>
-        <div class="row" style="margin-top:10px" id="tStartBtns"><button class="btn ghost" id="tStartEdit" type="button">시작 금액 바꾸기</button></div>
-        <div id="tStartBox" style="display:none;margin-top:10px">
-          <div class="field"><input id="tStartIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="오늘 시작 금액"><span class="unit">원</span></div>
-          <div class="row" style="margin-top:10px"><button class="btn" id="tStartSave" type="button">저장</button><button class="btn ghost" id="tStartCancel" type="button">취소</button></div>
+      <div class="card tcard">
+        <div class="top"><span class="k" id="tDate"></span><button class="linkbtn" id="tStartEdit" type="button">시작 금액 바꾸기</button></div>
+        <div id="tStartBox" style="display:none;margin-bottom:8px">
+          <div class="inrow"><div class="field"><input id="tStartIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="오늘 시작 금액"><span class="unit">원</span></div>
+          <button class="btn" id="tStartSave" type="button">저장</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost" id="tStartCancel" type="button" style="min-height:48px">취소</button></div>
           <div class="hint" id="tStartInfo"></div>
         </div>
-      </div>
-      <div class="result" style="cursor:default">
-        <div class="k">오늘 목표 금액 (시작 × 1.01)</div>
-        <div class="v" id="tGoal"></div>
-        <div class="s"><span id="tGoalDiff"></span></div>
+        <div class="trow"><span class="k">오늘 시작 금액<small id="tStartWhy"></small></span><span class="v" id="tStart"></span></div>
+        <div class="trow goal"><span class="k">오늘 목표 금액<small id="tGoalDiff"></small></span><span class="v" id="tGoal"></span></div>
       </div>
       <div class="card">
         <label class="label" for="tClose">오늘 마감 총금액</label>
-        <div class="field"><input id="tClose" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="장 마감 후 총금액"><span class="unit">원</span></div>
-        <div class="row" style="margin-top:10px"><button class="btn" id="tSave" type="button">저장</button></div>
+        <div class="inrow"><div class="field"><input id="tClose" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="장 마감 후 총금액"><span class="unit">원</span></div>
+        <button class="btn" id="tSave" type="button">저장</button></div>
         <div class="status" id="tStatus"></div>
       </div>
       <div class="card">
-        <div class="line"><span class="k">계획상 오늘 금액</span><span class="v" id="tPlan"></span></div>
-        <div class="line"><span class="k" id="tDiffK">계획 대비 차이</span><span class="v" id="tDiff"></span></div>
-        <div class="stats">
-          <div class="stat ok"><div class="k">성공</div><div class="v" id="tOk">0회</div></div>
-          <div class="stat no"><div class="k">실패</div><div class="v" id="tNo">0회</div></div>
+        <div class="quad">
+          <div class="stat"><div class="k">계획상 오늘 금액</div><div class="v num" id="tPlan"></div></div>
+          <div class="stat"><div class="k" id="tDiffK">계획 대비 차이</div><div class="v num" id="tDiff"></div></div>
+          <div class="stat ok big"><div class="k">성공</div><div class="v" id="tOk">0회</div></div>
+          <div class="stat no big"><div class="k">실패</div><div class="v" id="tNo">0회</div></div>
         </div>
-        <div class="hint" id="tRate"></div>
+        <div class="hint" id="tRate" style="margin-top:6px"></div>
       </div>
     </section>
 
@@ -307,13 +378,18 @@ nav.tabs button.on{color:var(--tab-on)}
 
     <!-- 탭4: 월별 -->
     <section class="page" id="p-month">
-      <div id="mList"></div>
-      <div class="card">
-        <label class="label" for="mStart">처음 시작 금액 (원금)</label>
-        <div class="field"><input id="mStart" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span class="unit">원</span></div>
-        <div class="row" style="margin-top:10px"><button class="btn" id="mSave" type="button">시작 금액 바꾸기</button></div>
-        <div class="hint">시작일 2026년 12월 11일 · 바꾸면 계획 금액이 모두 다시 계산돼요.</div>
+      <div class="card mtop">
+        <div class="r"><div><div class="k">처음 시작 금액 · 2026.12.11</div><div class="v" id="mStartV"></div></div>
+          <button class="linkbtn" id="mEdit" type="button">시작 금액 바꾸기</button></div>
+        <div id="mBox" style="display:none;margin-top:8px">
+          <div class="inrow"><div class="field"><input id="mStart" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span class="unit">원</span></div>
+          <button class="btn" id="mSave" type="button">저장</button></div>
+          <div class="hint">바꾸면 계획 금액이 모두 다시 계산돼요. 기록은 그대로예요.</div>
+        </div>
+        <div class="r profit"><div><div class="k" id="mNowK">현재 금액</div><div class="v" id="mNow"></div></div>
+          <div><div class="k" style="text-align:right">시작 대비 수익률</div><div class="pr" id="mRate"></div><div class="pw" id="mWon"></div></div></div>
       </div>
+      <div id="mList"></div>
     </section>
   </main>
 
@@ -450,12 +526,23 @@ function renderSell() {
   $("rV").innerHTML = won(p) + "<small>원</small>";
   $("rS1").textContent = "탭하면 복사 · 호가 " + won(tickOf(p)) + "원 단위";
   $("rS2").textContent = signed(p - buy) + "원 (+" + ((p / buy - 1) * 100).toFixed(2) + "%)";
-  const money = startFor(todayTrade()), can = Math.floor(money / (buy * (1 + FEE)));   // 매수 수수료 포함
-  $("rCan").innerHTML = '오늘 금액 <span class="num">' + won(money) + '원</span> 기준<br><b>' + won(can) + '주</b> 살 수 있어요' +
-    (can > 0 ? ' <span style="opacity:.75;font-size:13.5px">(매수금액 <span class="num">' + won(can * buy) + '원</span>)</span>' : "");
+  // 오늘 금액으로 살 수 있는 주식 수 (매수 수수료 포함) + 남는 현금
+  const money = startFor(todayTrade()), can = Math.floor(money / (buy * (1 + FEE)));
+  const cost = can * buy * (1 + FEE), cash = money - cost;
+  const profitAt = q => can * q * (1 - TAX - FEE) - cost;          // 그 가격에 다 팔면 실제로 남는 돈
+  let acctHTML = "";
+  if (can > 0) {
+    // 남는 현금은 그대로 있으니, 계좌 전체가 목표%가 되려면 주식에서 조금 더 벌어야 함
+    const goal = Math.round(money * (1 + S.target));
+    const ap = ceilTick((goal - cash) / (can * (1 - TAX - FEE)));
+    acctHTML = '<button type="button" class="acct" id="rAcct" data-p="' + ap + '"><span>계좌 전체 +' + pct(S.target) + ' 맞추는 매도가<br><span style="opacity:.7">목표 ' + won(goal) + '원 · 남는 현금·세금 포함</span></span><b>' + won(ap) + '원</b></button>';
+  }
+  $("rCan").innerHTML = '오늘 금액 <span class="num">' + won(money) + '원</span> 기준 <b>' + won(can) + '주</b> 매수 가능<br>' +
+    '<span style="opacity:.8">매수금액 <span class="num">' + won(cost) + '원</span> · 남는 현금 <span class="num">' + won(cash) + '원</span></span>' + acctHTML;
   $("minis").innerHTML = TG.map(t => {
-    const q = sellPrice(buy, t, S.net);
-    return '<button type="button" class="mini' + (t === S.target ? " on" : "") + '" data-p="' + q + '"><div class="p">' + pct(t) + '</div><div class="q">' + won(q) + '</div></button>';
+    const q = sellPrice(buy, t, S.net), pf = profitAt(q);
+    return '<button type="button" class="mini' + (t === S.target ? " on" : "") + '" data-p="' + q + '"><div class="p">' + pct(t) + '</div><div class="q">' + won(q) + '</div>' +
+      (can > 0 ? '<div class="e">' + won(can) + '주 <span class="' + cls(pf) + '">' + signed(pf) + '</span></div>' : "") + '</button>';
   }).join("");
   const qty = S.qty;
   if (!qty) { $("calc").innerHTML = '<div class="hint">수량을 넣으면 실제 남는 돈을 계산해 드려요.</div>'; return; }
@@ -477,7 +564,10 @@ $("seg").addEventListener("click", e => {
   S.target = +b.dataset.t; save(); renderSell();
 });
 $("net").addEventListener("change", e => { S.net = e.target.checked; save(); renderSell(); });
-$("result").addEventListener("click", () => { if (S.buy) copyPrice(sellPrice(S.buy, S.target, S.net)); });
+$("result").addEventListener("click", e => {
+  const a = e.target.closest("#rAcct"); if (a) { copyPrice(+a.dataset.p); return; }
+  if (S.buy) copyPrice(sellPrice(S.buy, S.target, S.net));
+});
 $("minis").addEventListener("click", e => { const b = e.target.closest(".mini"); if (b) copyPrice(+b.dataset.p); });
 
 /* ===== 탭2: 오늘 ===== */
@@ -490,21 +580,21 @@ function renderToday() {
     : (real < START ? '<div class="notice">' + label(START) + "부터 시작해요.</div>" : "");
   const st = startFor(T), goal = Math.round(st * 1.01);
   $("tDate").textContent = label(T) + " · " + (idxOf(T) + 1) + "번째 거래일";
-  $("tStart").textContent = won(st) + "원";
-  $("tStartWhy").textContent = S.starts[T] > 0 ? "직접 바꾼 금액이에요" : hasRecBefore(T) ? "지난 거래일 마감 총금액이에요" : "처음 시작 금액(원금)이에요";
+  $("tStart").innerHTML = won(st) + "<small>원</small>";
+  $("tStartWhy").textContent = S.starts[T] > 0 ? "직접 바꾼 금액" : hasRecBefore(T) ? "지난 거래일 마감" : "처음 시작 금액";
   $("tGoal").innerHTML = won(goal) + "<small>원</small>";
-  $("tGoalDiff").textContent = "오늘 " + signed(goal - st) + "원 더 벌면 성공";
+  $("tGoalDiff").textContent = "×1.01 · " + signed(goal - st) + "원 더 벌면 성공";
   const rec = S.records[T];
   if (document.activeElement !== $("tClose")) show($("tClose"), rec);
   const res = resultOf(T);
   $("tStatus").innerHTML = res
     ? '<span class="badge ' + res + '">' + (res === "ok" ? "✓ 성공" : "✕ 실패") + '</span><span class="num">목표 대비 ' + signed(rec - goal) + "원</span>"
-    : "마감 총금액을 저장하면 성공·실패가 자동으로 표시돼요.";
+    : '<span class="small">저장하면 성공·실패가 자동으로 표시돼요.</span>';
   const pe = planEnd(T);
   $("tPlan").textContent = won(pe) + "원";
   let diff;
-  if (rec > 0) { diff = rec - pe; $("tDiffK").textContent = "계획 대비 차이 (오늘 마감)"; }
-  else { diff = st - planStart(T); $("tDiffK").textContent = "계획 대비 차이 (오늘 시작)"; }
+  if (rec > 0) { diff = rec - pe; $("tDiffK").textContent = "계획 대비 (마감)"; }
+  else { diff = st - planStart(T); $("tDiffK").textContent = "계획 대비 (시작)"; }
   $("tDiff").innerHTML = '<span class="' + cls(diff) + '">' + signed(diff) + "원</span>";
   let ok = 0, no = 0; recKeys().forEach(k => { const r = resultOf(k); if (r === "ok") ok++; else if (r === "no") no++; });
   $("tOk").textContent = ok + "회"; $("tNo").textContent = no + "회";
@@ -524,7 +614,7 @@ $("tSave").addEventListener("click", () => {
 
 function startEditOpen(open) {
   $("tStartBox").style.display = open ? "block" : "none";
-  $("tStartBtns").style.display = open ? "none" : "flex";
+  $("tStartEdit").style.visibility = open ? "hidden" : "visible";
   if (open) {
     const T = todayTrade(); show($("tStartIn"), startFor(T));
     $("tStartInfo").textContent = hasRecBefore(T)
@@ -579,10 +669,12 @@ function renderCal() {
 }
 function renderEdit() {
   const box = $("cEdit");
-  if (!sel) { box.innerHTML = '<div class="hint" style="margin:0">거래일을 탭하면 그날 마감 총금액을 입력·수정·삭제할 수 있어요.</div>'; return; }
+  if (!sel) { box.innerHTML = '<div class="calnote">날짜를 누르면 <b>그날 마감 총금액</b>을 넣거나 고칠 수 있어요.<br>오늘 기록은 <b>오늘 탭</b>에서 넣는 것과 같은 기록이에요. 여기서는 지난 날짜를 깜빡했거나 잘못 넣었을 때 고쳐요.</div>'; return; }
   const rec = S.records[sel], st = startFor(sel), goal = Math.round(st * 1.01), r = resultOf(sel);
   box.innerHTML =
-    '<label class="label" for="eIn">' + label(sel) + " 마감 총금액</label>" +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label class="label" for="eIn" style="margin:0">' + label(sel) + " 마감 총금액</label>" +
+    '<button type="button" class="linkbtn" id="eClose">닫기</button></div>' +
+    (sel === todayTrade() ? '<div class="hint" style="margin:2px 0 6px">오늘 탭의 마감 총금액과 같은 기록이에요.</div>' : '<div style="height:6px"></div>') +
     '<div class="field"><input id="eIn" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="마감 총금액"><span class="unit">원</span></div>' +
     '<div class="row" style="margin-top:10px"><button class="btn" id="eSave" type="button">저장</button><button class="btn danger" id="eDel" type="button"' + (rec ? "" : " disabled style=\"opacity:.4\"") + ">삭제</button></div>" +
     '<div class="lines" style="margin-top:12px">' +
@@ -593,6 +685,7 @@ function renderEdit() {
   const inp = $("eIn"); show(inp, rec);
   bindInput(inp, v => show(inp, v));
   $("eSave").onclick = () => { const v = parseNum(inp.value); if (!v) { toast("금액을 입력해 주세요"); return; } saveRecord(sel, v); toast(label(sel) + " 저장했어요"); };
+  $("eClose").onclick = () => { sel = null; renderCal(); };
   $("eDel").onclick = () => { if (!S.records[sel]) return; if (confirm(label(sel) + " 기록을 삭제할까요?")) { saveRecord(sel, 0); toast("삭제했어요"); } };
 }
 $("cGrid").addEventListener("click", e => { const c = e.target.closest(".cell.trade"); if (!c) return; sel = c.dataset.k; renderCal(); $("cEdit").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
@@ -608,14 +701,14 @@ function chartHTML(y, m) {
   const plan = ks.map(planEnd), act = ks.map(k => S.records[k] > 0 ? S.records[k] : null);
   const all = plan.concat(act.filter(v => v));
   let lo = Math.min(...all), hi = Math.max(...all); const padv = (hi - lo) * 0.12 || hi * 0.01; lo -= padv; hi += padv;
-  const W = 320, H = 170, L = 44, R = 10, T = 8, B = 22, n = ks.length;
+  const W = 320, H = 128, L = 44, R = 10, T = 6, B = 18, n = ks.length;
   const X = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
   const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   let g = "";
   for (let j = 0; j <= 3; j++) { const v = lo + (hi - lo) * j / 3, yy = Y(v).toFixed(1);
     g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+yy + 3.5) + '" text-anchor="end">' + man(v) + "</text>"; }
   const xl = n === 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1];
-  xl.forEach(i => { g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + parts(ks[i])[2] + "일</text>"; });
+  xl.forEach(i => { g += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + parts(ks[i])[2] + "일</text>"; });
   const path = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
   g += '<path class="pl" d="' + path(plan.map((v, i) => [X(i), Y(v)])) + '"/>';
   const ap = []; act.forEach((v, i) => { if (v) ap.push([X(i), Y(v)]); });
@@ -636,7 +729,7 @@ $("mList").addEventListener("click", e => {
   const hit = e.target.closest(".hit");
   if (hit) { chartSel = hit.dataset.k; renderMonth(); return; }
   const card = e.target.closest(".month");
-  if (card && (e.target.closest(".mtoggle") || e.target.closest(".mh"))) {
+  if (card && e.target.closest(".mh")) {
     openMonth = openMonth === card.dataset.m ? "" : card.dataset.m; chartSel = null; renderMonth();
   }
 });
@@ -657,25 +750,38 @@ function renderMonth() {
       const tgt = planEnd(lastT), act = lastR ? S.records[lastR] : null, rate = act ? act / tgt * 100 : 0;
       const cur = y === ty && m === tm;
       const mk = y + "-" + pad(m), open = mk === openMonth;
-      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? " · 이번 달" : "") + "</span>" +
-        '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '">' + (act ? rate.toFixed(1) + "%" : "—") + "</span></div>" +
-        '<div class="g"><span class="k">목표 금액</span><span class="v">' + won(tgt) + "원</span>" +
-        '<span class="k">실제 금액</span><span class="v">' + (act ? won(act) + "원" : '<span class="small">기록 없음</span>') + "</span>" +
-        '<span class="k">차이</span><span class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) + "원" : "—") + "</span></div>" +
+      h += '<div class="month' + (cur ? " cur" : "") + '" data-m="' + mk + '"><div class="mh"><span class="mt">' + y + "년 " + m + "월" + (cur ? " · 이번 달" : "") +
+        '<span class="chev">' + (open ? "그래프 ▲" : "그래프 ▼") + "</span></span>" +
+        '<span class="rate ' + (act ? (rate >= 100 ? "plus" : "") : "") + '">' + (act ? "달성 " + rate.toFixed(1) + "%" : "—") + "</span></div>" +
+        '<div class="m3"><div><div class="k">목표 금액</div><div class="v">' + won(tgt) + '</div></div>' +
+        '<div><div class="k">실제 금액</div><div class="v">' + (act ? won(act) : "기록 없음") + '</div></div>' +
+        '<div><div class="k">차이</div><div class="v ' + (act ? cls(act - tgt) : "") + '">' + (act ? signed(act - tgt) : "—") + "</div></div></div>" +
         '<div class="bar"><i class="' + (rate >= 100 ? "full" : "") + '" style="width:' + Math.min(100, rate).toFixed(1) + '%"></i></div>' +
-        (open ? chartHTML(y, m) : "") +
-        '<button type="button" class="mtoggle">' + (open ? "그래프 닫기 ▲" : "날짜별 그래프 보기 ▼") + "</button></div>";
+        (open ? chartHTML(y, m) : "") + "</div>";
     }
     if (++m > 12) { m = 1; y++; }
   }
-  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
-  if (document.activeElement !== $("mStart")) show($("mStart"), S.startAmt);
+  $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록 · 달 이름을 누르면 그래프가 열려요</div>';
+  // 맨 위: 처음 시작 금액 대비 지금 수익률
+  $("mStartV").textContent = won(S.startAmt) + "원";
+  const lk = keys.length ? keys[keys.length - 1] : null, now = lk ? S.records[lk] : S.startAmt;
+  $("mNowK").textContent = lk ? "현재 금액 (" + parts(lk)[1] + "/" + parts(lk)[2] + " 마감)" : "현재 금액 (기록 없음)";
+  $("mNow").textContent = won(now) + "원";
+  const pr = (now / S.startAmt - 1) * 100;
+  $("mRate").innerHTML = '<span class="' + cls(pr * 100) + '">' + (pr > 0 ? "+" : pr < 0 ? "−" : "") + Math.abs(pr).toFixed(2) + "%</span>";
+  $("mWon").innerHTML = '<span class="' + cls(now - S.startAmt) + '">' + signed(now - S.startAmt) + "원</span>";
 }
 bindInput($("mStart"), v => show($("mStart"), v));
+$("mEdit").addEventListener("click", () => {
+  const box = $("mBox"), open = box.style.display === "none";
+  box.style.display = open ? "block" : "none"; $("mEdit").textContent = open ? "닫기" : "시작 금액 바꾸기";
+  if (open) { show($("mStart"), S.startAmt); $("mStart").focus(); }
+});
 $("mSave").addEventListener("click", () => {
   const v = parseNum($("mStart").value);
   if (!v) { toast("금액을 입력해 주세요"); show($("mStart"), S.startAmt); return; }
-  S.startAmt = v; save(); renderAll(); toast("시작 금액 " + won(v) + "원으로 바꿨어요");
+  S.startAmt = v; save(); $("mBox").style.display = "none"; $("mEdit").textContent = "시작 금액 바꾸기";
+  renderAll(); toast("시작 금액 " + won(v) + "원으로 바꿨어요");
 });
 
 /* ===== 탭 전환 ===== */
@@ -686,7 +792,6 @@ function go(p) {
   document.querySelectorAll("section.page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("hTitle").textContent = TITLES[p];
-  if (p === "cal" && !sel) { sel = todayTrade(); setCalTo(sel); }
   renderAll(); window.scrollTo(0, 0);
 }
 document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { if (document.activeElement) document.activeElement.blur(); go(b.dataset.p); } });
