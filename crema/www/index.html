@@ -65,6 +65,11 @@ table { width: 100%; border-collapse: collapse; }
 #msg { font-size: 0.85rem; padding-top: 0.2rem; }
 #foot { font-size: 0.68rem; text-align: right; padding-top: 0.15rem; }
 
+/* 가로 화면: 관심종목 칸이 좁으니 글자를 줄임 */
+body.landscape #wl td { font-size: 0.88rem; padding: 0.3rem 0.1rem; }
+body.landscape #wl td.px { font-size: 0.98rem; }
+body.landscape #wl td.ch { font-size: 0.8rem; }
+body.landscape #wl td.nm { max-width: 5.6rem; }
 /* 세로 화면 */
 body.portrait #main { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
 body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
