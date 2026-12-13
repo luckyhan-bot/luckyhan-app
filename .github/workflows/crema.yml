@@ -1,0 +1,81 @@
+name: crema
+# 크레마 주식 실황 앱(.apk)을 만들어 Releases 의 "crema" 에 올림 (주소가 늘 같음)
+on:
+  push:
+    paths:
+      - "crema/**"
+      - ".github/workflows/crema.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: read
+concurrency:
+  group: crema-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: 빌드
+        working-directory: crema/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleDebug
+      - name: 파일 정리
+        run: |
+          mkdir -p out
+          cp crema/android/app/build/outputs/apk/debug/app-debug.apk out/crema-stock.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crema-stock-v${{ github.run_number }}
+          path: out/*
+      - name: Releases 에 올리기
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+        run: |
+          gh release delete crema --cleanup-tag -y || true
+          sleep 3
+          gh release create crema out/crema-stock.apk --target "$GITHUB_SHA" --latest=false \
+            --title "크레마 주식 실황 1.0.$N" \
+            --notes "크레마에서 받는 곳: https://luckyhan-bot.github.io/luckyhan-app/crema/  (같은 키로 서명돼 있어 덮어 설치 가능)"
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 시세 주소 확인
+        run: bash crema/ci/check.sh > /tmp/check.txt 2>&1 || true
+      - name: 깃허브 페이지 확인
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "=== pages"; gh api repos/${{ github.repository }}/pages 2>&1 | head -c 800; echo; } >> /tmp/check.txt
+      - name: 화면 미리보기
+        run: |
+          cd /tmp && npm i playwright@1.47.0 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cp $GITHUB_WORKSPACE/crema/ci/mock.js /tmp/mock.js
+          sed 's#<script>#<script src="mock.js"></script><script>#' $GITHUB_WORKSPACE/crema/www/index.html > /tmp/preview.html
+          cp $GITHUB_WORKSPACE/crema/ci/shot.js /tmp/shot.js
+          node shot.js /tmp/preview.html 724 536 /tmp/land.png >> /tmp/check.txt 2>&1 || true
+          node shot.js /tmp/preview.html 536 724 /tmp/port.png >> /tmp/check.txt 2>&1 || true
+          node shot.js /tmp/preview.html 632 448 /tmp/small.png >> /tmp/check.txt 2>&1 || true
+      - name: 결과를 crema-check 가지에 올리기
+        run: |
+          mkdir /tmp/res && cp /tmp/check.txt /tmp/*.png /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b crema-check && git config user.name "data-bot" && git config user.email "data-bot@users.noreply.github.com"
+          git add -A && git commit -qm "crema check ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" crema-check

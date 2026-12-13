@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+def vc = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+
+android {
+    namespace 'com.luckyhan.crema'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.luckyhan.cremastock'
+        // 오래된 크레마(안드로이드 4.4)에서도 설치되게
+        minSdk 19
+        targetSdk 34
+        versionCode vc
+        versionName "1.0." + vc
+    }
+
+    signingConfigs {
+        // 항상 같은 테스트 키로 서명 → 새 버전을 덮어써서 설치할 수 있음
+        debug {
+            storeFile file('../../../tracker/android/app/test-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    // 화면(www 폴더)을 그대로 앱 안에 넣음
+    sourceSets {
+        main { assets.srcDirs = ['../../www'] }
+    }
+
+    lint { abortOnError false; checkReleaseBuilds false }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
