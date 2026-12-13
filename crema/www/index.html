@@ -36,10 +36,10 @@ input { font-family: inherit; font-size: 1.05rem; border: 2px solid #000; border
 #tiles { margin: -0.15rem; }
 .tile { width: 33.333%; padding: 0.15rem; }
 .tile .in { border: 2px solid #000; border-radius: 0.35rem; height: 100%; padding: 0.22rem 0.4rem 0.15rem; overflow: hidden; position: relative; }
-.tile .nm { font-size: 0.82rem; font-weight: bold; white-space: nowrap; overflow: hidden; }
+.tile .nm { font-size: 0.82rem; font-weight: bold; white-space: nowrap; overflow: hidden; padding-right: 2.1rem; }
 .tile .st { position: absolute; right: 0.35rem; top: 0.22rem; font-size: 0.68rem; font-weight: bold; }
-.tile .v { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; }
-.tile .c { font-size: 0.85rem; white-space: nowrap; line-height: 1.25; }
+.tile .v { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; overflow: hidden; }
+.tile .c { font-size: 0.85rem; white-space: nowrap; line-height: 1.25; overflow: hidden; }
 .tile canvas { display: block; width: 100%; }
 .up { font-weight: 900; }
 .dn { background: #000; color: #fff; font-weight: bold; padding: 0 0.2rem; border-radius: 0.2rem; }
@@ -97,10 +97,10 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
     </div>
   </div>
   <div id="main" class="flex grow">
-    <div id="tilesBox" class="grow" style="-webkit-flex-grow:1.7;flex-grow:1.7;">
+    <div id="tilesBox">
       <div id="tiles" class="flex wrap"></div>
     </div>
-    <div id="side" class="flex col grow">
+    <div id="side" class="flex col">
       <div id="wlHead" class="flex mid">
         <h2 class="grow">관심종목</h2>
         <button id="bEdit">추가·편집</button>
@@ -215,7 +215,7 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
     { k: 'dow', n: '다우', y: '^DJI', d: 2 },
     { k: 'nasdaq', n: '나스닥', y: '^IXIC', d: 2 },
     { k: 'sp500', n: 'S&P500', y: '^GSPC', d: 2 },
-    { k: 'sox', n: '필라델피아 반도체', y: '^SOX', d: 2 },
+    { k: 'sox', n: '필반(SOX)', y: '^SOX', d: 2 },
     { k: 'us10y', n: '미국 10년물', y: '^TNX', d: 3, suf: '%', bond: true },
     { k: 'wti', n: 'WTI 유가', y: 'CL=F', d: 2, pre: '$' },
     { k: 'gold', n: '금(온스)', y: 'GC=F', d: 1, pre: '$' },
@@ -245,18 +245,27 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
     main.style.height = mh + 'px';
     var tb = $('tilesBox'), side = $('side');
     if (portrait) {
+      tb.style.width = '100%'; side.style.width = '100%';
       tb.style.height = Math.round(mh * 0.6) + 'px';
-      tb.style.webkitFlex = 'none'; tb.style.flex = 'none';
       side.style.height = Math.round(mh * 0.4) + 'px';
-      side.style.webkitFlex = 'none'; side.style.flex = 'none';
     } else {
-      tb.style.height = mh + 'px'; tb.style.webkitFlex = ''; tb.style.flex = '';
-      side.style.height = mh + 'px'; side.style.webkitFlex = ''; side.style.flex = '';
+      tb.style.width = '66%'; side.style.width = '34%';
+      tb.style.height = mh + 'px';
+      side.style.height = mh + 'px';
     }
     var th = Math.floor((tb.offsetHeight + 4) / 4);
     var tiles = document.querySelectorAll('.tile');
     for (var i = 0; i < tiles.length; i++) tiles[i].style.height = th + 'px';
     for (var j = 0; j < MACRO.length; j++) drawTile(MACRO[j], true);
+    var fits = document.querySelectorAll('.tile .v, .tile .c');
+    for (var f = 0; f < fits.length; f++) fit(fits[f]);
+  }
+  // 칸보다 글자가 길면 글자를 조금씩 줄임
+  function fit(el) {
+    if (!el) return;
+    el.style.fontSize = '';
+    var fs = parseFloat(window.getComputedStyle(el).fontSize) || 16, guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && guard++ < 14) { fs = fs * 0.93; el.style.fontSize = fs + 'px'; }
   }
 
   // ---------- 타일 ----------
@@ -274,7 +283,9 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
   function setHTML(id, html) {
     if (shown[id] === html) return;
     shown[id] = html;
-    var el = $(id); if (el) el.innerHTML = html;
+    var el = $(id); if (!el) return;
+    el.innerHTML = html;
+    if (id.charAt(1) === '_' && (id.charAt(0) === 'v' || id.charAt(0) === 'c')) fit(el);
   }
   function chgHTML(chg, pct, d, bond) {
     if (chg === null || isNaN(chg)) return '&nbsp;';
@@ -288,14 +299,14 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
     var s = state[m.k];
     if (!s) return;
     if (m.fg) {
-      setHTML('v_' + m.k, fmt(s.v, 0) + '<span style="font-size:0.95rem;font-weight:bold;margin-left:0.35rem">' + fgLabel(s.rating) + '</span>');
+      setHTML('v_' + m.k, fmt(s.v, 0) + '<span style="font-size:0.62em;font-weight:bold;margin-left:0.3em">' + fgLabel(s.rating) + '</span>');
       var pc = s.prev !== null && !isNaN(s.prev) ? '전일 ' + fmt(s.prev, 0) : '&nbsp;';
       setHTML('c_' + m.k, pc);
       setHTML('st_' + m.k, s.ok ? '' : '지연');
       drawFG(m.k, s.v, force);
       return;
     }
-    var vtxt = (m.pre || '') + fmt(s.v, m.d) + (m.suf ? '<span style="font-size:0.9rem">' + m.suf + '</span>' : '');
+    var vtxt = (m.pre || '') + fmt(s.v, m.d) + (m.suf ? '<span style="font-size:0.62em">' + m.suf + '</span>' : '');
     setHTML('v_' + m.k, vtxt);
     setHTML('c_' + m.k, chgHTML(s.chg, s.pct, m.bond ? 3 : m.d, m.bond));
     setHTML('st_' + m.k, (s.ok ? '' : '지연 ') + (s.open === true ? '장중' : (s.open === false ? '마감' : '')));
@@ -542,7 +553,8 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
     if (!q || q === lastQ) return;
     lastQ = q;
     $('found').innerHTML = '';
-    if (/^\d{6}$/.test(q)) {
+    if (/^[0-9][0-9A-Za-z]{5}$/.test(q)) {
+      q = q.toUpperCase();
       $('msg').innerHTML = '찾는 중…';
       naverBasic('stock/' + q, function (err, n) {
         addItem({ t: 'kr', code: q, name: (!err && n.name) ? n.name : q });
@@ -557,7 +569,7 @@ body.portrait #side { padding-left: 0; padding-top: 0.45rem; }
         var x = items[i];
         if (!x || !x.code) continue;
         var kor = !x.nationCode || x.nationCode === 'KOR';
-        if (kor && /^\d{6}$/.test(String(x.code))) found.push({ t: 'kr', code: String(x.code), name: x.name, mk: x.typeName || '' });
+        if (kor && /^[0-9][0-9A-Z]{5}$/.test(String(x.code))) found.push({ t: 'kr', code: String(x.code), name: x.name, mk: x.typeName || '' });
         else if (!kor) found.push({ t: 'us', sym: String(x.code).toUpperCase(), name: x.name, mk: x.typeName || x.nationName || '' });
       }
       if (!found.length && /^[A-Za-z.\-]{1,10}$/.test(q)) {
