@@ -55,8 +55,10 @@ input { font-family: inherit; font-size: 1rem; border: 2px solid #000; border-ra
 
 /* 종목 차트 */
 #chartBox { margin-top: 0.3rem; border: 2px solid #000; border-radius: 0.35rem; padding: 0.25rem 0.4rem; position: relative; }
+#chSearch { width: 100%; border-collapse: collapse; }
+#chSearch td { padding: 0; vertical-align: middle; }
+#chSearch td.b { width: 1%; white-space: nowrap; padding-left: 0.3rem; }
 #chSearch input { width: 100%; }
-#chSearch button { margin-left: 0.25rem; }
 #chInfo { margin-top: 0.2rem; white-space: nowrap; overflow: hidden; }
 #chHd { font-size: 1rem; }
 #chName { font-size: 1em; font-weight: 900; }
@@ -127,10 +129,10 @@ body.portrait #wl td.nm { max-width: 12rem; }
         <div class="sc grow" id="s_wti">WTI —</div>
       </div>
       <div id="chartBox" class="flex col grow">
-        <div id="chSearch" class="flex mid none">
-          <input id="cq" class="grow" type="text" placeholder="종목 검색 (예: 하이닉스, 005930, NVDA)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          <button id="bFind">찾기</button>
-        </div>
+        <table id="chSearch" class="none"><tr>
+          <td><input id="cq" type="text" placeholder="종목 검색 (예: 하이닉스, 005930, NVDA)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></td>
+          <td class="b"><button id="bFind">찾기</button></td>
+        </tr></table>
         <div id="chInfo" class="flex mid none">
           <div id="chHd" class="grow" style="overflow:hidden;white-space:nowrap"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
           <div id="chPer" class="none"><button data-p="d">하루</button><button data-p="3m">3개월</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
