@@ -121,12 +121,16 @@ public class MainActivity extends Activity {
         setRequestedOrientation(v);
     }
 
+    // 받은 내용은 여기 두고, 화면이 Native.take(id) 로 가져감 (옛 안드로이드에서 긴 글을 넘길 때 깨지지 않게)
+    private final java.util.concurrent.ConcurrentHashMap<String, String> bodies =
+            new java.util.concurrent.ConcurrentHashMap<String, String>();
+
     private void deliver(final String id, final int status, final String body) {
+        bodies.put(id, body == null ? "" : body);
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 if (web == null) return;
-                String js = "window.__nativeDone&&__nativeDone(" + JSONObject.quote(id) + "," + status + ","
-                        + JSONObject.quote(body == null ? "" : body) + ")";
+                String js = "window.__nativeDone&&__nativeDone(" + JSONObject.quote(id) + "," + status + ",null)";
                 if (Build.VERSION.SDK_INT >= 19) web.evaluateJavascript(js, null);
                 else web.loadUrl("javascript:" + js);
             }
@@ -152,10 +156,9 @@ public class MainActivity extends Activity {
                     HttpURLConnection c = null;
                     try {
                         c = (HttpURLConnection) new URL(url).openConnection();
-                        if (c instanceof HttpsURLConnection && Build.VERSION.SDK_INT < 21) {
-                            SSLContext ctx = SSLContext.getInstance("TLSv1.2");
-                            ctx.init(null, null, null);
-                            ((HttpsURLConnection) c).setSSLSocketFactory(new Tls12SocketFactory(ctx.getSocketFactory()));
+                        if (c instanceof HttpsURLConnection) {
+                            javax.net.ssl.SSLSocketFactory f = Net.factory(MainActivity.this);
+                            if (f != null) ((HttpsURLConnection) c).setSSLSocketFactory(f);
                         }
                         c.setConnectTimeout(15000);
                         c.setReadTimeout(20000);
@@ -179,6 +182,12 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String take(String id) {
+            String b = bodies.remove(id);
+            return b == null ? "" : b;
         }
 
         @JavascriptInterface

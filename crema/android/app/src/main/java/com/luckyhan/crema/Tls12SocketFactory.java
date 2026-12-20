@@ -16,7 +16,9 @@ class Tls12SocketFactory extends SSLSocketFactory {
     private Socket patch(Socket s) {
         if (s instanceof SSLSocket) {
             SSLSocket ss = (SSLSocket) s;
-            ss.setEnabledProtocols(ss.getSupportedProtocols());
+            java.util.List<String> ok = new java.util.ArrayList<String>();
+            for (String p : ss.getSupportedProtocols()) if (p.startsWith("TLS")) ok.add(p);
+            if (!ok.isEmpty()) ss.setEnabledProtocols(ok.toArray(new String[0]));
         }
         return s;
     }

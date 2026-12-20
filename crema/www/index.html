@@ -186,7 +186,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
   // ---------- 통신 ----------
   var cbs = {}, seq = 0;
   window.__nativeDone = function (id, status, body) {
-    var cb = cbs[id]; if (!cb) return; delete cbs[id];
+    var cb = cbs[id];
+    if (body === null || body === undefined) { try { body = Native.take(id); } catch (e) { body = ''; } }
+    if (!cb) return; delete cbs[id];
     if (status >= 200 && status < 300) cb(null, body); else cb('HTTP ' + status + ' ' + String(body).slice(0, 80));
   };
   function httpGet(url, headers, cb) {
