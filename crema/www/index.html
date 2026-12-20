@@ -133,7 +133,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
           <button id="bFind">찾기</button>
         </div>
         <div id="chInfo" class="flex mid none">
-          <div class="grow" style="overflow:hidden"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
+          <div id="chHd" class="grow" style="overflow:hidden;white-space:nowrap"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
           <div id="chPer" class="none"><button data-p="d">하루</button><button data-p="3m">3개월</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
         </div>
         <div id="chWrap" class="grow"><canvas id="chart"></canvas><div id="chMsg"></div></div>
@@ -147,7 +147,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
       </div>
       <div id="wlHint" class="none" style="display:none">↑ 순서 올리기, ✕ 빼기. 종목 추가는 차트 칸에서 검색한 뒤 [관심+]를 눌러요.</div>
       <div id="wl" class="grow"><table><tbody id="wlBody"></tbody></table></div>
-      <div id="foot" class="none">네이버 증권 · Yahoo Finance 자료 · 종목을 누르면 차트</div>
+      <div id="foot" class="none">네이버·Yahoo 자료 · 누르면 차트</div>
     </div>
   </div>
 </div>
@@ -302,7 +302,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     }
     var tiles = ['t_kospi', 't_kosdaq', 't_fut'], i;
     for (i = 0; i < tiles.length; i++) fitIn($(tiles[i]));
-    fitIn($('s_us10y')); fitIn($('s_wti'));
+    fitIn($('s_us10y')); fitIn($('s_wti')); fit($('chHd'));
     sizeChart();
     drawChart();
   }
@@ -315,7 +315,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   ];
   function drawIdx(m) {
     var s = idx[m.k] || {};
-    var nm = m.n + (s.month ? ' <span style="font-weight:normal">' + esc(s.month) + '</span>' : '');
+    var nm = m.n;
     var st = (s.ok === false ? '지연 ' : '') + (s.open === true ? '장중' : (s.open === false ? '마감' : ''));
     var f = s.flow;
     var rows = '';
@@ -327,7 +327,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     }
     var html = '<div class="nm">' + nm + '</div><div class="st">' + st + '</div>' +
       '<div class="v">' + fmt(s.v, 2) + '</div><div class="c">' + chgHTML(s.chg, s.pct, 2) + '</div>' +
-      '<table>' + rows + '</table><div class="unit">' + (f && f.date ? f.date + ' · ' : '') + '수급 ' + m.unit + '</div>';
+      '<table>' + rows + '</table><div class="unit">' + (s.month ? esc(s.month) + ' · ' : '') + (f && f.date ? f.date + ' · ' : '') + '수급 ' + m.unit + '</div>';
     setHTML('t_' + m.k, html, true);
   }
   function drawStrip(k) {
@@ -636,6 +636,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
       setHTML('chPx', (inf.usd ? '$' : '') + fmt(inf.v, inf.usd ? 2 : 0));
       setHTML('chChg', chgHTML(inf.chg, inf.pct, inf.usd ? 2 : 0));
     } else { setHTML('chPx', ''); setHTML('chChg', ''); }
+    fit($('chHd'));
   }
   var cv = $('chart'), cw = 0, ch = 0, lastSig = '';
   function sizeChart() {
@@ -679,12 +680,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
     function Y(v) { return T + (B - T) * (1 - (v - mn) / (mx - mn)); }
     ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    // 가로 눈금 + 오른쪽 가격
+    // 가로 눈금 + 오른쪽 가격 (마지막 가격 표시와 겹치면 숫자는 생략)
+    var lyy = Y(pts[n - 1].c);
     for (i = 0; i <= 3; i++) {
       var gv = mn + (mx - mn) * i / 3, gy = Math.round(Y(gv)) + 0.5;
       ctx.lineWidth = 1;
       for (var x = L; x < R; x += 8) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(Math.min(x + 2, R), gy); ctx.stroke(); }
-      ctx.fillText(fmt(gv, dec), R + 4, gy);
+      if (Math.abs(gy - lyy) > fs * 1.2) ctx.fillText(fmt(gv, dec), R + 4, gy);
     }
     // 전일 종가 점선
     if (!isNaN(d.prev) && d.prev) {
