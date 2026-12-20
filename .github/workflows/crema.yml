@@ -78,8 +78,10 @@ jobs:
             adb logcat -c || true
             adb shell am start -n com.luckyhan.cremastock/com.luckyhan.crema.MainActivity || true
             sleep 75
-            adb shell screencap -p /sdcard/emu.png || true
-            adb pull /sdcard/emu.png /tmp/emu.png || true
+            adb shell screencap -p /data/local/tmp/emu.png || true
+            adb pull /data/local/tmp/emu.png /tmp/emu.png || adb shell screencap -p /sdcard/emu.png
+            [ -s /tmp/emu.png ] || adb pull /sdcard/emu.png /tmp/emu.png || true
+            ls -la /tmp/emu.png || true
             adb logcat -d -s crema:V chromium:V Web Console:V > /tmp/emu-log.txt || true
             adb shell getprop ro.build.version.release >> /tmp/emu-log.txt || true
       - name: 결과를 crema-emu 가지에 올리기

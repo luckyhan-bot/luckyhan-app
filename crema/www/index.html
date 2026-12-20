@@ -663,9 +663,20 @@ body.portrait #wl td.nm { max-width: 12rem; }
     fit($('chHd'));
   }
   var cv = $('chart'), cw = 0, ch = 0, lastSig = '';
+  // 옛 크레마 화면은 남은 공간 높이를 스스로 못 잡아서, 차트 칸 높이를 직접 계산해 넣음
   function sizeChart() {
-    var wrap = $('chWrap');
-    var w = wrap.clientWidth, h = wrap.clientHeight;
+    var wrap = $('chWrap'), box = $('chartBox'), left = $('left');
+    try {
+      var boxTop = box.getBoundingClientRect().top, leftBottom = left.getBoundingClientRect().bottom;
+      var bh = Math.floor(leftBottom - boxTop);
+      if (bh > 60) {
+        box.style.height = bh + 'px';
+        var wrapTop = $('chInfo').getBoundingClientRect().bottom;
+        var wh = Math.floor(boxTop + bh - wrapTop - 10);
+        if (wh > 40) wrap.style.height = wh + 'px';
+      }
+    } catch (e) {}
+    var w = wrap.clientWidth || (box.clientWidth - 12), h = wrap.clientHeight || parseInt(wrap.style.height, 10) || 0;
     if (w < 10 || h < 10) return;
     var r = window.devicePixelRatio || 1;
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -673,7 +684,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     cw = w; ch = h; lastSig = '';
   }
   function drawChart() {
-    if (!cw) sizeChart();
+    if (!cw || cw < 10) sizeChart();
     if (!cw) return;
     var ctx = cv.getContext('2d'); if (!ctx) return;
     var r = window.devicePixelRatio || 1;
