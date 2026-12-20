@@ -73,5 +73,11 @@ jobs:
           node shot.js /tmp/preview.html 724 536 /tmp/land.png >> /tmp/check.txt 2>&1 || true
           node shot.js /tmp/preview.html 536 724 /tmp/port.png >> /tmp/check.txt 2>&1 || true
           node shot.js /tmp/preview.html 632 448 /tmp/small.png >> /tmp/check.txt 2>&1 || true
-      - name: 결과 보기
-        run: cat /tmp/check.txt
+      - name: 수급 자료 시험
+        run: bash crema/ci/probe.sh > /tmp/probe.txt 2>&1 || true
+      - name: 결과를 crema-check 가지에 올리기
+        run: |
+          mkdir /tmp/res && cp /tmp/check.txt /tmp/probe.txt /tmp/*.png /tmp/res/ 2>/dev/null || true
+          cd /tmp/res && git init -q -b crema-check && git config user.name "data-bot" && git config user.email "data-bot@users.noreply.github.com"
+          git add -A && git commit -qm "crema check ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" crema-check
