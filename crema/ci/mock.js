@@ -3,6 +3,7 @@ window.__MOCK__ = function (S, done) {
   S.idx.kospi = { v: 5150.48, chg: -3.18, pct: -0.06, open: true, ok: true, flow: { p: -2451, f: -2675, i: 4440, date: '12/18' } };
   S.idx.kosdaq = { v: 707.9, chg: 3.2, pct: 0.45, open: true, ok: true, flow: { p: 1320, f: -410, i: -880, date: '12/18' } };
   S.idx.fut = { v: 782.55, chg: -2.2, pct: -0.28, open: true, ok: true, month: '3월물', flow: { p: 1159, f: 8154, i: -9434, date: '12/18' } };
+  S.mac.nq = { v: 25312.5, chg: 182.25, pct: 0.73, ok: true };
   S.mac.us10y = { v: 4.883, chg: -0.046, ok: true };
   S.mac.wti = { v: 58.42, chg: -0.71, pct: -1.2, ok: true };
   S.wlState['kr:005930'] = { v: 177800, chg: -1200, pct: -0.67, ok: true, d: 0 };
