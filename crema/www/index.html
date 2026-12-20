@@ -48,7 +48,10 @@ input { font-family: inherit; font-size: 1rem; border: 2px solid #000; border-ra
 .it .fl > span:last-child { text-align: right; }
 
 /* 금리·유가 한 줄 */
-#strip { margin-top: 0.3rem; }
+#strip { margin: 0.3rem -0.15rem 0; }
+.it .hd { font-size: 0.85rem; white-space: nowrap; overflow: hidden; padding-right: 2.1rem; line-height: 1.35; }
+.it .hd b { font-weight: 900; margin-right: 0.3em; }
+#strip .it .v { font-size: 1.3rem; }
 .sc { border: 2px solid #000; border-radius: 0.35rem; padding: 0.12rem 0.45rem; white-space: nowrap; overflow: hidden; font-size: 0.85rem; }
 .sc + .sc { margin-left: 0.3rem; }
 .sc b { font-size: 1.25em; font-weight: 900; margin: 0 0.3em; }
@@ -124,9 +127,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
         <div class="it"><div class="in" id="t_fut"></div></div>
       </div>
       <div id="strip" class="flex none">
-        <div class="sc grow" id="s_nq">나스닥 선물 —</div>
-        <div class="sc grow" id="s_us10y">미국 10년물 —</div>
-        <div class="sc grow" id="s_wti">WTI —</div>
+        <div class="it"><div class="in" id="s_nq"></div></div>
+        <div class="it"><div class="in" id="s_us10y"></div></div>
+        <div class="it"><div class="in" id="s_wti"></div></div>
       </div>
       <div id="chartBox" class="flex col grow">
         <table id="chSearch" class="none"><tr>
@@ -171,6 +174,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var HAS_NATIVE = !!(window.Native && window.Native.fetch);
+
+  function nlog(m) { try { if (HAS_NATIVE && Native.log) Native.log(String(m)); } catch (e) {} }
 
   // ---------- 저장 ----------
   function load(key, def) {
@@ -263,10 +268,15 @@ body.portrait #wl td.nm { max-width: 12rem; }
     return '<span class="' + cls + '">' + t + '</span>';
   }
 
+  function chgArrow(c, d) {
+    if (c === null || c === undefined || isNaN(c)) return '';
+    var cls = c > 0 ? 'up' : (c < 0 ? 'dn' : 'flat');
+    return '<span class="' + cls + '">' + (c > 0 ? '▲' : (c < 0 ? '▼' : '−')) + ' ' + fmt(Math.abs(c), d) + '</span>';
+  }
   function pctHTML(p) {
     if (p === null || p === undefined || isNaN(p)) return '';
     var cls = p > 0 ? 'up' : (p < 0 ? 'dn' : 'flat');
-    return '<span class="' + cls + '">' + (p > 0 ? '▲' : (p < 0 ? '▼' : '−')) + ' ' + fmt(Math.abs(p), 2) + '%</span>';
+    return '<span class="' + cls + '">' + (p > 0 ? '▲ +' : (p < 0 ? '▼ -' : '− ')) + fmt(Math.abs(p), 2) + '%</span>';
   }
 
   // ---------- 상태 ----------
@@ -296,9 +306,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
     while (el.scrollWidth > el.clientWidth + 1 && guard++ < 14) { fs = fs * 0.93; el.style.fontSize = fs + 'px'; }
   }
   function fitIn(el) {
-    var list = el.querySelectorAll('.v, .c, .fl');
+    var list = el.querySelectorAll('.hd, .v, .c, .fl');
     for (var i = 0; i < list.length; i++) fit(list[i]);
-    if (el.className.indexOf('sc') >= 0) fit(el);
   }
 
   // ---------- 화면 크기 ----------
@@ -331,7 +340,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   var IDX = [
     { k: 'kospi', n: '코스피', nv: 'KOSPI', unit: '억 원' },
     { k: 'kosdaq', n: '코스닥', nv: 'KOSDAQ', unit: '억 원' },
-    { k: 'fut', n: '코스피200 선물', nv: 'FUT', unit: '계약' }
+    { k: 'fut', n: '코선물', nv: 'FUT', unit: '계약' }
   ];
   function drawIdx(m) {
     var s = idx[m.k] || {};
@@ -344,8 +353,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
       var v = f ? f[keys[i]] : NaN;
       cells += '<span>' + (isNaN(v) ? '—' : (v < 0 ? '<span class="dn">' + sgn(v, 0) + '</span>' : sgn(v, 0))) + '</span>';
     }
-    var html = '<div class="nm">' + nm + '</div><div class="st">' + st + '</div>' +
-      '<div class="v">' + fmt(s.v, 2) + '</div><div class="c">' + chgHTML(s.chg, s.pct, 2) + '</div>' +
+    var html = '<div class="hd"><b>' + nm + '</b>' + pctHTML(s.pct) + '</div><div class="st">' + st + '</div>' +
+      '<div class="v">' + fmt(s.v, 2) + '</div>' +
       '<div class="fl flex">' + cells + '</div>';
     setHTML('t_' + m.k, html, true);
     var fd = idx.kospi && idx.kospi.flow ? idx.kospi.flow.date : '';
@@ -356,10 +365,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
   function drawStrip(k) {
     var s = mac[k] || {};
     var html;
-    if (k === 'us10y') html = '미국 10년물<b>' + fmt(s.v, 3) + '%</b>' + chgHTML(s.chg, NaN, 3);
-    else if (k === 'nq') html = '나스닥 선물<b>' + fmt(s.v, 2) + '</b>' + pctHTML(s.pct);
-    else html = 'WTI<b>$' + fmt(s.v, 2) + '</b>' + pctHTML(s.pct);
-    if (s.ok === false) html += ' 지연';
+    var st = s.ok === false ? '지연' : '';
+    if (k === 'us10y') html = '<div class="hd"><b>미국 10년물</b>' + chgArrow(s.chg, 3) + '</div><div class="v">' + fmt(s.v, 3) + '%</div>';
+    else if (k === 'nq') html = '<div class="hd"><b>나선물</b>' + pctHTML(s.pct) + '</div><div class="v">' + fmt(s.v, 2) + '</div>';
+    else html = '<div class="hd"><b>WTI</b>' + pctHTML(s.pct) + '</div><div class="v">$' + fmt(s.v, 2) + '</div>';
+    html += '<div class="st">' + st + '</div>';
     setHTML('s_' + k, html, true);
   }
 
@@ -677,6 +687,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
       }
     } catch (e) {}
     var w = wrap.clientWidth || (box.clientWidth - 12), h = wrap.clientHeight || parseInt(wrap.style.height, 10) || 0;
+    nlog('size ' + w + 'x' + h + ' box=' + box.style.height);
     if (w < 10 || h < 10) return;
     var r = window.devicePixelRatio || 1;
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -694,6 +705,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (sig === lastSig) return;
     lastSig = sig;
     ctx.clearRect(0, 0, cw, ch);
+    nlog('chart ' + cw + 'x' + ch + ' pts=' + (d && d.pts ? d.pts.length : -1));
     if (!d || !d.pts || d.pts.length < 2) { if (d) chMsg('이 기간 거래 자료가 아직 없어요'); return; }
     chMsg('');
     var fs = Math.max(10, Math.round(parseFloat(document.documentElement.style.fontSize || '16') * 0.72));

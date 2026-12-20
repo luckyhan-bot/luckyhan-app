@@ -206,6 +206,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void log(String m) { android.util.Log.i("crema", "JS " + m); }
+
+        @JavascriptInterface
         public String take(String id) {
             String b = bodies.remove(id);
             return b == null ? "" : b;
