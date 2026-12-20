@@ -631,7 +631,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (it.t === 'kr') {
       // 종목 수급(개인·외국인·기관 순매수, 주)도 함께 받음
       var flows = null, flowsDone = false, pending = null;
-      getJSON('https://m.stock.naver.com/api/stock/' + it.code + '/trend?pageSize=70', NV, function (ef, arrf) {
+      var trendUrl = 'https://m.stock.naver.com/api/stock/' + it.code + '/trend';
+      var gotTrend = function (ef, arrf) {
         if (!ef && arrf && arrf.length) {
           flows = [];
           for (var q = 0; q < arrf.length; q++) {
@@ -641,6 +642,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
         }
         flowsDone = true;
         if (pending) { var pd = pending; pending = null; pd.flows = flows; fin0(pd); }
+      };
+      // 60일치를 먼저 시도하고, 안 되면 기본(10일치)
+      getJSON(trendUrl + '?pageSize=60', NV, function (ef, arrf) {
+        if (!ef && arrf && arrf.length) gotTrend(ef, arrf);
+        else getJSON(trendUrl, NV, gotTrend);
       });
       var fin0 = fin;
       fin = function (data) {
