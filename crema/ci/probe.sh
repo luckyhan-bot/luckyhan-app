@@ -33,3 +33,21 @@ for b in ['KR4A0173000','KR4A016C000']: print(b+chk(b))"); do
 done
 get "https://finance.daum.net/api/futures" "https://finance.daum.net/domestic/futures" 800
 get "https://finance.daum.net/api/domestic/futures" "https://finance.daum.net/domestic/futures" 800
+echo; echo "=== 종목 수급 후보"
+for u in "https://m.stock.naver.com/api/stock/005930/integration" "https://m.stock.naver.com/api/stock/005930/trend" "https://m.stock.naver.com/api/stock/005930/trend?pageSize=5" "https://m.stock.naver.com/api/stock/005930/investor" "https://api.stock.naver.com/stock/005930/trend"; do
+  echo "--- $u"
+  curl -s -m 25 -A "$UA" -H "Referer: $N" "$u" | python3 -c "
+import sys,json
+t=sys.stdin.read()
+try:
+    j=json.loads(t)
+except Exception as e:
+    print('not json', t[:200]); sys.exit()
+if isinstance(j,dict):
+    print('keys', list(j.keys())[:40])
+    for k in ('dealTrendInfos','dealTrendInfo','investorTrend','trends'):
+        if k in j: print(k, json.dumps(j[k], ensure_ascii=False)[:900])
+else:
+    print('list', len(j), json.dumps(j[:3], ensure_ascii=False)[:900])
+"
+done

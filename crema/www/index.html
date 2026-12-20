@@ -138,9 +138,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
         </tr></table>
         <div id="chInfo" class="flex mid none">
           <div id="chHd" class="grow" style="overflow:hidden;white-space:nowrap"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
-          <div id="chPer" class="none"><button data-p="d">하루</button><button data-p="3m">3개월</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
+          <div id="chPer" class="none"><button data-p="d">3분봉</button><button data-p="3m">일봉</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
         </div>
-        <div id="chWrap" class="grow"><canvas id="chart"></canvas><div id="chMsg"></div></div>
+        <div id="chWrap" class="grow"><canvas id="chart"></canvas><img id="chartImg" alt="" style="display:none"><div id="chMsg"></div></div>
         <div id="chFound"></div>
       </div>
     </div>
@@ -627,12 +627,22 @@ body.portrait #wl td.nm { max-width: 12rem; }
           var day = (info && info.day) || ymd(kstNow());
           getJSON(base + '/minute?startDateTime=' + day + '0900&endDateTime=' + day + '1600', NV, function (e2, arr) {
             if (e2 || !arr || !arr.length) return fin(info ? { info: info, kind: 'line', pts: [] } : null);
-            var pts = [];
+            // 1분 자료를 3분봉으로 묶음
+            var pts = [], cur = null;
             for (var i = 0; i < arr.length; i++) {
               var a = arr[i], tt = String(a.localDateTime || '');
-              pts.push({ c: num(a.currentPrice), vol: num(a.accumulatedTradingVolume), lab: tt.slice(8, 10) + ':' + tt.slice(10, 12) });
+              var c = num(a.currentPrice), o = num(a.openPrice), h = num(a.highPrice), l = num(a.lowPrice), vv = num(a.accumulatedTradingVolume);
+              if (isNaN(c)) continue;
+              if (isNaN(o)) o = c; if (isNaN(h)) h = Math.max(o, c); if (isNaN(l)) l = Math.min(o, c);
+              var slot = Math.floor((+tt.slice(8, 10) * 60 + (+tt.slice(10, 12))) / 3);
+              if (!cur || cur.slot !== slot) {
+                cur = { slot: slot, o: o, h: h, l: l, c: c, vol: isNaN(vv) ? 0 : vv, lab: tt.slice(8, 10) + ':' + tt.slice(10, 12) };
+                pts.push(cur);
+              } else {
+                if (h > cur.h) cur.h = h; if (l < cur.l) cur.l = l; cur.c = c; cur.vol += isNaN(vv) ? 0 : vv;
+              }
             }
-            fin({ info: info, kind: 'line', pts: pts, prev: info ? info.prev : NaN });
+            fin({ info: info, kind: 'candle', pts: pts, prev: info ? info.prev : NaN });
           });
         } else {
           var now = kstNow(), st = new Date(now.getTime() - (per === '3m' ? 95 : 370) * 86400000);
@@ -648,7 +658,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
         }
       });
     } else {
-      var rg = per === 'd' ? ['1d', '5m'] : (per === '3m' ? ['3mo', '1d'] : ['1y', '1d']);
+      var rg = per === 'd' ? ['1d', '5m'] : (per === '3m' ? ['3mo', '1d'] : ['1y', '1d']);  // 해외는 3분봉이 없어 5분봉
       yahoo(it.sym, rg[0], rg[1], function (err, y) {
         if (err) return fin(null);
         var info = { v: y.v, prev: y.prev, chg: y.v - y.prev, pct: (y.v - y.prev) / y.prev * 100, usd: true };
@@ -658,7 +668,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
           var lab = per === 'd' ? pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) : (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
           pts.push({ o: p.o, h: p.h, l: p.l, c: p.c, vol: p.vol, lab: lab });
         }
-        fin({ info: info, kind: per === '3m' ? 'candle' : 'line', pts: pts, prev: per === 'd' ? y.prev : NaN });
+        fin({ info: info, kind: per === '1y' ? 'line' : 'candle', pts: pts, prev: per === 'd' ? y.prev : NaN });
       });
     }
   }
@@ -705,6 +715,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (sig === lastSig) return;
     lastSig = sig;
     ctx.clearRect(0, 0, cw, ch);
+    $('chartImg').style.display = 'none'; cv.style.display = 'block';
     nlog('chart ' + cw + 'x' + ch + ' pts=' + (d && d.pts ? d.pts.length : -1));
     if (!d || !d.pts || d.pts.length < 2) { if (d) chMsg('이 기간 거래 자료가 아직 없어요'); return; }
     chMsg('');
@@ -781,6 +792,22 @@ body.portrait #wl td.nm { max-width: 12rem; }
       ctx.fillText(pts[k].lab, i === 0 ? L : (i === marks - 1 ? R : X(k)), ch);
     }
     ctx.textAlign = 'left';
+    showAsImage();
+  }
+  // 옛 크레마 화면이 캔버스를 화면에 안 올려 주는 경우가 있어, 그린 결과를 그림으로 바꿔 보여 줌
+  function showAsImage() {
+    var img = $('chartImg');
+    try {
+      var url = cv.toDataURL('image/png');
+      if (url && url.indexOf('data:image/png') === 0 && url.length > 200) {
+        img.src = url;
+        img.style.width = cw + 'px'; img.style.height = ch + 'px';
+        img.style.display = 'block'; cv.style.display = 'none';
+        nlog('chart image ' + url.length);
+        return;
+      }
+    } catch (e) { nlog('toDataURL fail ' + e); }
+    img.style.display = 'none'; cv.style.display = 'block';
   }
 
   // ---------- 시계 ----------
