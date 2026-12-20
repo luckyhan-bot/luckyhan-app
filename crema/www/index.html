@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+<!-- __CREMA_PAGE__ 앱이 이 표시가 있는 화면만 받아 씀 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -165,6 +166,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <div class="row"><div class="lb">화면 방향</div><div id="optOr"></div></div>
   <div class="row"><div class="lb">화면 꺼지지 않게</div><div id="optKeep"></div></div>
   <div class="row"><div class="lb">잔상 자동 지우기 (화면을 한 번 검게 깜빡여 흐릿한 자국을 지워요)</div><div id="optFl"></div></div>
+  <div class="row"><div class="lb">화면 버전 <button id="bReload">화면 새로 받기</button></div><div id="verInfo" style="font-size:0.8rem"></div></div>
   <div class="row"><div class="lb">연결 상태 <button id="bTest">연결 시험</button></div><div id="diag" style="font-size:0.78rem;line-height:1.4;word-break:break-all"></div></div>
   <div class="row"><button id="bClose" class="on">닫기</button></div>
   <p>옆 페이지 버튼을 눌러도 바로 새로고침돼요.<br>지수·수급·국내 종목은 네이버 증권, 나스닥 선물·미국 10년물·WTI·해외 종목은 Yahoo Finance 자료예요(15~20분 늦을 수 있어요). 수급은 코스피·코스닥은 억 원, 선물은 계약 수예요.</p>
@@ -724,7 +726,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     } else setHTML('chFlow', chartData && chartData.info && chartData.info.usd ? '' : '수급 자료 없음');
     fit($('chFlow'));
   }
-  var cv = $('chart'), cw = 0, ch = 0, lastSig = '';
+  var cv = $('chart'), cw = 0, ch = 0, lastSig = '', chartDiag = '아직 안 그림';
   // 옛 크레마 화면은 남은 공간 높이를 스스로 못 잡아서, 차트 칸 높이를 직접 계산해 넣음
   function sizeChart() {
     var wrap = $('chWrap'), box = $('chartBox'), left = $('left');
@@ -740,6 +742,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     } catch (e) {}
     var w = wrap.clientWidth || (box.clientWidth - 12), h = wrap.clientHeight || parseInt(wrap.style.height, 10) || 0;
     nlog('size ' + w + 'x' + h + ' box=' + box.style.height);
+    if (w < 10 || h < 10) chartDiag = '차트 칸 크기 못 잡음 ' + w + 'x' + h;
     if (w < 10 || h < 10) return;
     var r = window.devicePixelRatio || 1;
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -868,9 +871,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
         img.style.width = cw + 'px'; img.style.height = ch + 'px';
         img.style.display = 'block'; cv.style.display = 'none';
         nlog('chart image ' + url.length);
+        chartDiag = cw + 'x' + ch + ' 그림 ' + Math.round(url.length / 1024) + 'KB';
         return;
       }
-    } catch (e) { nlog('toDataURL fail ' + e); }
+    } catch (e) { nlog('toDataURL fail ' + e); chartDiag = cw + 'x' + ch + ' 그림 실패: ' + e; }
+    if (chartDiag.indexOf('그림 실패') < 0) chartDiag = cw + 'x' + ch + ' 캔버스로 표시';
     img.style.display = 'none'; cv.style.display = 'block';
   }
 
@@ -962,7 +967,16 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
+  var PAGE_VER = '12/21 아침';
+  $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
+  function showVer() {
+    var src = '', av = '';
+    try { src = Native.pageSource(); } catch (e) { src = '앱 기본(옛 앱)'; }
+    try { av = '1.0.' + Native.appVersion(); } catch (e2) { av = '?'; }
+    $('verInfo').innerHTML = '화면 ' + PAGE_VER + ' · ' + esc(src) + ' · 앱 ' + av + ' · 차트 ' + chartDiag;
+  }
   function showDiag(extra) {
+    showVer();
     var info = '';
     try { if (HAS_NATIVE && Native.netInfo) info = Native.netInfo(); } catch (e) { info = '정보 없음'; }
     var h = esc(info || '브라우저에서 실행 중') + (extra ? '<br><b>' + extra + '</b>' : '');

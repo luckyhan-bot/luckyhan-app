@@ -68,7 +68,92 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
         hideBars();
-        web.loadUrl("file:///android_asset/index.html");
+        loadPage();
+    }
+
+    /** 화면(index.html)은 깃허브에서 최신을 받아 씀 → 화면을 고쳐도 앱을 다시 깔 필요 없음.
+     *  못 받으면 지난번에 받아 둔 것, 그것도 없으면 앱에 들어 있는 것을 씀. */
+    private static final String PAGE_URL =
+            "https://raw.githubusercontent.com/luckyhan-bot/luckyhan-app/main/crema/www/index.html";
+    private volatile String pageSource = "앱 기본";
+
+    private void loadPage() {
+        pool.execute(new Runnable() {
+            @Override public void run() {
+                String html = null;
+                try {
+                    String[] r = fetchSync(PAGE_URL + "?t=" + (System.currentTimeMillis() / 60000L), null);
+                    if ("200".equals(r[0]) && r[1].indexOf("__CREMA_PAGE__") >= 0) {
+                        html = r[1];
+                        pageSource = "깃허브 최신";
+                        try {
+                            java.io.FileOutputStream fo = openFileOutput("page.html", MODE_PRIVATE);
+                            fo.write(html.getBytes("UTF-8"));
+                            fo.close();
+                        } catch (Throwable ignored) { }
+                    }
+                } catch (Throwable e) {
+                    android.util.Log.w("crema", "page fetch fail " + e);
+                }
+                if (html == null) {
+                    try {
+                        java.io.FileInputStream fi = openFileInput("page.html");
+                        String c = readAll(fi);
+                        if (c.indexOf("__CREMA_PAGE__") >= 0) { html = c; pageSource = "지난번 받아 둔 것"; }
+                    } catch (Throwable ignored) { }
+                }
+                final String h = html;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (web == null) return;
+                        android.util.Log.i("crema", "page from " + pageSource);
+                        if (h != null) web.loadDataWithBaseURL("file:///android_asset/", h, "text/html", "utf-8", null);
+                        else { pageSource = "앱 기본"; web.loadUrl("file:///android_asset/index.html"); }
+                    }
+                });
+            }
+        });
+    }
+
+    /** 주소에서 글을 받아옴: [상태코드, 내용 또는 오류] */
+    private String[] fetchSync(String url, String headersJson) {
+        List<SSLSocketFactory> fs = Net.factories(this);
+        StringBuilder errs = new StringBuilder();
+        int start = preferred;
+        for (int k = 0; k < fs.size(); k++) {
+            int i = (start + k) % fs.size();
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                if (c instanceof HttpsURLConnection && fs.get(i) != null)
+                    ((HttpsURLConnection) c).setSSLSocketFactory(fs.get(i));
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", UA);
+                c.setRequestProperty("Accept", "application/json,text/plain,text/html,*/*");
+                c.setRequestProperty("Accept-Encoding", "identity");
+                if (headersJson != null && headersJson.length() > 2) {
+                    JSONObject h = new JSONObject(headersJson);
+                    Iterator<String> it = h.keys();
+                    while (it.hasNext()) {
+                        String key = it.next();
+                        c.setRequestProperty(key, h.getString(key));
+                    }
+                }
+                int code = c.getResponseCode();
+                String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
+                preferred = i;
+                android.util.Log.i("crema", "OK " + Net.name(i) + " " + code + " " + url);
+                return new String[]{String.valueOf(code), body};
+            } catch (Throwable e) {
+                if (errs.length() > 0) errs.append(" | ");
+                errs.append(Net.name(i)).append(": ").append(e.toString());
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        android.util.Log.w("crema", "FAIL " + url + " " + errs);
+        return new String[]{"0", errs.toString()};
     }
 
     @Override
@@ -155,46 +240,25 @@ public class MainActivity extends Activity {
         public void fetch(final String id, final String url, final String headersJson) {
             pool.execute(new Runnable() {
                 @Override public void run() {
-                    List<SSLSocketFactory> fs = Net.factories(MainActivity.this);
-                    StringBuilder errs = new StringBuilder();
-                    int start = preferred;
-                    for (int k = 0; k < fs.size(); k++) {
-                        int i = (start + k) % fs.size();
-                        HttpURLConnection c = null;
-                        try {
-                            c = (HttpURLConnection) new URL(url).openConnection();
-                            if (c instanceof HttpsURLConnection && fs.get(i) != null)
-                                ((HttpsURLConnection) c).setSSLSocketFactory(fs.get(i));
-                            c.setConnectTimeout(15000);
-                            c.setReadTimeout(20000);
-                            c.setRequestProperty("User-Agent", UA);
-                            c.setRequestProperty("Accept", "application/json,text/plain,*/*");
-                            c.setRequestProperty("Accept-Encoding", "identity");
-                            if (headersJson != null && headersJson.length() > 2) {
-                                JSONObject h = new JSONObject(headersJson);
-                                Iterator<String> it = h.keys();
-                                while (it.hasNext()) {
-                                    String key = it.next();
-                                    c.setRequestProperty(key, h.getString(key));
-                                }
-                            }
-                            int code = c.getResponseCode();
-                            String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
-                            preferred = i;
-                            android.util.Log.i("crema", "OK " + Net.name(i) + " " + code + " " + url);
-                            deliver(id, code, body);
-                            return;
-                        } catch (Throwable e) {
-                            if (errs.length() > 0) errs.append(" | ");
-                            errs.append(Net.name(i)).append(": ").append(e.toString());
-                        } finally {
-                            if (c != null) c.disconnect();
-                        }
-                    }
-                    android.util.Log.w("crema", "FAIL " + url + " " + errs);
-                    deliver(id, 0, errs.toString());
+                    String[] r = fetchSync(url, headersJson);
+                    int code = 0;
+                    try { code = Integer.parseInt(r[0]); } catch (Throwable ignored) { }
+                    deliver(id, code, r[1]);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void reloadPage() {
+            runOnUiThread(new Runnable() { @Override public void run() { loadPage(); } });
+        }
+
+        @JavascriptInterface
+        public String pageSource() { return pageSource; }
+
+        @JavascriptInterface
+        public int appVersion() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Throwable e) { return 0; }
         }
 
         @JavascriptInterface
