@@ -22,11 +22,12 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Iterator;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
 
 /**
  * 크레마용 주식 실황판.
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
+    private volatile int preferred = 0;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -153,35 +155,54 @@ public class MainActivity extends Activity {
         public void fetch(final String id, final String url, final String headersJson) {
             pool.execute(new Runnable() {
                 @Override public void run() {
-                    HttpURLConnection c = null;
-                    try {
-                        c = (HttpURLConnection) new URL(url).openConnection();
-                        if (c instanceof HttpsURLConnection) {
-                            javax.net.ssl.SSLSocketFactory f = Net.factory(MainActivity.this);
-                            if (f != null) ((HttpsURLConnection) c).setSSLSocketFactory(f);
-                        }
-                        c.setConnectTimeout(15000);
-                        c.setReadTimeout(20000);
-                        c.setRequestProperty("User-Agent", UA);
-                        c.setRequestProperty("Accept", "application/json,text/plain,*/*");
-                        if (headersJson != null && headersJson.length() > 2) {
-                            JSONObject h = new JSONObject(headersJson);
-                            Iterator<String> it = h.keys();
-                            while (it.hasNext()) {
-                                String k = it.next();
-                                c.setRequestProperty(k, h.getString(k));
+                    List<SSLSocketFactory> fs = Net.factories(MainActivity.this);
+                    StringBuilder errs = new StringBuilder();
+                    int start = preferred;
+                    for (int k = 0; k < fs.size(); k++) {
+                        int i = (start + k) % fs.size();
+                        HttpURLConnection c = null;
+                        try {
+                            c = (HttpURLConnection) new URL(url).openConnection();
+                            if (c instanceof HttpsURLConnection && fs.get(i) != null)
+                                ((HttpsURLConnection) c).setSSLSocketFactory(fs.get(i));
+                            c.setConnectTimeout(15000);
+                            c.setReadTimeout(20000);
+                            c.setRequestProperty("User-Agent", UA);
+                            c.setRequestProperty("Accept", "application/json,text/plain,*/*");
+                            c.setRequestProperty("Accept-Encoding", "identity");
+                            if (headersJson != null && headersJson.length() > 2) {
+                                JSONObject h = new JSONObject(headersJson);
+                                Iterator<String> it = h.keys();
+                                while (it.hasNext()) {
+                                    String key = it.next();
+                                    c.setRequestProperty(key, h.getString(key));
+                                }
                             }
+                            int code = c.getResponseCode();
+                            String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
+                            preferred = i;
+                            android.util.Log.i("crema", "OK " + Net.name(i) + " " + code + " " + url);
+                            deliver(id, code, body);
+                            return;
+                        } catch (Throwable e) {
+                            if (errs.length() > 0) errs.append(" | ");
+                            errs.append(Net.name(i)).append(": ").append(e.toString());
+                        } finally {
+                            if (c != null) c.disconnect();
                         }
-                        int code = c.getResponseCode();
-                        String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
-                        deliver(id, code, body);
-                    } catch (Throwable e) {
-                        deliver(id, 0, String.valueOf(e));
-                    } finally {
-                        if (c != null) c.disconnect();
                     }
+                    android.util.Log.w("crema", "FAIL " + url + " " + errs);
+                    deliver(id, 0, errs.toString());
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String netInfo() {
+            Net.factories(MainActivity.this);
+            StringBuilder b = new StringBuilder("안드로이드 " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+            for (String e : Net.setupErrors) b.append(" · ").append(e);
+            return b.toString();
         }
 
         @JavascriptInterface

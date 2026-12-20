@@ -50,6 +50,46 @@ jobs:
             --title "크레마 주식 실황 1.0.$N" \
             --notes "크레마에서 받는 곳: https://luckyhan-bot.github.io/luckyhan-app/crema/  (같은 키로 서명돼 있어 덮어 설치 가능)"
 
+  emu:
+    # 크레마 카르타와 같은 안드로이드 4.2(API 17) 가상기기에서 실제로 켜서 시세가 받아지는지 확인
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: crema-stock-v${{ github.run_number }}
+          path: apk
+      - name: KVM 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: 가상기기에서 실행
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 17
+          target: default
+          arch: x86
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: |
+            adb install -r apk/crema-stock.apk || true
+            adb logcat -c || true
+            adb shell am start -n com.luckyhan.cremastock/com.luckyhan.crema.MainActivity || true
+            sleep 75
+            adb shell screencap -p /sdcard/emu.png || true
+            adb pull /sdcard/emu.png /tmp/emu.png || true
+            adb logcat -d -s crema:V chromium:V Web Console:V > /tmp/emu-log.txt || true
+            adb shell getprop ro.build.version.release >> /tmp/emu-log.txt || true
+      - name: 결과를 crema-emu 가지에 올리기
+        if: always()
+        run: |
+          mkdir -p /tmp/res2 && cp /tmp/emu.png /tmp/emu-log.txt /tmp/res2/ 2>/dev/null || echo none > /tmp/res2/none.txt
+          cd /tmp/res2 && git init -q -b crema-emu && git config user.name "data-bot" && git config user.email "data-bot@users.noreply.github.com"
+          git add -A && git commit -qm "crema emu ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" crema-emu
+
   check:
     runs-on: ubuntu-latest
     steps:

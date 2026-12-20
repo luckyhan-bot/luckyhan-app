@@ -157,6 +157,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <div class="row"><div class="lb">화면 방향</div><div id="optOr"></div></div>
   <div class="row"><div class="lb">화면 꺼지지 않게</div><div id="optKeep"></div></div>
   <div class="row"><div class="lb">잔상 자동 지우기 (화면을 한 번 검게 깜빡여 흐릿한 자국을 지워요)</div><div id="optFl"></div></div>
+  <div class="row"><div class="lb">연결 상태 <button id="bTest">연결 시험</button></div><div id="diag" style="font-size:0.78rem;line-height:1.4;word-break:break-all"></div></div>
   <div class="row"><button id="bClose" class="on">닫기</button></div>
   <p>옆 페이지 버튼을 눌러도 바로 새로고침돼요.<br>지수·수급·국내 종목은 네이버 증권, 나스닥 선물·미국 10년물·WTI·해외 종목은 Yahoo Finance 자료예요(15~20분 늦을 수 있어요). 수급은 코스피·코스닥은 억 원, 선물은 계약 수예요.</p>
 </div>
@@ -189,9 +190,19 @@ body.portrait #wl td.nm { max-width: 12rem; }
     var cb = cbs[id];
     if (body === null || body === undefined) { try { body = Native.take(id); } catch (e) { body = ''; } }
     if (!cb) return; delete cbs[id];
-    if (status >= 200 && status < 300) cb(null, body); else cb('HTTP ' + status + ' ' + String(body).slice(0, 80));
+    if (status >= 200 && status < 300) cb(null, body); else cb((status ? 'HTTP ' + status + ' ' : '') + String(body).slice(0, 300));
   };
-  function httpGet(url, headers, cb) {
+  // 실패 기록 (설정 화면에서 볼 수 있게)
+  var errLog = [], roundErr = 0, roundOk = 0;
+  function logErr(url, msg) {
+    roundErr++;
+    var host = String(url).replace(/^https?:\/\//, '').split('/')[0];
+    var k = kstNow();
+    errLog.unshift(pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' ' + host + ' — ' + String(msg).slice(0, 300));
+    if (errLog.length > 6) errLog.length = 6;
+  }
+  function httpGet(url, headers, cb0) {
+    var cb = function (err, txt) { if (err) logErr(url, err); else roundOk++; cb0(err, txt); };
     if (HAS_NATIVE) {
       var id = 'r' + (++seq);
       cbs[id] = cb;
@@ -775,6 +786,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   function refreshAll() {
     if (busy) return;
     busy = true;
+    roundErr = 0; roundOk = 0;
     setHTML('upd', '받는 중…');
     var jobs = [], i;
     for (i = 0; i < IDX.length; i++) (function (m) { jobs.push(function (d) { loadIdx(m, d); }); })(IDX[i]);
@@ -788,7 +800,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
       if (--left > 0) return;
       busy = false;
       var k = kstNow();
-      setHTML('upd', '갱신 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · ' + opt.iv + '분마다');
+      if (roundOk === 0 && roundErr > 0) setHTML('upd', '받기 실패 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · 설정에서 이유 보기');
+      else setHTML('upd', '갱신 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · ' + opt.iv + '분마다');
       tick();
       if (opt.autoFlash && Date.now() - lastFlash > opt.autoFlash * 60000) flash();
     }
@@ -830,7 +843,29 @@ body.portrait #wl td.nm { max-width: 12rem; }
     var keep = HAS_NATIVE && Native.getKeepOn ? Native.getKeepOn() : true;
     choices('optKeep', [[true, '켜 둠'], [false, '기기 설정대로']], keep, function (v) { if (HAS_NATIVE && Native.setKeepOn) Native.setKeepOn(v); });
     choices('optFl', [[0, '안 함'], [30, '30분마다'], [60, '1시간마다']], opt.autoFlash, function (v) { opt.autoFlash = v; save('opt', opt); });
+    showDiag('');
     $('modal').style.display = 'block';
+  };
+  function showDiag(extra) {
+    var info = '';
+    try { if (HAS_NATIVE && Native.netInfo) info = Native.netInfo(); } catch (e) { info = '정보 없음'; }
+    var h = esc(info || '브라우저에서 실행 중') + (extra ? '<br><b>' + extra + '</b>' : '');
+    if (errLog.length) h += '<br>최근 오류:<br>' + esc(errLog.join('\n')).replace(/\n/g, '<br>');
+    else h += '<br>최근 오류 없음';
+    $('diag').innerHTML = h;
+  }
+  $('bTest').onclick = function () {
+    showDiag('시험 중…');
+    var res = [], tests = [
+      ['네이버', 'https://m.stock.naver.com/api/index/KOSPI/basic', NV],
+      ['야후', 'https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?range=1d&interval=5m', null]
+    ], left = tests.length;
+    for (var i = 0; i < tests.length; i++) (function (t) {
+      httpGet(t[1], t[2], function (err, txt) {
+        res.push(t[0] + ': ' + (err ? '실패' : '성공 (' + String(txt).length + '자)'));
+        if (--left === 0) showDiag(esc(res.join(' · ')));
+      });
+    })(tests[i]);
   };
   $('bClose').onclick = function () { $('modal').style.display = 'none'; };
 
