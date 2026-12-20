@@ -69,6 +69,8 @@ input { font-family: inherit; font-size: 1rem; border: 2px solid #000; border-ra
 #chChg { font-size: 0.85em; margin-left: 0.3em; }
 #chPer button { min-height: 1.75rem; padding: 0 0.45rem; margin-left: 0.2rem; font-size: 0.8rem; }
 #chWrap { margin-top: 0.2rem; position: relative; }
+#chFlow { font-size: 0.8rem; white-space: nowrap; overflow: hidden; margin-top: 0.1rem; }
+#chFlow b { font-weight: 900; }
 #chart { display: block; width: 100%; }
 #chMsg { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 0.9rem; }
 #chFound { position: absolute; left: 0.4rem; right: 0.4rem; top: 2.6rem; background: #fff; border: 2px solid #000; display: none; max-height: 75%; overflow-y: auto; }
@@ -140,6 +142,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
           <div id="chHd" class="grow" style="overflow:hidden;white-space:nowrap"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
           <div id="chPer" class="none"><button data-p="d">3분봉</button><button data-p="3m">일봉</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
         </div>
+        <div id="chFlow" class="none"></div>
         <div id="chWrap" class="grow"><canvas id="chart"></canvas><img id="chartImg" alt="" style="display:none"><div id="chMsg"></div></div>
         <div id="chFound"></div>
       </div>
@@ -272,6 +275,12 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (c === null || c === undefined || isNaN(c)) return '';
     var cls = c > 0 ? 'up' : (c < 0 ? 'dn' : 'flat');
     return '<span class="' + cls + '">' + (c > 0 ? '▲' : (c < 0 ? '▼' : '−')) + ' ' + fmt(Math.abs(c), d) + '</span>';
+  }
+  function man(v) {
+    if (isNaN(v)) return '—';
+    var a = Math.abs(v), s2 = v > 0 ? '+' : (v < 0 ? '-' : '');
+    if (a >= 10000) return s2 + fmt(a / 10000, a >= 1000000 ? 0 : 1) + '만';
+    return s2 + fmt(a, 0);
   }
   function pctHTML(p) {
     if (p === null || p === undefined || isNaN(p)) return '';
@@ -620,6 +629,26 @@ body.portrait #wl td.nm { max-width: 12rem; }
     }
     if (!chartData) chMsg('차트 불러오는 중…');
     if (it.t === 'kr') {
+      // 종목 수급(개인·외국인·기관 순매수, 주)도 함께 받음
+      var flows = null, flowsDone = false, pending = null;
+      getJSON('https://m.stock.naver.com/api/stock/' + it.code + '/trend?pageSize=70', NV, function (ef, arrf) {
+        if (!ef && arrf && arrf.length) {
+          flows = [];
+          for (var q = 0; q < arrf.length; q++) {
+            var x = arrf[q];
+            flows.push({ dk: String(x.bizdate || ''), p: num(x.individualPureBuyQuant), f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant) });
+          }
+        }
+        flowsDone = true;
+        if (pending) { var pd = pending; pending = null; pd.flows = flows; fin0(pd); }
+      });
+      var fin0 = fin;
+      fin = function (data) {
+        if (data) {
+          if (flowsDone) { data.flows = flows; fin0(data); }
+          else { pending = data; setTimeout(function () { if (pending) { var pd = pending; pending = null; fin0(pd); } }, 8000); }
+        } else fin0(data);
+      };
       naverBasic('stock/' + it.code, function (err, n) {
         var info = err ? null : n;
         var base = 'https://api.stock.naver.com/chart/domestic/item/' + it.code;
@@ -651,7 +680,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
             var pts = [];
             for (var i = 0; i < arr.length; i++) {
               var a = arr[i], dd = String(a.localDate || '');
-              pts.push({ o: num(a.openPrice), h: num(a.highPrice), l: num(a.lowPrice), c: num(a.closePrice), vol: num(a.accumulatedTradingVolume), lab: (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) });
+              pts.push({ o: num(a.openPrice), h: num(a.highPrice), l: num(a.lowPrice), c: num(a.closePrice), vol: num(a.accumulatedTradingVolume), lab: (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)), dk: dd });
             }
             fin({ info: info, kind: per === '3m' ? 'candle' : 'line', pts: pts });
           });
@@ -681,6 +710,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
       setHTML('chChg', chgHTML(inf.chg, inf.pct, inf.usd ? 2 : 0));
     } else { setHTML('chPx', ''); setHTML('chChg', ''); }
     fit($('chHd'));
+    var fl = chartData && chartData.flows && chartData.flows.length ? chartData.flows[0] : null;
+    if (fl) {
+      var dd = fl.dk;
+      setHTML('chFlow', '수급(주) ' + (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) + ' · 개인 <b>' + man(fl.p) + '</b> · 외국인 <b>' + man(fl.f) + '</b> · 기관 <b>' + man(fl.i) + '</b>' +
+        (chartData.kind === 'candle' && period === '3m' ? ' · 아래 막대: 외국인■ 기관□' : ''));
+    } else setHTML('chFlow', chartData && chartData.info && chartData.info.usd ? '' : '수급 자료 없음');
+    fit($('chFlow'));
   }
   var cv = $('chart'), cw = 0, ch = 0, lastSig = '';
   // 옛 크레마 화면은 남은 공간 높이를 스스로 못 잡아서, 차트 칸 높이를 직접 계산해 넣음
@@ -691,7 +727,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
       var bh = Math.floor(leftBottom - boxTop);
       if (bh > 60) {
         box.style.height = bh + 'px';
-        var wrapTop = $('chInfo').getBoundingClientRect().bottom;
+        var wrapTop = Math.max($('chInfo').getBoundingClientRect().bottom, $('chFlow').getBoundingClientRect().bottom);
         var wh = Math.floor(boxTop + bh - wrapTop - 10);
         if (wh > 40) wrap.style.height = wh + 'px';
       }
@@ -775,7 +811,29 @@ body.portrait #wl td.nm { max-width: 12rem; }
     ctx.fillRect(R + 1, ly - fs * 0.65, labW - 1, fs * 1.3);
     ctx.fillStyle = '#fff'; ctx.fillText(fmt(last, dec), R + 4, ly);
     ctx.fillStyle = '#000';
-    // 거래량 막대
+    // 일봉: 아래 칸에 외국인(■)·기관(□) 순매수 막대, 그 외: 거래량 막대
+    var fmap = null;
+    if (d.flows && d.flows.length && period === '3m' && d.kind === 'candle') {
+      fmap = {};
+      for (i = 0; i < d.flows.length; i++) fmap[d.flows[i].dk] = d.flows[i];
+    }
+    if (fmap) {
+      var fmax = 0, fv;
+      for (i = 0; i < n; i++) { fv = fmap[pts[i].dk]; if (fv) { if (Math.abs(fv.f) > fmax) fmax = Math.abs(fv.f); if (Math.abs(fv.i) > fmax) fmax = Math.abs(fv.i); } }
+      if (fmax > 0) {
+        var mid = Math.round(ch - fs - 4 - volH / 2) + 0.5, hh2 = volH / 2 - 2, bw2 = Math.max(1, (R - L) / n * 0.35);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, mid); ctx.lineTo(R, mid); ctx.stroke();
+        for (i = 0; i < n; i++) {
+          fv = fmap[pts[i].dk]; if (!fv) continue;
+          var xf = X(i) - bw2, hf = hh2 * fv.f / fmax, hi2 = hh2 * fv.i / fmax;
+          ctx.fillStyle = '#000';
+          ctx.fillRect(xf, hf > 0 ? mid - hf : mid, bw2, Math.abs(hf));
+          if (Math.abs(hi2) >= 1) { ctx.strokeRect(X(i) + 0.5, hi2 > 0 ? mid - hi2 : mid, Math.max(1, bw2 - 1), Math.abs(hi2)); }
+        }
+        vmax = 0;
+      }
+    }
     if (vmax > 0) {
       var vb = ch - fs - 4, bwv = Math.max(1, (R - L) / n * (d.kind === 'candle' ? 0.7 : 0.9));
       for (i = 0; i < n; i++) {

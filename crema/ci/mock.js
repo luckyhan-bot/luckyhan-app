@@ -12,16 +12,19 @@ window.__MOCK__ = function (S, done) {
   if (location.hash === '#c') {
     for (i = 0; i < 64; i++) {
       var o = base, c = base + Math.round(Math.sin(i / 5) * 4000 + (i % 3 - 1) * 2500);
-      pts.push({ o: o, c: c, h: Math.max(o, c) + 1800, l: Math.min(o, c) - 1500, vol: 12000000 + (i * 7919 % 9000000), lab: (9 + Math.floor(i / 21)) + '/' + (1 + i % 21) });
+      pts.push({ o: o, c: c, h: Math.max(o, c) + 1800, l: Math.min(o, c) - 1500, vol: 12000000 + (i * 7919 % 9000000), lab: (9 + Math.floor(i / 21)) + '/' + (1 + i % 21), dk: 'd' + i });
       base = c;
     }
-    S.setChart({ info: { v: 177800, chg: -1200, pct: -0.67 }, kind: 'candle', pts: pts });
+    var fl = [{ dk: 'd63', p: 548596, f: -388332, i: -315112 }];
+    for (i = 0; i < 63; i++) fl.push({ dk: 'd' + i, p: 0, f: Math.round(Math.sin(i / 3) * 2000000), i: Math.round(Math.cos(i / 4) * 1500000) });
+    S.setChart({ info: { v: 177800, chg: -1200, pct: -0.67 }, kind: 'candle', pts: pts, flows: fl });
   } else {
-    for (i = 0; i < 390; i++) {
-      var h = 9 + Math.floor(i / 60), m = i % 60;
-      pts.push({ c: 178000 + Math.round(Math.sin(i / 40) * 2200 - i * 3), vol: 20000 + (i * 7919 % 90000) + (i < 10 ? 500000 : 0), lab: (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m) });
+    for (i = 0; i < 130; i++) {
+      var mm = 540 + i * 3, h = Math.floor(mm / 60), m = mm % 60;
+      var c0 = 178000 + Math.round(Math.sin(i / 14) * 2200 - i * 9), o0 = c0 + ((i * 37) % 7 - 3) * 150;
+      pts.push({ o: o0, c: c0, h: Math.max(o0, c0) + 200, l: Math.min(o0, c0) - 200, vol: 60000 + (i * 7919 % 270000) + (i < 3 ? 1500000 : 0), lab: (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m) });
     }
-    S.setChart({ info: { v: 177800, chg: -1200, pct: -0.67 }, kind: 'line', pts: pts, prev: 179000 });
+    S.setChart({ info: { v: 177800, chg: -1200, pct: -0.67 }, kind: 'candle', pts: pts, prev: 179000, flows: [{ dk: '20261218', p: 548596, f: -388332, i: -315112 }] });
   }
   done();
 };
