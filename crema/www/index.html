@@ -43,12 +43,15 @@ input { font-family: inherit; font-size: 1rem; border: 2px solid #000; border-ra
 .it .v { font-size: 1.45rem; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.15; overflow: hidden; }
 .it .c { font-size: 0.82rem; white-space: nowrap; line-height: 1.3; overflow: hidden; }
 .it .fl { margin-top: 0.15rem; border-top: 1px solid #000; padding-top: 0.12rem; white-space: nowrap; overflow: hidden; font-size: 0.85rem; font-weight: bold; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
+.it .fl > span { -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; text-align: center; padding: 0 0.1em; }
+.it .fl > span:first-child { text-align: left; }
+.it .fl > span:last-child { text-align: right; }
 
 /* 금리·유가 한 줄 */
 #strip { margin-top: 0.3rem; }
 .sc { border: 2px solid #000; border-radius: 0.35rem; padding: 0.12rem 0.45rem; white-space: nowrap; overflow: hidden; font-size: 0.85rem; }
 .sc + .sc { margin-left: 0.3rem; }
-.sc b { font-size: 1.05rem; font-weight: 900; margin: 0 0.3rem; }
+.sc b { font-size: 1.25em; font-weight: 900; margin: 0 0.3em; }
 
 /* 종목 차트 */
 #chartBox { margin-top: 0.3rem; border: 2px solid #000; border-radius: 0.35rem; padding: 0.25rem 0.4rem; position: relative; }
@@ -112,7 +115,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   </div>
   <div id="main" class="flex grow">
     <div id="left" class="flex col">
-      <div id="flowHd" class="none">수급 <b>개인 · 외국인 · 기관</b> 순 (코스피·코스닥 억 원, 선물 계약)<span id="flowExtra"></span></div>
+      <div id="flowHd" class="none">수급 <b>개인 · 외국인 · 기관</b> (지수 억 원, 선물 계약)<span id="flowExtra"></span></div>
       <div id="idx" class="flex none">
         <div class="it"><div class="in" id="t_kospi"></div></div>
         <div class="it"><div class="in" id="t_kosdaq"></div></div>
@@ -304,7 +307,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     }
     var tiles = ['t_kospi', 't_kosdaq', 't_fut'], i;
     for (i = 0; i < tiles.length; i++) fitIn($(tiles[i]));
-    fitIn($('s_nq')); fitIn($('s_us10y')); fitIn($('s_wti')); fit($('chHd')); fit($('upd'));
+    fitIn($('s_nq')); fitIn($('s_us10y')); fitIn($('s_wti')); fit($('chHd')); fit($('upd')); fit($('flowHd'));
     sizeChart();
     drawChart();
   }
@@ -332,7 +335,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
     setHTML('t_' + m.k, html, true);
     var fd = idx.kospi && idx.kospi.flow ? idx.kospi.flow.date : '';
     var fm = idx.fut && idx.fut.month ? idx.fut.month : '';
-    setHTML('flowExtra', (fm ? ' · 선물 ' + esc(fm) : '') + (fd ? ' · ' + fd + ' 기준' : ''));
+    setHTML('flowExtra', (fd ? ' · ' + fd : '') + (fm ? ' · 선물 ' + esc(fm) : ''));
+    fit($('flowHd'));
   }
   function drawStrip(k) {
     var s = mac[k] || {};
