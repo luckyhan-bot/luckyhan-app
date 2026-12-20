@@ -71,7 +71,7 @@ jobs:
           sed 's#<script>#<script src="mock.js"></script><script>#' $GITHUB_WORKSPACE/crema/www/index.html > /tmp/preview.html
           cp $GITHUB_WORKSPACE/crema/ci/shot.js /tmp/shot.js
           node shot.js /tmp/preview.html 724 536 /tmp/land.png >> /tmp/check.txt 2>&1 || true
-          node shot.js /tmp/preview.html 536 724 /tmp/port.png >> /tmp/check.txt 2>&1 || true
+          node shot.js '/tmp/preview.html#c' 536 724 /tmp/port.png >> /tmp/check.txt 2>&1 || true
           node shot.js /tmp/preview.html 632 448 /tmp/small.png >> /tmp/check.txt 2>&1 || true
       - name: 수급 자료 시험
         run: bash crema/ci/probe.sh > /tmp/probe.txt 2>&1 || true
