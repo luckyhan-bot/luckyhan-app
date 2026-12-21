@@ -202,8 +202,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
     var cb = cbs[id];
     if (body === null || body === undefined) { try { body = Native.take(id); } catch (e) { body = ''; } }
     if (!cb) return; delete cbs[id];
-    if (status >= 200 && status < 300) cb(null, body); else cb((status ? 'HTTP ' + status + ' ' : '') + String(body).slice(0, 300));
+    try {
+      if (status >= 200 && status < 300) cb(null, body); else cb((status ? 'HTTP ' + status + ' ' : '') + String(body).slice(0, 300));
+    } catch (e) { logErr('화면', '처리 오류 ' + e); }
   };
+  window.onerror = function (m, u, l) { try { logErr('화면', '오류 ' + m + ' (' + l + '줄)'); } catch (e) {} return false; };
   // 실패 기록 (설정 화면에서 볼 수 있게)
   var errLog = [], roundErr = 0, roundOk = 0;
   function logErr(url, msg) {
@@ -244,7 +247,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   function pump() {
     while (running < 4 && queue.length) {
       running++;
-      (queue.shift())(function () { running--; pump(); });
+      (queue.shift())(function () { if (running > 0) running--; pump(); });
     }
   }
 
@@ -903,10 +906,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
   }
 
   // ---------- 새로고침 ----------
-  var busy = false, timer = null, lastFlash = Date.now();
+  var busy = false, busyAt = 0, lastStart = 0, timer = null, lastFlash = Date.now(), round = 0;
   function refreshAll() {
-    if (busy) return;
-    busy = true;
+    // 지난번 받기가 2분 넘게 안 끝났으면 막힌 것으로 보고 풀어 줌
+    if (busy && Date.now() - busyAt > 120000) { nlog('stuck reset'); busy = false; queue = []; running = 0; }
+    if (busy) { schedule(); return; }
+    busy = true; busyAt = lastStart = Date.now();
+    var myRound = ++round;
     roundErr = 0; roundOk = 0;
     setHTML('upd', '받는 중…');
     var jobs = [], i;
@@ -918,6 +924,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     for (i = 0; i < wl.length; i++) (function (it) { jobs.push(function (d) { loadStock(it, d); }); })(wl[i]);
     var left = jobs.length;
     function one() {
+      if (myRound !== round) return;
       if (--left > 0) return;
       busy = false;
       var k = kstNow();
@@ -926,7 +933,15 @@ body.portrait #wl td.nm { max-width: 12rem; }
       tick();
       if (opt.autoFlash && Date.now() - lastFlash > opt.autoFlash * 60000) flash();
     }
-    for (i = 0; i < jobs.length; i++) (function (job) { enqueue(function (d) { job(function () { d(); one(); }); }); })(jobs[i]);
+    // 한 가지가 오류가 나거나 답이 없어도 나머지가 멈추지 않게: 한 번만 끝내고, 45초 지나면 넘어감
+    for (i = 0; i < jobs.length; i++) (function (job) {
+      enqueue(function (d) {
+        var ended = false;
+        function fin() { if (ended) return; ended = true; d(); one(); }
+        setTimeout(fin, 45000);
+        try { job(fin); } catch (e) { logErr('화면', '처리 오류 ' + e); fin(); }
+      });
+    })(jobs[i]);
     schedule();
   }
   window.refreshAll = refreshAll;
@@ -967,7 +982,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/21 아침';
+  var PAGE_VER = '12/21 오후';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
@@ -1013,6 +1028,10 @@ body.portrait #wl td.nm { max-width: 12rem; }
     setTimeout(layout, 150);
   };
   setInterval(tick, 20000);
+  // 감시: 정해진 간격보다 한참 동안 새로 받지 않았으면 다시 받기
+  setInterval(function () {
+    if (lastStart && Date.now() - lastStart > Math.max(1, opt.iv) * 60000 + 120000) refreshAll();
+  }, 60000);
   if (window.__MOCK__) {
     window.__MOCK__({ idx: idx, mac: mac, wlState: wlState, setChart: function (d) { chartData = d; lastSig = ''; } }, function () {
       for (var i = 0; i < IDX.length; i++) drawIdx(IDX[i]);
