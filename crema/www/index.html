@@ -400,7 +400,21 @@ body.portrait #wl td.nm { max-width: 12rem; }
       else if (code === '3' || name === 'EVEN') sign = 0;
       else { var raw = num(j.compareToPreviousClosePrice); sign = raw > 0 ? 1 : (raw < 0 ? -1 : 0); }
       chg = sign * (isNaN(chg) ? 0 : chg);
+      // 프리장·애프터장(넥스트레이드) 가격: 정규장이 아닐 때 열려 있으면 그 가격을 보여 줌
+      var ov = null;
+      try {
+        var o = j.overMarketPriceInfo, ms = String(j.marketStatus || '').toUpperCase();
+        if (o && String(o.overMarketStatus || '').toUpperCase() === 'OPEN' && ms !== 'OPEN') {
+          var ov_v = num(o.overPrice), ov_p = Math.abs(num(o.fluctuationsRatio)), ov_c = Math.abs(num(o.compareToPreviousClosePrice));
+          var oc = '', on = '';
+          try { oc = String(o.compareToPreviousPrice.code); on = String(o.compareToPreviousPrice.name || ''); } catch (e3) {}
+          var os = (oc === '1' || oc === '2' || on === 'RISING') ? 1 : ((oc === '4' || oc === '5' || on === 'FALLING') ? -1 : 0);
+          if (!isNaN(ov_v)) ov = { v: ov_v, chg: os * (isNaN(ov_c) ? 0 : ov_c), pct: os * (isNaN(ov_p) ? 0 : ov_p),
+            lab: String(o.tradingSessionType || '').toUpperCase().indexOf('PRE') >= 0 ? '프리' : '애프터' };
+        }
+      } catch (e2) {}
       cb(null, {
+        ov: ov,
         v: v, chg: chg, pct: sign * (isNaN(pct) ? 0 : pct), prev: v - chg,
         open: j.marketStatus ? String(j.marketStatus).toUpperCase() === 'OPEN' : null,
         name: j.stockName || '', day: String(j.localTradedAt || '').slice(0, 10).replace(/-/g, '')
@@ -477,7 +491,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (it.t === 'kr') {
       naverBasic('stock/' + it.code, function (err, n) {
         if (err) { (wlState[key] = wlState[key] || {}).ok = false; }
-        else { wlState[key] = { v: n.v, chg: n.chg, pct: n.pct, ok: true, d: 0, day: n.day }; if (n.name && !it.name) it.name = n.name; }
+        else {
+          wlState[key] = n.ov ? { v: n.ov.v, chg: n.ov.chg, pct: n.ov.pct, ok: true, d: 0, day: n.day, tag: n.ov.lab }
+                              : { v: n.v, chg: n.chg, pct: n.pct, ok: true, d: 0, day: n.day };
+          if (n.name && !it.name) it.name = n.name;
+        }
         renderWL(); done();
       });
     } else {
@@ -501,7 +519,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
         ch = '<span class="' + cls + '">' + (s.chg > 0 ? '▲' : (s.chg < 0 ? '▼' : '−')) + ' ' + fmt(Math.abs(s.pct), 2) + '%</span>';
       }
       html += '<tr data-i="' + i + '"' + (itemKey(it) === sk ? ' class="sel"' : '') + '><td class="nm" data-i="' + i + '">' + esc(it.name || it.code || it.sym) +
-        (s.ok === false ? ' <span style="font-size:0.65rem">지연</span>' : '') + '</td>' +
+        (s.ok === false ? ' <span style="font-size:0.65rem">지연</span>' : (s.tag ? ' <span style="font-size:0.65rem">' + s.tag + '</span>' : '')) + '</td>' +
         '<td class="px" data-i="' + i + '">' + px + '</td><td class="ch" data-i="' + i + '">' + ch + '</td>' +
         (editing ? '<td class="ed"><button data-up="' + i + '">↑</button><button data-del="' + i + '">✕</button></td>' : '') + '</tr>';
     }
@@ -714,8 +732,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
     setHTML('chName', esc(nm));
     var inf = chartData && chartData.info;
     if (inf) {
-      setHTML('chPx', (inf.usd ? '$' : '') + fmt(inf.v, inf.usd ? 2 : 0));
-      setHTML('chChg', chgHTML(inf.chg, inf.pct, inf.usd ? 2 : 0));
+      if (inf.ov) {
+        setHTML('chPx', '<small>' + inf.ov.lab + '</small> ' + fmt(inf.ov.v, 0));
+        setHTML('chChg', chgHTML(inf.ov.chg, inf.ov.pct, 0));
+      } else {
+        setHTML('chPx', (inf.usd ? '$' : '') + fmt(inf.v, inf.usd ? 2 : 0));
+        setHTML('chChg', chgHTML(inf.chg, inf.pct, inf.usd ? 2 : 0));
+      }
     } else { setHTML('chPx', ''); setHTML('chChg', ''); }
     fit($('chHd'));
     var fl = chartData && chartData.flows && chartData.flows.length ? chartData.flows[0] : null;
@@ -967,7 +990,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/21 아침';
+  var PAGE_VER = '12/22 프리장';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
