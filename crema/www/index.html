@@ -928,7 +928,12 @@ body.portrait #wl td.nm { max-width: 12rem; }
       if (--left > 0) return;
       busy = false;
       var k = kstNow();
-      if (roundOk === 0 && roundErr > 0) setHTML('upd', '받기 실패 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · 설정에서 이유 보기');
+      if (roundOk === 0 && roundErr > 0) {
+        setHTML('upd', '받기 실패 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · 30초 뒤 다시');
+        // 와이파이가 막 다시 켜진 때처럼 전부 실패하면 기다리지 않고 30초 뒤 다시 받음
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(refreshAll, 30000);
+      }
       else setHTML('upd', '갱신 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · ' + opt.iv + '분마다');
       tick();
       if (opt.autoFlash && Date.now() - lastFlash > opt.autoFlash * 60000) flash();
@@ -982,7 +987,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/21 오후';
+  var PAGE_VER = '12/21 오후2';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
