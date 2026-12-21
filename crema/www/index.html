@@ -1,6 +1,6 @@
 <!DOCTYPE html>
+<!-- __CREMA_PAGE__ 앱이 이 표시가 있는 화면만 받아 씀 · 12/20 아침 화면으로 되돌림 -->
 <html lang="ko">
-<!-- __CREMA_PAGE__ 앱이 이 표시가 있는 화면만 받아 씀 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -70,8 +70,6 @@ input { font-family: inherit; font-size: 1rem; border: 2px solid #000; border-ra
 #chChg { font-size: 0.85em; margin-left: 0.3em; }
 #chPer button { min-height: 1.75rem; padding: 0 0.45rem; margin-left: 0.2rem; font-size: 0.8rem; }
 #chWrap { margin-top: 0.2rem; position: relative; }
-#chFlow { font-size: 0.8rem; white-space: nowrap; overflow: hidden; margin-top: 0.1rem; }
-#chFlow b { font-weight: 900; }
 #chart { display: block; width: 100%; }
 #chMsg { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 0.9rem; }
 #chFound { position: absolute; left: 0.4rem; right: 0.4rem; top: 2.6rem; background: #fff; border: 2px solid #000; display: none; max-height: 75%; overflow-y: auto; }
@@ -141,10 +139,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
         </tr></table>
         <div id="chInfo" class="flex mid none">
           <div id="chHd" class="grow" style="overflow:hidden;white-space:nowrap"><span id="chName">종목을 검색하세요</span><span id="chPx"></span><span id="chChg"></span></div>
-          <div id="chPer" class="none"><button data-p="d">3분봉</button><button data-p="3m">일봉</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
+          <div id="chPer" class="none"><button data-p="d">하루</button><button data-p="3m">3개월</button><button data-p="1y">1년</button><button id="bAddWl">관심+</button></div>
         </div>
-        <div id="chFlow" class="none"></div>
-        <div id="chWrap" class="grow"><canvas id="chart"></canvas><img id="chartImg" alt="" style="display:none"><div id="chMsg"></div></div>
+        <div id="chWrap" class="grow"><canvas id="chart"></canvas><div id="chMsg"></div></div>
         <div id="chFound"></div>
       </div>
     </div>
@@ -166,7 +163,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <div class="row"><div class="lb">화면 방향</div><div id="optOr"></div></div>
   <div class="row"><div class="lb">화면 꺼지지 않게</div><div id="optKeep"></div></div>
   <div class="row"><div class="lb">잔상 자동 지우기 (화면을 한 번 검게 깜빡여 흐릿한 자국을 지워요)</div><div id="optFl"></div></div>
-  <div class="row"><div class="lb">화면 버전 <button id="bReload">화면 새로 받기</button></div><div id="verInfo" style="font-size:0.8rem"></div></div>
   <div class="row"><div class="lb">연결 상태 <button id="bTest">연결 시험</button></div><div id="diag" style="font-size:0.78rem;line-height:1.4;word-break:break-all"></div></div>
   <div class="row"><button id="bClose" class="on">닫기</button></div>
   <p>옆 페이지 버튼을 눌러도 바로 새로고침돼요.<br>지수·수급·국내 종목은 네이버 증권, 나스닥 선물·미국 10년물·WTI·해외 종목은 Yahoo Finance 자료예요(15~20분 늦을 수 있어요). 수급은 코스피·코스닥은 억 원, 선물은 계약 수예요.</p>
@@ -202,11 +198,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
     var cb = cbs[id];
     if (body === null || body === undefined) { try { body = Native.take(id); } catch (e) { body = ''; } }
     if (!cb) return; delete cbs[id];
-    try {
-      if (status >= 200 && status < 300) cb(null, body); else cb((status ? 'HTTP ' + status + ' ' : '') + String(body).slice(0, 300));
-    } catch (e) { logErr('화면', '처리 오류 ' + e); }
+    if (status >= 200 && status < 300) cb(null, body); else cb((status ? 'HTTP ' + status + ' ' : '') + String(body).slice(0, 300));
   };
-  window.onerror = function (m, u, l) { try { logErr('화면', '오류 ' + m + ' (' + l + '줄)'); } catch (e) {} return false; };
   // 실패 기록 (설정 화면에서 볼 수 있게)
   var errLog = [], roundErr = 0, roundOk = 0;
   function logErr(url, msg) {
@@ -247,7 +240,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   function pump() {
     while (running < 4 && queue.length) {
       running++;
-      (queue.shift())(function () { if (running > 0) running--; pump(); });
+      (queue.shift())(function () { running--; pump(); });
     }
   }
 
@@ -280,12 +273,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (c === null || c === undefined || isNaN(c)) return '';
     var cls = c > 0 ? 'up' : (c < 0 ? 'dn' : 'flat');
     return '<span class="' + cls + '">' + (c > 0 ? '▲' : (c < 0 ? '▼' : '−')) + ' ' + fmt(Math.abs(c), d) + '</span>';
-  }
-  function man(v) {
-    if (isNaN(v)) return '—';
-    var a = Math.abs(v), s2 = v > 0 ? '+' : (v < 0 ? '-' : '');
-    if (a >= 10000) return s2 + fmt(a / 10000, a >= 1000000 ? 0 : 1) + '만';
-    return s2 + fmt(a, 0);
   }
   function pctHTML(p) {
     if (p === null || p === undefined || isNaN(p)) return '';
@@ -634,32 +621,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
     }
     if (!chartData) chMsg('차트 불러오는 중…');
     if (it.t === 'kr') {
-      // 종목 수급(개인·외국인·기관 순매수, 주)도 함께 받음
-      var flows = null, flowsDone = false, pending = null;
-      var trendUrl = 'https://m.stock.naver.com/api/stock/' + it.code + '/trend';
-      var gotTrend = function (ef, arrf) {
-        if (!ef && arrf && arrf.length) {
-          flows = [];
-          for (var q = 0; q < arrf.length; q++) {
-            var x = arrf[q];
-            flows.push({ dk: String(x.bizdate || ''), p: num(x.individualPureBuyQuant), f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant) });
-          }
-        }
-        flowsDone = true;
-        if (pending) { var pd = pending; pending = null; pd.flows = flows; fin0(pd); }
-      };
-      // 60일치를 먼저 시도하고, 안 되면 기본(10일치)
-      getJSON(trendUrl + '?pageSize=60', NV, function (ef, arrf) {
-        if (!ef && arrf && arrf.length) gotTrend(ef, arrf);
-        else getJSON(trendUrl, NV, gotTrend);
-      });
-      var fin0 = fin;
-      fin = function (data) {
-        if (data) {
-          if (flowsDone) { data.flows = flows; fin0(data); }
-          else { pending = data; setTimeout(function () { if (pending) { var pd = pending; pending = null; fin0(pd); } }, 8000); }
-        } else fin0(data);
-      };
       naverBasic('stock/' + it.code, function (err, n) {
         var info = err ? null : n;
         var base = 'https://api.stock.naver.com/chart/domestic/item/' + it.code;
@@ -667,22 +628,12 @@ body.portrait #wl td.nm { max-width: 12rem; }
           var day = (info && info.day) || ymd(kstNow());
           getJSON(base + '/minute?startDateTime=' + day + '0900&endDateTime=' + day + '1600', NV, function (e2, arr) {
             if (e2 || !arr || !arr.length) return fin(info ? { info: info, kind: 'line', pts: [] } : null);
-            // 1분 자료를 3분봉으로 묶음
-            var pts = [], cur = null;
+            var pts = [];
             for (var i = 0; i < arr.length; i++) {
               var a = arr[i], tt = String(a.localDateTime || '');
-              var c = num(a.currentPrice), o = num(a.openPrice), h = num(a.highPrice), l = num(a.lowPrice), vv = num(a.accumulatedTradingVolume);
-              if (isNaN(c)) continue;
-              if (isNaN(o)) o = c; if (isNaN(h)) h = Math.max(o, c); if (isNaN(l)) l = Math.min(o, c);
-              var slot = Math.floor((+tt.slice(8, 10) * 60 + (+tt.slice(10, 12))) / 3);
-              if (!cur || cur.slot !== slot) {
-                cur = { slot: slot, o: o, h: h, l: l, c: c, vol: isNaN(vv) ? 0 : vv, lab: tt.slice(8, 10) + ':' + tt.slice(10, 12) };
-                pts.push(cur);
-              } else {
-                if (h > cur.h) cur.h = h; if (l < cur.l) cur.l = l; cur.c = c; cur.vol += isNaN(vv) ? 0 : vv;
-              }
+              pts.push({ c: num(a.currentPrice), vol: num(a.accumulatedTradingVolume), lab: tt.slice(8, 10) + ':' + tt.slice(10, 12) });
             }
-            fin({ info: info, kind: 'candle', pts: pts, prev: info ? info.prev : NaN });
+            fin({ info: info, kind: 'line', pts: pts, prev: info ? info.prev : NaN });
           });
         } else {
           var now = kstNow(), st = new Date(now.getTime() - (per === '3m' ? 95 : 370) * 86400000);
@@ -691,14 +642,14 @@ body.portrait #wl td.nm { max-width: 12rem; }
             var pts = [];
             for (var i = 0; i < arr.length; i++) {
               var a = arr[i], dd = String(a.localDate || '');
-              pts.push({ o: num(a.openPrice), h: num(a.highPrice), l: num(a.lowPrice), c: num(a.closePrice), vol: num(a.accumulatedTradingVolume), lab: (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)), dk: dd });
+              pts.push({ o: num(a.openPrice), h: num(a.highPrice), l: num(a.lowPrice), c: num(a.closePrice), vol: num(a.accumulatedTradingVolume), lab: (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) });
             }
             fin({ info: info, kind: per === '3m' ? 'candle' : 'line', pts: pts });
           });
         }
       });
     } else {
-      var rg = per === 'd' ? ['1d', '5m'] : (per === '3m' ? ['3mo', '1d'] : ['1y', '1d']);  // 해외는 3분봉이 없어 5분봉
+      var rg = per === 'd' ? ['1d', '5m'] : (per === '3m' ? ['3mo', '1d'] : ['1y', '1d']);
       yahoo(it.sym, rg[0], rg[1], function (err, y) {
         if (err) return fin(null);
         var info = { v: y.v, prev: y.prev, chg: y.v - y.prev, pct: (y.v - y.prev) / y.prev * 100, usd: true };
@@ -708,7 +659,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
           var lab = per === 'd' ? pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) : (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
           pts.push({ o: p.o, h: p.h, l: p.l, c: p.c, vol: p.vol, lab: lab });
         }
-        fin({ info: info, kind: per === '1y' ? 'line' : 'candle', pts: pts, prev: per === 'd' ? y.prev : NaN });
+        fin({ info: info, kind: per === '3m' ? 'candle' : 'line', pts: pts, prev: per === 'd' ? y.prev : NaN });
       });
     }
   }
@@ -721,15 +672,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
       setHTML('chChg', chgHTML(inf.chg, inf.pct, inf.usd ? 2 : 0));
     } else { setHTML('chPx', ''); setHTML('chChg', ''); }
     fit($('chHd'));
-    var fl = chartData && chartData.flows && chartData.flows.length ? chartData.flows[0] : null;
-    if (fl) {
-      var dd = fl.dk;
-      setHTML('chFlow', '수급(주) ' + (+dd.slice(4, 6)) + '/' + (+dd.slice(6, 8)) + ' · 개인 <b>' + man(fl.p) + '</b> · 외국인 <b>' + man(fl.f) + '</b> · 기관 <b>' + man(fl.i) + '</b>' +
-        (chartData.kind === 'candle' && period === '3m' ? ' · 아래 막대: 외국인■ 기관□' : ''));
-    } else setHTML('chFlow', chartData && chartData.info && chartData.info.usd ? '' : '수급 자료 없음');
-    fit($('chFlow'));
   }
-  var cv = $('chart'), cw = 0, ch = 0, lastSig = '', chartDiag = '아직 안 그림';
+  var cv = $('chart'), cw = 0, ch = 0, lastSig = '';
   // 옛 크레마 화면은 남은 공간 높이를 스스로 못 잡아서, 차트 칸 높이를 직접 계산해 넣음
   function sizeChart() {
     var wrap = $('chWrap'), box = $('chartBox'), left = $('left');
@@ -738,14 +682,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
       var bh = Math.floor(leftBottom - boxTop);
       if (bh > 60) {
         box.style.height = bh + 'px';
-        var wrapTop = Math.max($('chInfo').getBoundingClientRect().bottom, $('chFlow').getBoundingClientRect().bottom);
+        var wrapTop = $('chInfo').getBoundingClientRect().bottom;
         var wh = Math.floor(boxTop + bh - wrapTop - 10);
         if (wh > 40) wrap.style.height = wh + 'px';
       }
     } catch (e) {}
     var w = wrap.clientWidth || (box.clientWidth - 12), h = wrap.clientHeight || parseInt(wrap.style.height, 10) || 0;
     nlog('size ' + w + 'x' + h + ' box=' + box.style.height);
-    if (w < 10 || h < 10) chartDiag = '차트 칸 크기 못 잡음 ' + w + 'x' + h;
     if (w < 10 || h < 10) return;
     var r = window.devicePixelRatio || 1;
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -763,7 +706,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (sig === lastSig) return;
     lastSig = sig;
     ctx.clearRect(0, 0, cw, ch);
-    $('chartImg').style.display = 'none'; cv.style.display = 'block';
     nlog('chart ' + cw + 'x' + ch + ' pts=' + (d && d.pts ? d.pts.length : -1));
     if (!d || !d.pts || d.pts.length < 2) { if (d) chMsg('이 기간 거래 자료가 아직 없어요'); return; }
     chMsg('');
@@ -823,29 +765,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     ctx.fillRect(R + 1, ly - fs * 0.65, labW - 1, fs * 1.3);
     ctx.fillStyle = '#fff'; ctx.fillText(fmt(last, dec), R + 4, ly);
     ctx.fillStyle = '#000';
-    // 일봉: 아래 칸에 외국인(■)·기관(□) 순매수 막대, 그 외: 거래량 막대
-    var fmap = null;
-    if (d.flows && d.flows.length && period === '3m' && d.kind === 'candle') {
-      fmap = {};
-      for (i = 0; i < d.flows.length; i++) fmap[d.flows[i].dk] = d.flows[i];
-    }
-    if (fmap) {
-      var fmax = 0, fv;
-      for (i = 0; i < n; i++) { fv = fmap[pts[i].dk]; if (fv) { if (Math.abs(fv.f) > fmax) fmax = Math.abs(fv.f); if (Math.abs(fv.i) > fmax) fmax = Math.abs(fv.i); } }
-      if (fmax > 0) {
-        var mid = Math.round(ch - fs - 4 - volH / 2) + 0.5, hh2 = volH / 2 - 2, bw2 = Math.max(1, (R - L) / n * 0.35);
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(L, mid); ctx.lineTo(R, mid); ctx.stroke();
-        for (i = 0; i < n; i++) {
-          fv = fmap[pts[i].dk]; if (!fv) continue;
-          var xf = X(i) - bw2, hf = hh2 * fv.f / fmax, hi2 = hh2 * fv.i / fmax;
-          ctx.fillStyle = '#000';
-          ctx.fillRect(xf, hf > 0 ? mid - hf : mid, bw2, Math.abs(hf));
-          if (Math.abs(hi2) >= 1) { ctx.strokeRect(X(i) + 0.5, hi2 > 0 ? mid - hi2 : mid, Math.max(1, bw2 - 1), Math.abs(hi2)); }
-        }
-        vmax = 0;
-      }
-    }
+    // 거래량 막대
     if (vmax > 0) {
       var vb = ch - fs - 4, bwv = Math.max(1, (R - L) / n * (d.kind === 'candle' ? 0.7 : 0.9));
       for (i = 0; i < n; i++) {
@@ -862,24 +782,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
       ctx.fillText(pts[k].lab, i === 0 ? L : (i === marks - 1 ? R : X(k)), ch);
     }
     ctx.textAlign = 'left';
-    showAsImage();
-  }
-  // 옛 크레마 화면이 캔버스를 화면에 안 올려 주는 경우가 있어, 그린 결과를 그림으로 바꿔 보여 줌
-  function showAsImage() {
-    var img = $('chartImg');
-    try {
-      var url = cv.toDataURL('image/png');
-      if (url && url.indexOf('data:image/png') === 0 && url.length > 200) {
-        img.src = url;
-        img.style.width = cw + 'px'; img.style.height = ch + 'px';
-        img.style.display = 'block'; cv.style.display = 'none';
-        nlog('chart image ' + url.length);
-        chartDiag = cw + 'x' + ch + ' 그림 ' + Math.round(url.length / 1024) + 'KB';
-        return;
-      }
-    } catch (e) { nlog('toDataURL fail ' + e); chartDiag = cw + 'x' + ch + ' 그림 실패: ' + e; }
-    if (chartDiag.indexOf('그림 실패') < 0) chartDiag = cw + 'x' + ch + ' 캔버스로 표시';
-    img.style.display = 'none'; cv.style.display = 'block';
   }
 
   // ---------- 시계 ----------
@@ -906,13 +808,10 @@ body.portrait #wl td.nm { max-width: 12rem; }
   }
 
   // ---------- 새로고침 ----------
-  var busy = false, busyAt = 0, lastStart = 0, timer = null, lastFlash = Date.now(), round = 0;
+  var busy = false, timer = null, lastFlash = Date.now();
   function refreshAll() {
-    // 지난번 받기가 2분 넘게 안 끝났으면 막힌 것으로 보고 풀어 줌
-    if (busy && Date.now() - busyAt > 120000) { nlog('stuck reset'); busy = false; queue = []; running = 0; }
-    if (busy) { schedule(); return; }
-    busy = true; busyAt = lastStart = Date.now();
-    var myRound = ++round;
+    if (busy) return;
+    busy = true;
     roundErr = 0; roundOk = 0;
     setHTML('upd', '받는 중…');
     var jobs = [], i;
@@ -924,29 +823,15 @@ body.portrait #wl td.nm { max-width: 12rem; }
     for (i = 0; i < wl.length; i++) (function (it) { jobs.push(function (d) { loadStock(it, d); }); })(wl[i]);
     var left = jobs.length;
     function one() {
-      if (myRound !== round) return;
       if (--left > 0) return;
       busy = false;
       var k = kstNow();
-      if (roundOk === 0 && roundErr > 0) {
-        setHTML('upd', '받기 실패 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · 30초 뒤 다시');
-        // 와이파이가 막 다시 켜진 때처럼 전부 실패하면 기다리지 않고 30초 뒤 다시 받음
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(refreshAll, 30000);
-      }
+      if (roundOk === 0 && roundErr > 0) setHTML('upd', '받기 실패 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · 설정에서 이유 보기');
       else setHTML('upd', '갱신 ' + pad(k.getHours()) + ':' + pad(k.getMinutes()) + ' · ' + opt.iv + '분마다');
       tick();
       if (opt.autoFlash && Date.now() - lastFlash > opt.autoFlash * 60000) flash();
     }
-    // 한 가지가 오류가 나거나 답이 없어도 나머지가 멈추지 않게: 한 번만 끝내고, 45초 지나면 넘어감
-    for (i = 0; i < jobs.length; i++) (function (job) {
-      enqueue(function (d) {
-        var ended = false;
-        function fin() { if (ended) return; ended = true; d(); one(); }
-        setTimeout(fin, 45000);
-        try { job(fin); } catch (e) { logErr('화면', '처리 오류 ' + e); fin(); }
-      });
-    })(jobs[i]);
+    for (i = 0; i < jobs.length; i++) (function (job) { enqueue(function (d) { job(function () { d(); one(); }); }); })(jobs[i]);
     schedule();
   }
   window.refreshAll = refreshAll;
@@ -987,16 +872,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/21 오후2';
-  $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
-  function showVer() {
-    var src = '', av = '';
-    try { src = Native.pageSource(); } catch (e) { src = '앱 기본(옛 앱)'; }
-    try { av = '1.0.' + Native.appVersion(); } catch (e2) { av = '?'; }
-    $('verInfo').innerHTML = '화면 ' + PAGE_VER + ' · ' + esc(src) + ' · 앱 ' + av + ' · 차트 ' + chartDiag;
-  }
   function showDiag(extra) {
-    showVer();
     var info = '';
     try { if (HAS_NATIVE && Native.netInfo) info = Native.netInfo(); } catch (e) { info = '정보 없음'; }
     var h = esc(info || '브라우저에서 실행 중') + (extra ? '<br><b>' + extra + '</b>' : '');
@@ -1033,10 +909,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
     setTimeout(layout, 150);
   };
   setInterval(tick, 20000);
-  // 감시: 정해진 간격보다 한참 동안 새로 받지 않았으면 다시 받기
-  setInterval(function () {
-    if (lastStart && Date.now() - lastStart > Math.max(1, opt.iv) * 60000 + 120000) refreshAll();
-  }, 60000);
   if (window.__MOCK__) {
     window.__MOCK__({ idx: idx, mac: mac, wlState: wlState, setChart: function (d) { chartData = d; lastSig = ''; } }, function () {
       for (var i = 0; i < IDX.length; i++) drawIdx(IDX[i]);
