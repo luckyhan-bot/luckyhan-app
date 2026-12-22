@@ -990,7 +990,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/22 프리장';
+  var PAGE_VER = '12/22 오후';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
@@ -1036,6 +1036,14 @@ body.portrait #wl td.nm { max-width: 12rem; }
     setTimeout(layout, 150);
   };
   setInterval(tick, 20000);
+  // 앱이 켜질 때 와이파이가 아직 안 붙어 새 화면을 못 받았으면(지난번 것으로 뜸), 1분 뒤 한 번 다시 받아 봄. 10분에 한 번까지만.
+  (function () {
+    var src = ''; try { src = Native.pageSource(); } catch (e) { return; }
+    if (src.indexOf('지난번') < 0) return;
+    var last = +load('pageRetry', 0) || 0;
+    if (Date.now() - last < 600000) return;
+    setTimeout(function () { save('pageRetry', Date.now()); try { Native.reloadPage(); } catch (e2) {} }, 60000);
+  })();
   if (window.__MOCK__) {
     window.__MOCK__({ idx: idx, mac: mac, wlState: wlState, setChart: function (d) { chartData = d; lastSig = ''; } }, function () {
       for (var i = 0; i < IDX.length; i++) drawIdx(IDX[i]);
