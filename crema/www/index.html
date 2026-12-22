@@ -404,7 +404,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
       var ov = null;
       try {
         var o = j.overMarketPriceInfo, ms = String(j.marketStatus || '').toUpperCase();
-        if (o && String(o.overMarketStatus || '').toUpperCase() === 'OPEN' && ms !== 'OPEN') {
+        var km = kstNow(), kmm = km.getHours() * 60 + km.getMinutes();
+        if (o && String(o.overMarketStatus || '').toUpperCase() === 'OPEN' && (kmm < 540 || kmm >= 930)) {
           var ov_v = num(o.overPrice), ov_p = Math.abs(num(o.fluctuationsRatio)), ov_c = Math.abs(num(o.compareToPreviousClosePrice));
           var oc = '', on = '';
           try { oc = String(o.compareToPreviousPrice.code); on = String(o.compareToPreviousPrice.name || ''); } catch (e3) {}
@@ -680,7 +681,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
         var base = 'https://api.stock.naver.com/chart/domestic/item/' + it.code;
         if (per === 'd') {
           var day = (info && info.day) || ymd(kstNow());
-          getJSON(base + '/minute?startDateTime=' + day + '0900&endDateTime=' + day + '1600', NV, function (e2, arr) {
+          getJSON(base + '/minute?startDateTime=' + day + '0800&endDateTime=' + day + '2000', NV, function (e2, arr) {
             if (e2 || !arr || !arr.length) return fin(info ? { info: info, kind: 'line', pts: [] } : null);
             // 1분 자료를 3분봉으로 묶음
             var pts = [], cur = null;
@@ -990,7 +991,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/22 오후';
+  var PAGE_VER = '12/22 애프터';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
