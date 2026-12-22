@@ -385,6 +385,28 @@ body.portrait #wl td.nm { max-width: 12rem; }
   }
 
   // ---------- 자료 받기 ----------
+  // 프리장 가격 모아 두기: 네이버가 프리장 분봉을 안 줘서, 받을 때마다 3분 칸에 가격을 쌓아 차트로 그림
+  var preStore = load('pre', null);
+  function prePut(code, v) {
+    if (!code || isNaN(v)) return;
+    var k = kstNow(), day = ymd(k), slot = Math.floor((k.getHours() * 60 + k.getMinutes()) / 3);
+    if (!preStore || preStore.day !== day) preStore = { day: day, d: {} };
+    var a = preStore.d[code] || (preStore.d[code] = []);
+    var last = a.length ? a[a.length - 1] : null;
+    if (last && last.s === slot) { last.c = v; if (v > last.h) last.h = v; if (v < last.l) last.l = v; }
+    else a.push({ s: slot, o: last ? last.c : v, h: Math.max(v, last ? last.c : v), l: Math.min(v, last ? last.c : v), c: v });
+    save('pre', preStore);
+  }
+  function prePts(code, day) {
+    var out = [];
+    if (!preStore || preStore.day !== day || !preStore.d[code]) return out;
+    var a = preStore.d[code];
+    for (var i = 0; i < a.length; i++) {
+      var m = a[i].s * 3;
+      out.push({ slot: a[i].s, o: a[i].o, h: a[i].h, l: a[i].l, c: a[i].c, vol: 0, lab: pad(Math.floor(m / 60)) + ':' + pad(m % 60) });
+    }
+    return out;
+  }
   function naverBasic(path, cb) {
     getJSON('https://m.stock.naver.com/api/' + path + '/basic', NV, function (err, j) {
       if (err || !j) return cb(err || '자료 없음');
@@ -414,6 +436,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
             lab: String(o.tradingSessionType || '').toUpperCase().indexOf('PRE') >= 0 ? '프리' : '애프터' };
         }
       } catch (e2) {}
+      if (ov && ov.lab === '프리') prePut(String(j.itemCode || path.replace(/^stock\//, '')), ov.v);
       cb(null, {
         ov: ov,
         v: v, chg: chg, pct: sign * (isNaN(pct) ? 0 : pct), prev: v - chg,
@@ -682,9 +705,11 @@ body.portrait #wl td.nm { max-width: 12rem; }
         if (per === 'd') {
           var day = (info && info.day) || ymd(kstNow());
           getJSON(base + '/minute?startDateTime=' + day + '0800&endDateTime=' + day + '2000', NV, function (e2, arr) {
-            if (e2 || !arr || !arr.length) return fin(info ? { info: info, kind: 'line', pts: [] } : null);
-            // 1분 자료를 3분봉으로 묶음
-            var pts = [], cur = null;
+            var pre = prePts(it.code, day);
+            if (e2 || !arr) arr = [];
+            if (!arr.length && !pre.length) return fin(info ? { info: info, kind: 'line', pts: [] } : null);
+            // 프리장(모아 둔 가격) + 1분 자료를 3분봉으로 묶음
+            var pts = pre, cur = null;
             for (var i = 0; i < arr.length; i++) {
               var a = arr[i], tt = String(a.localDateTime || '');
               var c = num(a.currentPrice), o = num(a.openPrice), h = num(a.highPrice), l = num(a.lowPrice), vv = num(a.accumulatedTradingVolume);
@@ -991,7 +1016,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/22 애프터';
+  var PAGE_VER = '12/23 프리 차트';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
