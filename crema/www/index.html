@@ -329,6 +329,13 @@ body.portrait #wl td.nm { max-width: 12rem; }
     var base = portrait ? Math.min(w / 30, h / 44) : Math.min(h / 30, w / 44);
     document.documentElement.style.fontSize = Math.max(11, Math.round(base * 10) / 10) + 'px';
     $('app').style.height = h + 'px';
+    // 세로 화면에선 윗줄이 넘쳐 [설정]이 밖으로 밀려나지 않게: 갱신 글·배터리를 빼고, 그래도 넘치면 날짜·장 표시를 뺌
+    var tp = $('top');
+    $('upd').style.display = portrait ? 'none' : '';
+    $('date').style.display = ''; $('mkt').style.display = '';
+    isPortrait = portrait; tick();
+    if (tp.scrollWidth > tp.clientWidth + 1) $('mkt').style.display = 'none';
+    if (tp.scrollWidth > tp.clientWidth + 1) $('date').style.display = 'none';
     var mh = h - $('top').offsetHeight - 14;
     $('main').style.height = mh + 'px';
     var left = $('left'), side = $('side');
@@ -931,7 +938,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
   // ---------- 시계 ----------
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var lastBat = '', batAt = 0;
+  var isPortrait = false;
   function batteryText() {
+    if (isPortrait) return '';
     if (!HAS_NATIVE || !Native.battery) return '';
     if (Date.now() - batAt > 600000) {
       batAt = Date.now();
@@ -1016,7 +1025,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/23 프리 차트';
+  var PAGE_VER = '12/23 세로';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
