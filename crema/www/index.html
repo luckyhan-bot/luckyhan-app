@@ -155,6 +155,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
 .pg .ci { margin: 0.2em 0 0.4em; }
 .pg .ci img { display: block; }
 .pg .ci .note { margin-top: 0.15em; }
+.pg .w { white-space: nowrap; }
 .pg .unl { margin-top: 0.4em; }
 .pg table.ub { width: 100%; border-collapse: collapse; margin: 0.5em 0; }
 .pg table.ub td { padding: 0; }
@@ -236,7 +237,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     <td class="big"><button id="rdPrev">◀ 이전</button></td>
     <td><button id="rdSmall">가−</button></td>
     <td><button id="rdBig">가+</button></td>
-    <td><button id="rdClose">시세</button></td>
+    <td><button id="rdClose">주식판</button></td>
     <td class="big"><button id="rdNext" class="on">다음 ▶</button></td>
   </tr></table></div>
   <div id="rdMeasure" class="pg"></div>
@@ -3604,8 +3605,12 @@ var qrcode = function() {
   var rdOpt = load('rdOpt', null) || { fs: 19 };
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
+  // 옛 크레마 화면은 낱말 중간에서 줄을 바꿔서, 어절마다 묶어 띄어쓰기에서만 줄이 바뀌게 함
+  function nowrapWords(h) {
+    return h.replace(/(^|>)([^<]+)/g, function (m0, a, t) { return a + t.replace(/([^\s]+)/g, '<span class="w">$1</span>'); });
+  }
   function mark(s) {
-    return esc(s || '').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>');
+    return nowrapWords(esc(s || '').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>'));
   }
   function won(v) { return v ? fmt(v, 0) + '원' : '—'; }
   var DIRS = { up: ['상향', '▲'], down: ['하향', '▼'], keep: ['유지', '—'], 'new': ['신규', '★'], none: ['', ''] };
@@ -3838,7 +3843,18 @@ var qrcode = function() {
     $('rdBody').innerHTML = p.html;
     $('rdTitle').innerHTML = c ? esc((GRP[c.grp] || '') + ' · ' + c.title) : '하루 읽을거리';
     $('rdNo').innerHTML = esc(rd.dayShort || '') + '  ' + (rd.idx + 1) + ' / ' + n;
-    save('rdPos', { d: rd.key, i: rd.idx });
+    if (c) { var off = 0; for (var q = rd.idx - 1; q >= 0 && rd.pages[q].c === p.c; q--) off++; save('rdPos', { d: rd.day, ch: c.id, k: off }); }
+  }
+  // 읽던 곳 찾기: 같은 날짜면 같은 장의 같은 쪽(글자 크기·방향이 바뀌면 그 장 안에서 가까운 쪽)
+  function rdFindPos() {
+    var pos = load('rdPos', null), i;
+    if (!pos || pos.d !== rd.day) return 0;
+    for (i = 0; i < rd.chapters.length; i++) if (rd.chapters[i].id === pos.ch) {
+      var st = rd.chapters[i].page, k = st, n = pos.k || 0;
+      while (n > 0 && k + 1 < rd.pages.length && rd.pages[k + 1].c === i) { k++; n--; }
+      return k;
+    }
+    return 0;
   }
   function rdNext() { if (rd.idx < rd.pages.length - 1) showPage(rd.idx + 1); }
   function rdPrev() { if (rd.idx > 0) showPage(rd.idx - 1); }
@@ -3863,10 +3879,9 @@ var qrcode = function() {
       rd.dayShort = (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) + '(' + WEEK[dt.getDay()] + ')';
     }
     rd.made = b.made ? '아침 자료 ' + b.made.slice(11) + ' 정리' + (rd.rep ? ' · 리포트 ' + rd.rep.date.slice(5).replace('-', '/') : '') : '';
-    rd.key = d + '|' + chs.length;
+    rd.day = d;
     paginate();
-    var pos = load('rdPos', null);
-    showPage(pos && pos.d === rd.key ? pos.i : 0);
+    showPage(rdFindPos());
   }
   function rdLoad() {
     rd.at = Date.now();
@@ -3888,7 +3903,12 @@ var qrcode = function() {
       getJSON(RD_REP + day + '.json?t=' + t, null, function (e2, r) { if (!e2 && r && r.stocks) rd.rep = r; one(); });
     });
   }
+  function setOr(v) { try { if (HAS_NATIVE && Native.setOrientation) Native.setOrientation(v); } catch (e) {} }
+  function getOr() { try { if (HAS_NATIVE && Native.getOrientation) return Native.getOrientation(); } catch (e) {} return ''; }
   function rdOpen() {
+    var cur = getOr();
+    if (cur && cur !== 'portrait') save('rdPrevOr', cur);
+    if (cur && cur !== 'portrait') setOr('portrait');
     rd.open = true; save('rdOpen', true);
     $('reader').style.display = 'block'; $('app').style.visibility = 'hidden';
     if (!rd.pages.length) {
@@ -3899,6 +3919,8 @@ var qrcode = function() {
     if (Date.now() - rd.at > 600000) rdLoad();
   }
   function rdClose() {
+    var back = load('rdPrevOr', 'landscape');
+    if (getOr() === 'portrait' && back && back !== 'portrait') setOr(back);
     rd.open = false; save('rdOpen', false);
     $('reader').style.display = 'none'; $('app').style.visibility = 'visible';
     refreshAll();
