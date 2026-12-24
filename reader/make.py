@@ -497,9 +497,11 @@ def main():
     if a.shop:
         chapters += shop_chapters(load_doc(a.ledger), a.date)
     chapters += [c for c in shop_first if c["id"] != "today"]
-    chapters += [c for c in bc if c["grp"] != "shop"]
     m = load_doc(a.misang)
-    if m and m.get("date") == a.date:
+    has_misang = bool(m and m.get("date") == a.date)
+    # 사용자 요청(12/24): 미장 아침노트가 있는 날엔 브리프의 '미국 증시 마감' 장은 뺀다(같은 내용, 브리프 쪽이 하루 늦은 숫자)
+    chapters += [c for c in bc if c["grp"] != "shop" and not (has_misang and c["title"].startswith("미국 증시"))]
+    if has_misang:
         chapters += misang_chapters(m)
     chapters += flow_chapters(a.repo)
 
