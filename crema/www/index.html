@@ -233,7 +233,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <div id="rdBody" class="pg"></div>
   <div id="rdFoot"><table><tr>
     <td class="big"><button id="rdPrev">◀ 이전</button></td>
-    <td><button id="rdToc">목차</button></td>
     <td><button id="rdSmall">가−</button></td>
     <td><button id="rdBig">가+</button></td>
     <td><button id="rdClose">시세</button></td>
@@ -1439,28 +1438,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
       }
       pages.push({ c: ci, html: cur });
     }
-    // 목차 (여러 장이 될 수 있음)
-    m.style.fontSize = rdOpt.fs + 'px';
-    function tocPages(off) {
-      var head = '<div class="ch"><div class="g">하루 읽을거리</div><h1>' + esc(rd.dayLabel || '') + '</h1><div class="s">' + esc(rd.made || '') + '</div></div>';
-      var out = [], cur = head + '<div class="toc">', lastG = '', k, row;
-      if (!chs.length) return [head + '<div class="msg">아직 읽을거리가 없어요.<br>' + esc(rd.err || '') + '</div>'];
-      for (k = 0; k < chs.length; k++) {
-        var pg = chs[k].page + off;
-        row = '';
-        if (chs[k].grp !== lastG) { lastG = chs[k].grp; row += '<div class="tg">' + esc(GRP[lastG] || '') + '</div>'; }
-        row += '<div data-go="' + pg + '"><b data-go="' + pg + '">' + (pg + 1) + '</b>' + esc(chs[k].title) + '</div>';
-        m.innerHTML = cur + row + '</div>';
-        if (m.scrollHeight > m.clientHeight + 1) { out.push(cur + '</div>'); cur = '<div class="cont">목차 (이어서)</div><div class="toc">'; }
-        cur += row;
-      }
-      out.push(cur + '</div>');
-      return out;
-    }
-    var tp = tocPages(1);
-    if (tp.length > 1) tp = tocPages(tp.length);
-    for (ci = 0; ci < chs.length; ci++) chs[ci].page += tp.length;
-    for (i = tp.length - 1; i >= 0; i--) pages.unshift({ c: -1, html: tp[i] });
+    if (!pages.length) pages.push({ c: -1, html: '<div class="msg">아직 읽을거리가 없어요.<br>' + esc(rd.err || '') + '</div>' });
     m.innerHTML = '';
     rd.pages = pages;
   }
@@ -1470,8 +1448,8 @@ body.portrait #wl td.nm { max-width: 12rem; }
     rd.idx = Math.max(0, Math.min(n - 1, i));
     var p = rd.pages[rd.idx], c = p.c >= 0 ? rd.chapters[p.c] : null;
     $('rdBody').innerHTML = p.html;
-    $('rdTitle').innerHTML = c ? esc((GRP[c.grp] || '') + ' · ' + c.title) : '목차';
-    $('rdNo').innerHTML = (rd.idx + 1) + ' / ' + n;
+    $('rdTitle').innerHTML = c ? esc((GRP[c.grp] || '') + ' · ' + c.title) : '하루 읽을거리';
+    $('rdNo').innerHTML = esc(rd.dayShort || '') + '  ' + (rd.idx + 1) + ' / ' + n;
     save('rdPos', { d: rd.key, i: rd.idx });
   }
   function rdNext() { if (rd.idx < rd.pages.length - 1) showPage(rd.idx + 1); }
@@ -1495,6 +1473,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     if (d) {
       var dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
       rd.dayLabel = (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일 ' + WEEK[dt.getDay()] + '요일';
+      rd.dayShort = (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) + '(' + WEEK[dt.getDay()] + ')';
     }
     rd.made = b.made ? '아침 자료 ' + b.made.slice(11) + ' 정리' + (rd.rep ? ' · 리포트 ' + rd.rep.date.slice(5).replace('-', '/') : '') : '';
     rd.key = d + '|' + chs.length;
@@ -1541,7 +1520,6 @@ body.portrait #wl td.nm { max-width: 12rem; }
   $('rdClose').onclick = rdClose;
   $('rdNext').onclick = rdNext;
   $('rdPrev').onclick = rdPrev;
-  $('rdToc').onclick = function () { showPage(0); };
   function rdFont(d) {
     rdOpt.fs = Math.max(14, Math.min(30, rdOpt.fs + d)); save('rdOpt', rdOpt);
     var c = rd.pages[rd.idx], ch = c ? c.c : -1;
@@ -1569,7 +1547,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     msg.innerHTML = '푸는 중이에요… (몇 초 걸려요)';
     setTimeout(function () {
       var k = LK.seed(v);
-      if (LK.pubOf(k) === box.p && LK.open(k, box)) { save('rdKey', { p: box.p, k: k }); build(); showPage(1); }
+      if (LK.pubOf(k) === box.p && LK.open(k, box)) { save('rdKey', { p: box.p, k: k }); build(); showPage(0); }
       else { msg.innerHTML = '<b>암호가 맞지 않아요.</b> 다시 확인해 주세요.'; }
     }, 60);
   }
