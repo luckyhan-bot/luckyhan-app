@@ -1,0 +1,13 @@
+now Thu Dec 24 17:18:14 KST 2026
+--- 000660
+462
+[{'localDateTime': '20261224090000', 'currentPrice': 1202000.0, 'openPrice': 1201000.0, 'highPrice': 1208000.0, 'lowPrice': 1199000.0, 'accumulatedTradingVolume': 44266}, {'localDateTime': '20261224090100', 'currentPrice': 1197000.0, 'openPrice': 1201000.0, 'highPrice': 1202000.0, 'lowPrice': 1195000.0, 'accumulatedTradingVolume': 13484}]
+[{'localDateTime': '20261224171700', 'currentPrice': 1178000.0, 'openPrice': 1178000.0, 'highPrice': 1179000.0, 'lowPrice': 1178000.0, 'accumulatedTradingVolume': 16}]
+OPEN 2026-12-24T17:17:23+09:00
+{"tradingSessionType": "AFTER_MARKET", "overMarketStatus": "OPEN", "overPrice": "1,178,000", "compareToPreviousPrice": {"code": "2", "text": "상승", "name": "RISING"}, "compareToPreviousClosePrice": "1,000", "fluctuationsRatio": "0.08", "localTradedAt": "2026-12-24T17:18:17.006+09:00", "tradeStopType": {"code": "1", "text": "운영.Trading", "name": "TRADING"}, "tradableStatus": "tradable", "tradableStatusCode": "ok", "tradableStatusUpdatedAt": "2026-12-24T07:10:12.984+09:00"}
+--- 005930
+468
+[{'localDateTime': '20261224090000', 'currentPrice': 184100.0, 'openPrice': 184100.0, 'highPrice': 184200.0, 'lowPrice': 183800.0, 'accumulatedTradingVolume': 265131}, {'localDateTime': '20261224090100', 'currentPrice': 183600.0, 'openPrice': 184100.0, 'highPrice': 184200.0, 'lowPrice': 183300.0, 'accumulatedTradingVolume': 157841}]
+[{'localDateTime': '20261224171700', 'currentPrice': 183800.0, 'openPrice': 183800.0, 'highPrice': 183800.0, 'lowPrice': 183700.0, 'accumulatedTradingVolume': 447}]
+OPEN 2026-12-24T17:17:24+09:00
+{"tradingSessionType": "AFTER_MARKET", "overMarketStatus": "OPEN", "overPrice": "183,700", "compareToPreviousPrice": {"code": "2", "text": "상승", "name": "RISING"}, "compareToPreviousClosePrice": "2,900", "fluctuationsRatio": "1.60", "localTradedAt": "2026-12-24T17:18:18.653+09:00", "tradeStopType": {"code": "1", "text": "운영.Trading", "name": "TRADING"}, "tradableStatus": "tradable", "tradableStatusCode": "ok", "tradableStatusUpdatedAt": "2026-12-24T07:10:14.079+09:00"}
