@@ -398,44 +398,80 @@ def shop_chapters(ledger, date):
 
 
 # ---------------- 가게 장 잠그기 ----------------
-# 공개 저장소에 올라가므로 가게 장은 암호로 잠근다.
-# PBKDF2-HMAC-SHA256 으로 키를 만들고, HMAC-SHA256 카운터 방식으로 섞은 뒤(encrypt) HMAC 으로 확인값(tag)을 붙인다.
-# 크레마 화면(index.html)의 rdUnlock 이 같은 방식으로 푼다.
+# 공개 저장소에 올라가므로 가게 장은 잠근다. 공개키 방식(X25519): 여기(예약 작업)는 공개키(reader/lock_pub.txt)만 알고,
+# 크레마는 사용자가 넣은 암호 → PBKDF2 → 비밀키로 푼다. 암호·비밀키는 저장소와 예약 작업 어디에도 없다.
+# 섞기는 HMAC-SHA256 카운터 방식, 확인값(tag)은 HMAC-SHA256. 크레마 index.html 의 LK 가 같은 방식으로 푼다.
+P25519 = 2 ** 255 - 19
+LOCK_SALT = b"luckyhan-reader-x25519"
 LOCK_ITER = 6000
-LOCK_SALT = b"luckyhan-reader-1"  # 고정: 크레마는 한 번 만든 키를 계속 씀
+
+
+def x25519(k, u):
+    k = bytearray(k)
+    k[0] &= 248
+    k[31] &= 127
+    k[31] |= 64
+    n = int.from_bytes(bytes(k), "little")
+    x1 = int.from_bytes(u, "little") & ((1 << 255) - 1)
+    x2, z2, x3, z3, swap = 1, 0, x1, 1, 0
+    for t in range(254, -1, -1):
+        kt = (n >> t) & 1
+        swap ^= kt
+        if swap:
+            x2, x3, z2, z3 = x3, x2, z3, z2
+        swap = kt
+        A, B = (x2 + z2) % P25519, (x2 - z2) % P25519
+        AA, BB = A * A % P25519, B * B % P25519
+        E = (AA - BB) % P25519
+        C, D = (x3 + z3) % P25519, (x3 - z3) % P25519
+        DA, CB = D * A % P25519, C * B % P25519
+        x3, z3 = (DA + CB) ** 2 % P25519, x1 * (DA - CB) ** 2 % P25519
+        x2, z2 = AA * BB % P25519, E * (AA + 121665 * E) % P25519
+    if swap:
+        x2, z2 = x3, z3
+    return (x2 * pow(z2, P25519 - 2, P25519) % P25519).to_bytes(32, "little")
+
+
+BASE = (9).to_bytes(32, "little")
 
 
 def norm_pass(p):
     return re.sub(r"[\s\-]", "", p or "").lower()
 
 
-def lock(obj, passphrase):
-    salt, nonce = LOCK_SALT, os.urandom(16)
-    key = hashlib.pbkdf2_hmac("sha256", norm_pass(passphrase).encode("utf-8"), salt, LOCK_ITER, 64)
-    ek, mk = key[:32], key[32:]
-    pt = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+def seed_from_pass(p):
+    return hashlib.pbkdf2_hmac("sha256", norm_pass(p).encode("utf-8"), LOCK_SALT, LOCK_ITER, 32)
+
+
+def _stream(shared, nonce, data):
+    ek = hmac.new(shared, b"enc", hashlib.sha256).digest()
     ks, i = b"", 0
-    while len(ks) < len(pt):
+    while len(ks) < len(data):
         ks += hmac.new(ek, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
         i += 1
-    ct = bytes(a ^ b for a, b in zip(pt, ks))
+    return bytes(a ^ b for a, b in zip(data, ks))
+
+
+def lock(obj, pub_hex):
+    pub = binascii.unhexlify(pub_hex)
+    eph, nonce = os.urandom(32), os.urandom(16)
+    epub, shared = x25519(eph, BASE), x25519(eph, pub)
+    pt = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ct = _stream(shared, nonce, pt)
+    mk = hmac.new(shared, b"mac", hashlib.sha256).digest()
     tag = hmac.new(mk, nonce + ct, hashlib.sha256).digest()
     h = lambda b: binascii.hexlify(b).decode()
-    return {"v": 1, "it": LOCK_ITER, "salt": h(salt), "n": h(nonce), "ct": h(ct), "tag": h(tag)}
+    return {"v": 2, "p": pub_hex, "e": h(epub), "n": h(nonce), "ct": h(ct), "tag": h(tag)}
 
 
 def unlock(box, passphrase):
     u = binascii.unhexlify
-    key = hashlib.pbkdf2_hmac("sha256", norm_pass(passphrase).encode("utf-8"), u(box["salt"]), box["it"], 64)
-    ek, mk = key[:32], key[32:]
+    shared = x25519(seed_from_pass(passphrase), u(box["e"]))
+    mk = hmac.new(shared, b"mac", hashlib.sha256).digest()
     ct, nonce = u(box["ct"]), u(box["n"])
     if not hmac.compare_digest(hmac.new(mk, nonce + ct, hashlib.sha256).digest(), u(box["tag"])):
         raise ValueError("암호가 맞지 않음")
-    ks, i = b"", 0
-    while len(ks) < len(ct):
-        ks += hmac.new(ek, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
-        i += 1
-    return json.loads(bytes(a ^ b for a, b in zip(ct, ks)).decode("utf-8"))
+    return json.loads(_stream(shared, nonce, ct).decode("utf-8"))
 
 
 def main():
@@ -446,7 +482,7 @@ def main():
     ap.add_argument("--ledger")
     ap.add_argument("--repo")
     ap.add_argument("--shop", action="store_true", help="가게 장(날씨·예상매출·굽는 양)도 넣기")
-    ap.add_argument("--lock-env", default="", help="이 환경변수의 암호로 가게 장을 잠가 넣기(공개 저장소용)")
+    ap.add_argument("--lock-pub", default="", help="이 공개키 파일로 가게 장을 잠가 넣기(공개 저장소용)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -469,16 +505,17 @@ def main():
 
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)
     book = {"date": a.date, "made": now.strftime("%Y-%m-%d %H:%M"), "chapters": chapters}
-    if a.lock_env:
-        pw = os.environ.get(a.lock_env, "")
-        if len(norm_pass(pw)) < 8:
-            raise SystemExit("잠금 암호가 없거나 너무 짧음: " + a.lock_env)
+    if a.lock_pub:
+        pub = open(a.lock_pub, encoding="utf-8").read().strip()
+        if not re.match(r"^[0-9a-f]{64}$", pub):
+            raise SystemExit("공개키 파일이 이상함: " + a.lock_pub)
         shop = [c for c in chapters if c.get("grp") == "shop"]
         book["chapters"] = [c for c in chapters if c.get("grp") != "shop"]
         if shop:
-            book["locked"] = lock({"chapters": shop}, pw)
+            book["locked"] = lock({"chapters": shop}, pub)
             book["lockedTitles"] = len(shop)
-            assert unlock(book["locked"], pw)["chapters"][0]["id"] == shop[0]["id"]
+    elif a.shop and os.path.basename(a.out) == "latest.json":
+        raise SystemExit("가게 장은 --lock-pub 없이 latest.json 에 넣지 않음(공개 저장소)")
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(book, f, ensure_ascii=False, separators=(",", ":"))
