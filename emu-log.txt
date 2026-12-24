@@ -1,0 +1,23 @@
+--------- beginning of /dev/log/main
+--------- beginning of /dev/log/system
+I/crema   ( 2336): OK conscrypt 200 https://raw.githubusercontent.com/luckyhan-bot/luckyhan-app/main/crema/www/index.html?t=29968339
+I/crema   ( 2336): page from 깃허브 최신
+I/crema   ( 2336): JS size 406x114 box=178px
+I/crema   ( 2336): JS chart 406x114 pts=-1
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/KOSPI/basic
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/KOSPI/trend
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/KOSDAQ/basic
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/KOSDAQ/trend
+I/crema   ( 2336): OK conscrypt 200 https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?range=1d&interval=5m&includePrePost=false
+I/crema   ( 2336): OK conscrypt 200 https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?range=1d&interval=5m&includePrePost=false
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/FUT/integration
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/index/FUT/basic
+I/crema   ( 2336): OK conscrypt 200 https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?range=1d&interval=5m&includePrePost=false
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/stock/005930/basic
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/stock/000660/basic
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/stock/005930/basic
+I/crema   ( 2336): OK conscrypt 200 https://m.stock.naver.com/api/stock/005930/trend?pageSize=60
+I/crema   ( 2336): OK conscrypt 200 https://api.stock.naver.com/chart/domestic/item/005930/minute?startDateTime=202612240800&endDateTime=202612242000
+I/crema   ( 2336): JS chart 406x114 pts=161
+I/crema   ( 2336): JS chart image 9822
+4.2.2
