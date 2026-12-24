@@ -111,6 +111,10 @@ body.portrait #wl td.nm { max-width: 12rem; }
 #modal p { font-size: 0.85rem; line-height: 1.5; margin-top: 0.6rem; }
 /* ---------- 읽기(하루 읽을거리) ---------- */
 #reader { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #fff; display: none; }
+html.rdOn, html.rdOn body { overflow: visible; height: auto; }
+#rdPad { display: none; width: 1px; height: 6000px; }
+html.rdOn #rdPad { display: block; }
+#rdKey { position: absolute; left: 50%; top: 2.6rem; margin-left: -5rem; width: 10rem; text-align: center; background: #000; color: #fff; font-size: 0.85rem; font-weight: bold; padding: 0.2rem 0; display: none; }
 #rdHead { position: absolute; left: 0; right: 0; top: 0; height: 2.4rem; padding: 0.35rem 0.9rem 0; border-bottom: 2px solid #000; white-space: nowrap; overflow: hidden; }
 #rdHead .t { font-size: 0.9rem; font-weight: bold; }
 #rdHead .n { float: right; font-size: 0.9rem; font-weight: bold; margin-left: 0.5rem; }
@@ -230,7 +234,9 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <p>옆 페이지 버튼을 눌러도 바로 새로고침돼요.<br>지수·수급·국내 종목은 네이버 증권, 나스닥 선물·미국 10년물·WTI·해외 종목은 Yahoo Finance 자료예요(15~20분 늦을 수 있어요). 수급은 코스피·코스닥은 억 원, 선물은 계약 수예요.</p>
 </div>
 <div id="flash"></div>
+<div id="rdPad"></div>
 <div id="reader">
+  <div id="rdKey"></div>
   <div id="rdHead"><span class="n" id="rdNo"></span><span class="t" id="rdTitle">하루 읽을거리</span></div>
   <div id="rdBody" class="pg"></div>
   <div id="rdFoot"><table><tr>
@@ -3365,7 +3371,7 @@ var qrcode = function() {
     schedule();
   }
   window.refreshAll = function (fromKey) {
-    if (rd.open) { if (fromKey === true && Date.now() - rd.lastKey > 500) rdNext(); return; }
+    if (rd.open) { if (fromKey === true) { rdShowKey('앱 키'); if (Date.now() - rd.lastKey > 500) rdNext(); } return; }
     refreshAll();
   };
   function schedule() {
@@ -3405,7 +3411,7 @@ var qrcode = function() {
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/24 읽기';
+  var PAGE_VER = '12/24 읽기2';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
@@ -3843,6 +3849,7 @@ var qrcode = function() {
     $('rdBody').innerHTML = p.html;
     $('rdTitle').innerHTML = c ? esc((GRP[c.grp] || '') + ' · ' + c.title) : '하루 읽을거리';
     $('rdNo').innerHTML = esc(rd.dayShort || '') + '  ' + (rd.idx + 1) + ' / ' + n;
+    rdArm();
     if (c) { var off = 0; for (var q = rd.idx - 1; q >= 0 && rd.pages[q].c === p.c; q--) off++; save('rdPos', { d: rd.day, ch: c.id, k: off }); }
   }
   // 읽던 곳 찾기: 같은 날짜면 같은 장의 같은 쪽(글자 크기·방향이 바뀌면 그 장 안에서 가까운 쪽)
@@ -3857,6 +3864,42 @@ var qrcode = function() {
     return 0;
   }
   function rdNext() { if (rd.idx < rd.pages.length - 1) showPage(rd.idx + 1); }
+  // 크레마 옆 물리 버튼: 웹 화면이 그 키를 '화면 한 쪽 내리기/올리기'로 써 버려서 앱까지 안 오는 기기가 있음.
+  // 그래서 읽는 동안엔 보이지 않는 긴 바닥을 깔아 두고, 화면이 아래로 움직이면 다음 장, 위로 움직이면 이전 장으로 넘김.
+  var RD_MID = 3000;
+  function rdY() { return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
+  function rdArm() {
+    if (!rd.open) return;
+    if (document.documentElement.className.indexOf('rdOn') < 0) document.documentElement.className += ' rdOn';
+    rd.arming = true; window.scrollTo(0, RD_MID); rd.arming = false;
+  }
+  function rdDisarm() {
+    document.documentElement.className = document.documentElement.className.replace(/\s*rdOn/g, '');
+    window.scrollTo(0, 0);
+  }
+  var keyT = null;
+  function rdShowKey(t) {
+    var el = $('rdKey'); if (!el) return;
+    el.innerHTML = esc(t); el.style.display = 'block';
+    if (keyT) clearTimeout(keyT);
+    keyT = setTimeout(function () { el.style.display = 'none'; }, 2500);
+  }
+  function rdTurn(dir, how) {
+    var now = Date.now();
+    if (now - rd.lastKey < 450) return;
+    rd.lastKey = now;
+    if (dir > 0) rdNext(); else rdPrev();
+  }
+  window.onscroll = function () {
+    if (!rd.open || rd.arming) return;
+    var ae = document.activeElement;
+    if (ae && ae.tagName === 'INPUT') { setTimeout(rdArm, 0); return; }
+    var dy = rdY() - RD_MID;
+    if (dy > 6 || dy < -6) {
+      rdTurn(dy > 0 ? 1 : -1, '화면');
+      setTimeout(rdArm, 0);
+    }
+  };
   function rdPrev() { if (rd.idx > 0) showPage(rd.idx - 1); }
   function build() {
     var b = rd.book || { chapters: [] }, chs = [], i;
@@ -3911,6 +3954,7 @@ var qrcode = function() {
     if (cur && cur !== 'portrait') setOr('portrait');
     rd.open = true; save('rdOpen', true);
     $('reader').style.display = 'block'; $('app').style.visibility = 'hidden';
+    rdArm();
     if (!rd.pages.length) {
       var c = load('rdCache', null);
       if (c) { rd.book = c.book; rd.rep = c.rep; rd.px = c.px; build(); }
@@ -3922,6 +3966,7 @@ var qrcode = function() {
     var back = load('rdPrevOr', 'landscape');
     if (getOr() === 'portrait' && back && back !== 'portrait') setOr(back);
     rd.open = false; save('rdOpen', false);
+    rdDisarm();
     $('reader').style.display = 'none'; $('app').style.visibility = 'visible';
     refreshAll();
   }
@@ -3961,9 +4006,10 @@ var qrcode = function() {
       }
       return;
     }
-    var k = e.keyCode || e.which;
-    if (k === 34 || k === 39 || k === 40 || k === 32) { rd.lastKey = Date.now(); rdNext(); }
-    else if (k === 33 || k === 37 || k === 38) { rd.lastKey = Date.now(); rdPrev(); }
+    var k = e.keyCode || e.which, id = e.keyIdentifier || e.key || '';
+    rdShowKey('키 ' + k + (id ? ' ' + id : ''));
+    if (k === 34 || k === 39 || k === 40 || k === 32 || id === 'PageDown' || id === 'Down' || id === 'Right') rdTurn(1, '키');
+    else if (k === 33 || k === 37 || k === 38 || id === 'PageUp' || id === 'Up' || id === 'Left') rdTurn(-1, '키');
     else return;
     if (e.preventDefault) e.preventDefault();
     return false;
