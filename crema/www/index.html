@@ -109,6 +109,59 @@ body.portrait #wl td.nm { max-width: 12rem; }
 #modal .row .lb { font-weight: bold; margin-bottom: 0.3rem; }
 #modal .row button { margin: 0.15rem 0.3rem 0.15rem 0; }
 #modal p { font-size: 0.85rem; line-height: 1.5; margin-top: 0.6rem; }
+/* ---------- 읽기(하루 읽을거리) ---------- */
+#reader { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #fff; display: none; }
+#rdHead { position: absolute; left: 0; right: 0; top: 0; height: 2.4rem; padding: 0.35rem 0.9rem 0; border-bottom: 2px solid #000; white-space: nowrap; overflow: hidden; }
+#rdHead .t { font-size: 0.9rem; font-weight: bold; }
+#rdHead .n { float: right; font-size: 0.9rem; font-weight: bold; margin-left: 0.5rem; }
+#rdBody { position: absolute; left: 0; right: 0; top: 2.4rem; bottom: 3.6rem; padding: 0.9rem 1.1rem 0; overflow: hidden; }
+#rdFoot { position: absolute; left: 0; right: 0; bottom: 0; height: 3.6rem; border-top: 2px solid #000; padding: 0.45rem 0.6rem; white-space: nowrap; }
+#rdFoot table { width: 100%; border-collapse: collapse; }
+#rdFoot td { padding: 0 0.2rem; }
+#rdFoot button { width: 100%; min-height: 2.6rem; font-size: 1rem; }
+#rdFoot td.big { width: 30%; }
+#rdFoot td.big button { font-size: 1.15rem; font-weight: 900; }
+#rdMeasure { position: absolute; left: -9999px; top: 0; overflow: hidden; visibility: hidden; padding: 0.9rem 1.1rem 0; }
+.pg { line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; word-wrap: break-word; }
+.pg .ch { border-bottom: 3px solid #000; padding-bottom: 0.35em; margin-bottom: 0.6em; }
+.pg .ch .g { font-size: 0.72em; font-weight: bold; letter-spacing: 0.05em; }
+.pg .ch h1 { font-size: 1.45em; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+.pg .ch .s { font-size: 0.72em; margin-top: 0.15em; }
+.pg .cont { font-size: 0.72em; font-weight: bold; margin-bottom: 0.5em; }
+.pg .lead { font-size: 1.12em; font-weight: bold; line-height: 1.45; margin-bottom: 0.55em; }
+.pg .h { font-size: 0.95em; font-weight: 900; margin: 0.55em 0 0.2em; border-left: 0.3em solid #000; padding-left: 0.4em; line-height: 1.3; }
+.pg .p { margin-bottom: 0.55em; }
+.pg .note { font-size: 0.8em; margin: 0.3em 0 0.5em; }
+.pg .li { margin-bottom: 0.6em; }
+.pg .li .lh { font-weight: 900; line-height: 1.35; }
+.pg .li .lh .no { display: inline-block; min-width: 1.4em; height: 1.4em; line-height: 1.4em; text-align: center; background: #000; color: #fff; border-radius: 0.2em; font-size: 0.8em; margin-right: 0.35em; vertical-align: 0.08em; }
+.pg .li .lx { font-size: 0.92em; }
+.pg table.kv { width: 100%; border-collapse: collapse; margin-bottom: 0.4em; }
+.pg table.kv td { border-bottom: 1px solid #000; padding: 0.18em 0.1em; font-size: 0.92em; white-space: nowrap; }
+.pg table.kv td.a { font-weight: bold; }
+.pg table.kv td.b { text-align: right; font-weight: 900; }
+.pg table.kv td.c { text-align: right; font-size: 0.82em; padding-left: 0.5em; }
+.pg .tag { font-size: 0.78em; margin-bottom: 0.4em; }
+.pg .tag span { background: #000; color: #fff; font-weight: bold; padding: 0.1em 0.45em; border-radius: 0.2em; margin-right: 0.3em; }
+.pg .box { border: 2px solid #000; border-radius: 0.3em; padding: 0.35em 0.55em; margin: 0.45em 0; font-size: 0.92em; }
+.pg .box.st { border-width: 0 0 0 0.35em; border-radius: 0; font-weight: bold; }
+.pg .box .bk { font-size: 0.78em; font-weight: 900; margin-bottom: 0.1em; }
+.pg table.stat { width: 100%; border-collapse: collapse; margin: 0.45em 0; table-layout: fixed; }
+.pg table.stat td { border: 2px solid #000; padding: 0.25em 0.35em; vertical-align: top; }
+.pg table.stat .sl { font-size: 0.68em; font-weight: bold; }
+.pg table.stat .sv { font-size: 0.98em; font-weight: 900; line-height: 1.3; word-break: break-all; }
+.pg table.stat .ss { font-size: 0.66em; line-height: 1.3; }
+.pg table.kv.wrap td { white-space: normal; vertical-align: top; }
+.pg .unl { margin-top: 0.4em; }
+.pg table.ub { width: 100%; border-collapse: collapse; margin: 0.5em 0; }
+.pg table.ub td { padding: 0; }
+.pg table.ub td.b { width: 1%; padding-left: 0.4em; }
+.pg table.ub input { width: 100%; font-size: 1.1em; padding: 0.35em 0.5em; }
+.pg table.ub button { font-size: 1.05em; min-height: 2.5rem; padding: 0 1em; }
+.pg .toc div { border-bottom: 1px solid #000; padding: 0.16em 0.1em; font-size: 0.9em; }
+.pg .toc div b { float: right; }
+.pg .toc .tg { border-bottom: 0; font-size: 0.72em; font-weight: bold; padding-top: 0.45em; }
+.pg .msg { text-align: center; padding-top: 30%; font-size: 1em; }
 #flash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; display: none; }
 </style>
 </head>
@@ -119,7 +172,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     <div id="clock">-</div>
     <div id="mkt">국내<span id="krSt" class="pill">-</span></div>
     <div id="upd" class="grow">불러오는 중…</div>
-    <div id="btns" class="none"><button id="bRefresh">새로고침</button><button id="bFlash">잔상 지우기</button><button id="bSet">설정</button></div>
+    <div id="btns" class="none"><button id="bRead" class="on">읽기</button><button id="bRefresh">새로고침</button><button id="bFlash">잔상 지우기</button><button id="bSet">설정</button></div>
   </div>
   <div id="main" class="flex grow">
     <div id="left" class="flex col">
@@ -172,6 +225,20 @@ body.portrait #wl td.nm { max-width: 12rem; }
   <p>옆 페이지 버튼을 눌러도 바로 새로고침돼요.<br>지수·수급·국내 종목은 네이버 증권, 나스닥 선물·미국 10년물·WTI·해외 종목은 Yahoo Finance 자료예요(15~20분 늦을 수 있어요). 수급은 코스피·코스닥은 억 원, 선물은 계약 수예요.</p>
 </div>
 <div id="flash"></div>
+<div id="reader">
+  <div id="rdHead"><span class="n" id="rdNo"></span><span class="t" id="rdTitle">하루 읽을거리</span></div>
+  <div id="rdBody" class="pg"></div>
+  <div id="rdFoot"><table><tr>
+    <td class="big"><button id="rdPrev">◀ 이전</button></td>
+    <td><button id="rdToc">목차</button></td>
+    <td><button id="rdSmall">가−</button></td>
+    <td><button id="rdBig">가+</button></td>
+    <td><button id="rdClose">시세</button></td>
+    <td class="big"><button id="rdNext" class="on">다음 ▶</button></td>
+  </tr></table></div>
+  <div id="rdMeasure" class="pg"></div>
+</div>
+
 
 <script>
 /* 오래된 크레마 브라우저에서도 돌도록 ES5 문법만 사용 */
@@ -964,6 +1031,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
   var busy = false, timer = null, lastFlash = Date.now();
   function refreshAll() {
     if (busy) return;
+    if (rd.open) { schedule(); return; }
     busy = true;
     roundErr = 0; roundOk = 0;
     setHTML('upd', '받는 중…');
@@ -987,12 +1055,15 @@ body.portrait #wl td.nm { max-width: 12rem; }
     for (i = 0; i < jobs.length; i++) (function (job) { enqueue(function (d) { job(function () { d(); one(); }); }); })(jobs[i]);
     schedule();
   }
-  window.refreshAll = refreshAll;
+  window.refreshAll = function (fromKey) {
+    if (rd.open) { if (fromKey === true && Date.now() - rd.lastKey > 500) rdNext(); return; }
+    refreshAll();
+  };
   function schedule() {
     if (timer) clearTimeout(timer);
     timer = setTimeout(refreshAll, Math.max(1, opt.iv) * 60000);
   }
-  window.onAppResume = function () { tick(); refreshAll(); };
+  window.onAppResume = function () { tick(); if (rd.open) { if (Date.now() - rd.at > 600000) rdLoad(); } else refreshAll(); };
   function flash() {
     lastFlash = Date.now();
     var f = $('flash');
@@ -1025,7 +1096,7 @@ body.portrait #wl td.nm { max-width: 12rem; }
     showDiag('');
     $('modal').style.display = 'block';
   };
-  var PAGE_VER = '12/23 세로';
+  var PAGE_VER = '12/24 읽기';
   $('bReload').onclick = function () { try { Native.reloadPage(); } catch (e) { location.reload(); } };
   function showVer() {
     var src = '', av = '';
@@ -1057,6 +1128,374 @@ body.portrait #wl td.nm { max-width: 12rem; }
   };
   $('bClose').onclick = function () { $('modal').style.display = 'none'; };
 
+  // ---------- 가게 장 잠금 풀기 (SHA-256 / HMAC / PBKDF2, make.py 의 lock 과 같은 방식) ----------
+  var LK = (function () {
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var W = new Array(64);
+    function sha(bytes) { // bytes: 숫자 배열 → 32바이트 배열
+      var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      var l = bytes.length, m = bytes.slice(0), i, j;
+      m.push(0x80);
+      while (m.length % 64 !== 56) m.push(0);
+      var bits = l * 8;
+      m.push(0, 0, 0, (bits / 0x100000000) & 0xff, (bits >>> 24) & 0xff, (bits >>> 16) & 0xff, (bits >>> 8) & 0xff, bits & 0xff);
+      for (i = 0; i < m.length; i += 64) {
+        for (j = 0; j < 16; j++) W[j] = (m[i + j * 4] << 24) | (m[i + j * 4 + 1] << 16) | (m[i + j * 4 + 2] << 8) | m[i + j * 4 + 3];
+        for (j = 16; j < 64; j++) {
+          var a0 = W[j - 15], a1 = W[j - 2];
+          var s0 = ((a0 >>> 7) | (a0 << 25)) ^ ((a0 >>> 18) | (a0 << 14)) ^ (a0 >>> 3);
+          var s1 = ((a1 >>> 17) | (a1 << 15)) ^ ((a1 >>> 19) | (a1 << 13)) ^ (a1 >>> 10);
+          W[j] = (W[j - 16] + s0 + W[j - 7] + s1) | 0;
+        }
+        var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (j = 0; j < 64; j++) {
+          var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          var t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[j] + W[j]) | 0;
+          var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      var out = [];
+      for (i = 0; i < 8; i++) out.push((H[i] >>> 24) & 0xff, (H[i] >>> 16) & 0xff, (H[i] >>> 8) & 0xff, H[i] & 0xff);
+      return out;
+    }
+    function hmac(key, msg) {
+      if (key.length > 64) key = sha(key);
+      var ip = [], op = [], i;
+      for (i = 0; i < 64; i++) { var k = key[i] || 0; ip.push(k ^ 0x36); op.push(k ^ 0x5c); }
+      return sha(op.concat(sha(ip.concat(msg))));
+    }
+    function utf8(s) { var b = unescape(encodeURIComponent(s)), o = []; for (var i = 0; i < b.length; i++) o.push(b.charCodeAt(i)); return o; }
+    function unhex(h) { var o = []; for (var i = 0; i < h.length; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; }
+    function hex(b) { var s = ''; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16); return s; }
+    function u32(i) { return [(i >>> 24) & 0xff, (i >>> 16) & 0xff, (i >>> 8) & 0xff, i & 0xff]; }
+    function pbkdf2(pw, salt, it, len) {
+      var out = [], blk = 1;
+      while (out.length < len) {
+        var u = hmac(pw, salt.concat(u32(blk))), t = u.slice(0), i, j;
+        for (i = 1; i < it; i++) { u = hmac(pw, u); for (j = 0; j < 32; j++) t[j] ^= u[j]; }
+        out = out.concat(t); blk++;
+      }
+      return out.slice(0, len);
+    }
+    function norm(p) { return String(p || '').replace(/[\s\-]/g, '').toLowerCase(); }
+    // 암호 → 키(hex). 크레마에는 키만 저장
+    function key(pass, box) { return hex(pbkdf2(utf8(norm(pass)), unhex(box.salt), box.it, 64)); }
+    function open(keyHex, box) {
+      var k = unhex(keyHex), ek = k.slice(0, 32), mk = k.slice(32), n = unhex(box.n), ct = unhex(box.ct);
+      if (hex(hmac(mk, n.concat(ct))) !== box.tag) return null;
+      var s = '', i = 0, c = 0, ks = [];
+      for (i = 0; i < ct.length; i++) {
+        if (i % 32 === 0) ks = hmac(ek, n.concat(u32(c++)));
+        s += String.fromCharCode(ct[i] ^ ks[i % 32]);
+      }
+      try { return JSON.parse(decodeURIComponent(escape(s))); } catch (e) { return null; }
+    }
+    return { key: key, open: open, sha: sha, hex: hex, utf8: utf8 };
+  })();
+
+  // ---------- 읽기: 하루 읽을거리 (챕터를 한 장씩 넘겨 읽기) ----------
+  var RD_BOOK = 'https://raw.githubusercontent.com/luckyhan-bot/luckyhan-app/main/reader/latest.json';
+  var RD_REP = 'https://raw.githubusercontent.com/luckyhan-bot/luckyhan-report/main/data/';
+  var GRP = { shop: '가게', brief: '모닝 브리프', misang: '미장 아침노트', flow: '수급', report: '증권 리포트' };
+  var rd = { open: false, book: null, rep: null, pages: [], idx: 0, at: 0, lastKey: 0 };
+  var rdOpt = load('rdOpt', null) || { fs: 19 };
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function mark(s) {
+    return esc(s || '').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/\n/g, '<br>');
+  }
+  function won(v) { return v ? fmt(v, 0) + '원' : '—'; }
+  var DIRS = { up: ['상향', '▲'], down: ['하향', '▼'], keep: ['유지', '—'], 'new': ['신규', '★'], none: ['', ''] };
+  function opName(o) { return o === 'NR' ? '의견없음' : (o || ''); }
+  function upTxt(u) { return u == null ? '-' : (u > 0 ? '+' : '') + (+u).toFixed(1) + '%'; }
+  // 리포트 앱(luckyhan-report)의 슬라이드 순서·카드 모양을 흑백으로 옮김: 표지 → 업종 지도 → 총정리 → 투자의견 → 종목별
+  function reportChapters(r) {
+    if (!r || !r.stocks) return [];
+    var out = [], i, j, k, st = r.stocks, md = (r.date || '').slice(5).replace('-', '/');
+    var bmd = (r.basis || '').slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
+    var sub = 'REPORT BRIEF · ' + (r.date || '').replace(/-/g, '.');
+    // 1) 표지
+    var head = r.headline, hl = '';
+    if (head && head.join) hl = head[0] + (head[1] ? '\n**' + head[1] + '**' : ''); else hl = String(head || '');
+    hl = hl.replace(/\s*\|\s*/g, ' ');
+    var bl = [{ t: 'tag', x: r.type === 'weekly' ? '주말 다시보기' : '증권사 리포트 ' + st.length + '선', s: r.type === 'weekly' ? '' : '오늘 나온 ' + (r.totalReports || st.length) + '건 중 3분 요약' }];
+    bl.push({ t: 'lead', x: hl });
+    if (r.dek) bl.push({ t: 'p', x: r.dek });
+    var tc = (r.counts && r.counts.target) || {}, oc = (r.counts && r.counts.opinion) || {}, ops = [];
+    for (k in oc) if (oc.hasOwnProperty(k) && oc[k]) ops.push((k === 'NR' ? '의견없음' : k) + ' ' + oc[k]);
+    bl.push({ t: 'stat', cells: [['목표주가 변경', '▼' + (tc.down || 0) + ' —' + (tc.keep || 0) + ' ▲' + (tc.up || 0) + (tc['new'] ? ' ★' + tc['new'] : ''), '하향·유지·상향' + (tc['new'] ? '·신규' : '')],
+      ['투자의견', ops.join(' · '), ''], ['기준일 (현재가)', bmd ? bmd + ' 종가' : '-', '']] });
+    var cl = [];
+    for (i = 0; i < st.length; i++) cl.push([st[i].name, st[i].sub || '', '']);
+    bl.push({ t: 'h', x: '오늘의 ' + st.length + '종목 · 세부업종' });
+    bl.push({ t: 'kv', rows: cl, wrap: true });
+    out.push({ id: 'rep-cover', grp: 'report', title: '오늘의 리포트', sub: sub, blocks: bl });
+    // 2) 업종 지도
+    bl = []; var secs = [], bySec = {};
+    for (i = 0; i < st.length; i++) { var sc = st[i].sector || '기타'; if (!bySec[sc]) { bySec[sc] = []; secs.push(sc); } bySec[sc].push(st[i]); }
+    for (i = 0; i < secs.length; i++) {
+      bl.push({ t: 'h', x: secs[i] });
+      for (j = 0; j < bySec[secs[i]].length; j++) { var s0 = bySec[secs[i]][j]; bl.push({ t: 'li', h: s0.name + '  ·  ' + (s0.sub || ''), x: s0.line || '' }); }
+    }
+    out.push({ id: 'rep-map', grp: 'report', title: '업종 지도', sub: '업종 › 세부업종 › 한 줄 설명', blocks: bl });
+    // 3) 총정리
+    bl = []; var sg = r.signals || [];
+    for (i = 0; i < sg.length; i++) bl.push({ t: 'li', n: i + 1, h: sg[i].t, x: sg[i].d });
+    var so = r.standouts || [];
+    if (so.length) {
+      var rows = [];
+      for (i = 0; i < so.length; i++) rows.push([(so[i].dir === 'up' ? '▲ ' : so[i].dir === 'down' ? '▼ ' : '') + so[i].name, so[i].tag || '', so[i].note || '']);
+      bl.push({ t: 'h', x: '눈에 띈 종목' }); bl.push({ t: 'kv', rows: rows, wrap: true });
+    }
+    out.push({ id: 'rep-sum', grp: 'report', title: (r.type === 'weekly' ? '밀렸던 리포트에서 읽히는 ' : '리포트 ' + st.length + '개에서 읽히는 ') + sg.length + '가지 시그널', sub: '총정리', blocks: bl });
+    // 4) 투자의견 한눈에 (상승여력 순)
+    var ord = st.slice(0).sort(function (a, b) { return (b.upside == null ? -1e9 : b.upside) - (a.upside == null ? -1e9 : a.upside); });
+    rows = [];
+    for (i = 0; i < ord.length; i++) {
+      var d0 = DIRS[ord[i].targetDir] || DIRS.none;
+      rows.push([(i + 1) + '. ' + ord[i].name + ' ' + opName(ord[i].opinion), ord[i].target ? fmt(ord[i].target, 0) + (d0[0] ? ' ' + d0[1] + d0[0] : '') : '목표가 없음', upTxt(ord[i].upside)]);
+    }
+    out.push({ id: 'rep-op', grp: 'report', title: '투자의견 한눈에', sub: '목표주가 대비 상승여력 순 · 현재가는 ' + (bmd || '-') + ' 종가', blocks: [{ t: 'kv', rows: rows }] });
+    // 5) 종목별 카드
+    for (i = 0; i < st.length; i++) {
+      var s = st[i], dr = DIRS[s.targetDir] || DIRS.none, b2 = [];
+      b2.push({ t: 'note', x: '**' + (s.broker || '') + '** · “' + (s.title || '') + '”' });
+      if (s.pushed) { b2.push({ t: 'box', k: '왜 밀렸나', x: s.pushed }); b2.push({ t: 'box', k: '왜 골랐나', x: s.chosen || '' }); }
+      var tg = s.target ? fmt(s.target, 0) + '원' : '미제시';
+      var tgs = s.target ? (dr[1] + ' ' + dr[0] + (s.targetPrev && s.targetPrev !== s.target ? ' (기존 ' + fmt(s.targetPrev, 0) + ')' : '')) : '목표가 없음';
+      b2.push({ t: 'stat', cells: [['투자의견', opName(s.opinion), s.opinionChanged ? '의견 변경' : s.targetDir === 'new' ? '신규' : s.opinion === 'NR' ? '' : '유지'],
+        ['목표주가', tg, tgs], ['현재가 (' + (bmd || '') + ')', s.price ? fmt(s.price, 0) + '원' : '-', ''], [s.upside != null && s.upside < 0 ? '하락여력' : '상승여력', upTxt(s.upside), '']] });
+      var ab = s.about; if (ab && ab.join) ab = ab.join(' ');
+      if (ab) b2.push({ t: 'box', k: '어떤 회사?', x: ab });
+      if (s.rivals && s.rivals.length) b2.push({ t: 'note', x: '경쟁사: ' + s.rivals.join(', ') });
+      if (s.thesis) b2.push({ t: 'box', k: '증권사 결론', x: s.thesis, strong: true });
+      var pts = s.points || [];
+      if (pts.length) b2.push({ t: 'h', x: '핵심 포인트' });
+      for (j = 0; j < pts.length; j++) b2.push(typeof pts[j] === 'string' ? { t: 'li', n: j + 1, h: '', x: pts[j] } : { t: 'li', n: j + 1, h: pts[j].h, x: pts[j].d });
+      if (s.metrics && s.metrics.length) { var mc = []; for (j = 0; j < s.metrics.length; j++) mc.push([s.metrics[j][0], s.metrics[j][1], '']); b2.push({ t: 'stat', cells: mc }); }
+      if (s.risk) b2.push({ t: 'box', k: '체크', x: s.risk });
+      out.push({ id: 'rep' + i, grp: 'report', title: s.name, sub: (s.sector || '') + ' › ' + (s.sub || '') + '  ' + (s.code || ''), blocks: b2 });
+    }
+    return out;
+  }
+  function blockHTML(b) {
+    if (b.t === 'lead') return '<div class="lead">' + mark(b.x) + '</div>';
+    if (b.t === 'h') return '<div class="h">' + mark(b.x) + '</div>';
+    if (b.t === 'note') return '<div class="note">' + mark(b.x) + '</div>';
+    if (b.t === 'li') return '<div class="li"><div class="lh">' + (b.n ? '<span class="no">' + b.n + '</span>' : '') + mark(b.h) + '</div>' + (b.x ? '<div class="lx">' + mark(b.x) + '</div>' : '') + '</div>';
+    if (b.t === 'unlock') return '<div class="unl"><div class="p">' + mark(b.x) + '</div><table class="ub"><tr><td><input id="rdPass" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="암호"></td><td class="b"><button id="rdUnlock" class="on">열기</button></td></tr></table><div class="note" id="rdLockMsg">' + mark(b.m || '') + '</div></div>';
+    if (b.t === 'tag') return '<div class="tag"><span>' + esc(b.x) + '</span>' + (b.s ? ' ' + esc(b.s) : '') + '</div>';
+    if (b.t === 'box') return '<div class="box' + (b.strong ? ' st' : '') + '"><div class="bk">' + esc(b.k) + '</div>' + mark(b.x) + '</div>';
+    if (b.t === 'stat') {
+      var g = '<table class="stat"><tr>';
+      for (var q = 0; q < b.cells.length; q++) g += '<td style="width:' + Math.floor(100 / b.cells.length) + '%"><div class="sl">' + esc(b.cells[q][0]) + '</div><div class="sv">' + esc(b.cells[q][1]) + '</div>' + (b.cells[q][2] ? '<div class="ss">' + esc(b.cells[q][2]) + '</div>' : '') + '</td>';
+      return g + '</tr></table>';
+    }
+    if (b.t === 'kv') {
+      var h = '<table class="kv' + (b.wrap ? ' wrap' : '') + '">';
+      for (var i = 0; i < b.rows.length; i++) h += '<tr><td class="a">' + esc(b.rows[i][0]) + '</td><td class="b">' + esc(b.rows[i][1] || '') + '</td><td class="c">' + esc(b.rows[i][2] || '') + '</td></tr>';
+      return h + '</table>';
+    }
+    return '<div class="p">' + mark(b.x) + '</div>';
+  }
+  function chHead(c, first) {
+    if (!first) return '<div class="cont">' + esc(c.title) + ' (이어서)</div>';
+    return '<div class="ch"><div class="g">' + esc(GRP[c.grp] || '') + '</div><h1>' + esc(c.title) + '</h1>' + (c.sub ? '<div class="s">' + esc(c.sub) + '</div>' : '') + '</div>';
+  }
+  // 긴 문단은 문장 단위로 쪼갬
+  function splitBlock(b) {
+    var key = b.t === 'li' ? 'x' : 'x', txt = b[key] || '';
+    if (txt.length < 40) return null;
+    var cut = Math.floor(txt.length / 2), k = txt.indexOf('. ', cut);
+    if (k < 0 || k > txt.length - 10) k = txt.lastIndexOf(' ', cut);
+    if (k < 1) return null;
+    var a = {}, c = {}, p;
+    for (p in b) if (b.hasOwnProperty(p)) { a[p] = b[p]; c[p] = b[p]; }
+    a[key] = txt.slice(0, k + 1); c[key] = txt.slice(k + 1).replace(/^\s+/, '');
+    if (b.t === 'li') { c.h = ''; c.n = 0; }
+    return [a, c];
+  }
+  function paginate() {
+    var m = $('rdMeasure'), body = $('rdBody');
+    var W = body.clientWidth, H = body.clientHeight;
+    if (H < 100) { W = window.innerWidth - 36; H = window.innerHeight - 6 * 16 - 14; }
+    m.style.width = W + 'px'; m.style.height = H + 'px';
+    body.style.fontSize = rdOpt.fs + 'px';
+    function fits(html, fs) { m.style.fontSize = fs + 'px'; m.innerHTML = html; return m.scrollHeight <= m.clientHeight + 1; }
+    var chs = rd.chapters || [], pages = [], ci, i, guard = 0;
+    for (ci = 0; ci < chs.length; ci++) {
+      var c = chs[ci], all = chHead(c, true), f;
+      for (i = 0; i < c.blocks.length; i++) all += blockHTML(c.blocks[i]);
+      c.page = pages.length;
+      // 한 장에 거의 들어가면 글자를 조금 줄여 한 장으로
+      var one = 0;
+      for (f = rdOpt.fs; f >= Math.max(14, rdOpt.fs - 2); f--) if (fits(all, f)) { one = f; break; }
+      if (one) { pages.push({ c: ci, html: '<div style="font-size:' + one + 'px">' + all + '</div>' }); continue; }
+      m.style.fontSize = rdOpt.fs + 'px';
+      var queue = c.blocks.slice(0), cur = chHead(c, true), n = 0;
+      while (queue.length && guard++ < 3000) {
+        var b = queue[0], piece = blockHTML(b);
+        // 소제목은 다음 덩어리와 함께
+        if (b.t === 'h' && queue.length > 1) piece += blockHTML(queue[1]);
+        m.innerHTML = cur + piece;
+        if (m.scrollHeight <= m.clientHeight + 1) { cur += blockHTML(b); n++; queue.shift(); continue; }
+        if (n === 0 || b.t === 'h') {
+          if (b.t === 'h' && n === 0) { cur += blockHTML(b); n++; queue.shift(); continue; }
+          if (b.t !== 'h') {
+            var sp = splitBlock(b);
+            if (sp && sp[0].x && sp[1].x) { queue.splice(0, 1, sp[0], sp[1]); continue; }
+            cur += piece; n++; queue.shift(); // 쪼갤 수 없으면 그냥 넣음
+            continue;
+          }
+        }
+        pages.push({ c: ci, html: cur }); cur = chHead(c, false); n = 0;
+      }
+      pages.push({ c: ci, html: cur });
+    }
+    // 목차 (여러 장이 될 수 있음)
+    m.style.fontSize = rdOpt.fs + 'px';
+    function tocPages(off) {
+      var head = '<div class="ch"><div class="g">하루 읽을거리</div><h1>' + esc(rd.dayLabel || '') + '</h1><div class="s">' + esc(rd.made || '') + '</div></div>';
+      var out = [], cur = head + '<div class="toc">', lastG = '', k, row;
+      if (!chs.length) return [head + '<div class="msg">아직 읽을거리가 없어요.<br>' + esc(rd.err || '') + '</div>'];
+      for (k = 0; k < chs.length; k++) {
+        var pg = chs[k].page + off;
+        row = '';
+        if (chs[k].grp !== lastG) { lastG = chs[k].grp; row += '<div class="tg">' + esc(GRP[lastG] || '') + '</div>'; }
+        row += '<div data-go="' + pg + '"><b data-go="' + pg + '">' + (pg + 1) + '</b>' + esc(chs[k].title) + '</div>';
+        m.innerHTML = cur + row + '</div>';
+        if (m.scrollHeight > m.clientHeight + 1) { out.push(cur + '</div>'); cur = '<div class="cont">목차 (이어서)</div><div class="toc">'; }
+        cur += row;
+      }
+      out.push(cur + '</div>');
+      return out;
+    }
+    var tp = tocPages(1);
+    if (tp.length > 1) tp = tocPages(tp.length);
+    for (ci = 0; ci < chs.length; ci++) chs[ci].page += tp.length;
+    for (i = tp.length - 1; i >= 0; i--) pages.unshift({ c: -1, html: tp[i] });
+    m.innerHTML = '';
+    rd.pages = pages;
+  }
+  function showPage(i) {
+    var n = rd.pages.length;
+    if (!n) return;
+    rd.idx = Math.max(0, Math.min(n - 1, i));
+    var p = rd.pages[rd.idx], c = p.c >= 0 ? rd.chapters[p.c] : null;
+    $('rdBody').innerHTML = p.html;
+    $('rdTitle').innerHTML = c ? esc((GRP[c.grp] || '') + ' · ' + c.title) : '목차';
+    $('rdNo').innerHTML = (rd.idx + 1) + ' / ' + n;
+    save('rdPos', { d: rd.key, i: rd.idx });
+  }
+  function rdNext() { if (rd.idx < rd.pages.length - 1) showPage(rd.idx + 1); }
+  function rdPrev() { if (rd.idx > 0) showPage(rd.idx - 1); }
+  function build() {
+    var b = rd.book || { chapters: [] }, chs = [], i;
+    if (b.locked) {
+      var kk = load('rdKey', null), opened = kk && kk.salt === b.locked.salt ? LK.open(kk.k, b.locked) : null;
+      if (opened && opened.chapters) { for (i = 0; i < opened.chapters.length; i++) chs.push(opened.chapters[i]); }
+      else chs.push({ id: 'lock', grp: 'shop', title: '가게 장은 잠겨 있어요', sub: '날씨·굽는 양·예상매출 ' + (b.lockedTitles || '') + '장',
+        blocks: [{ t: 'unlock', x: '처음 한 번만 암호를 넣어 주세요. 이 크레마에 기억해 두고, 다음부터는 바로 열려요.', m: kk ? '저장된 암호로 열리지 않아요. 암호를 다시 넣어 주세요.' : '' }] });
+    }
+    for (i = 0; i < b.chapters.length; i++) chs.push(b.chapters[i]);
+    var rc = reportChapters(rd.rep);
+    for (i = 0; i < rc.length; i++) chs.push(rc[i]);
+    rd.chapters = chs;
+    var d = b.date || (rd.rep && rd.rep.date) || '';
+    if (d) {
+      var dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+      rd.dayLabel = (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일 ' + WEEK[dt.getDay()] + '요일';
+    }
+    rd.made = b.made ? '아침 자료 ' + b.made.slice(11) + ' 정리' + (rd.rep ? ' · 리포트 ' + rd.rep.date.slice(5).replace('-', '/') : '') : '';
+    rd.key = d + '|' + chs.length;
+    paginate();
+    var pos = load('rdPos', null);
+    showPage(pos && pos.d === rd.key ? pos.i : 0);
+  }
+  function rdLoad() {
+    rd.at = Date.now();
+    var left = 2, t = Math.floor(Date.now() / 300000);
+    function one() { if (--left === 0) { save('rdCache', { book: rd.book, rep: rd.rep }); build(); } }
+    getJSON(RD_BOOK + '?t=' + t, null, function (err, j) { if (!err && j && j.chapters) rd.book = j; else if (err) rd.err = '받기 실패: ' + err; one(); });
+    getJSON(RD_REP + 'index.json?t=' + t, null, function (err, ix) {
+      var day = ix && ix.days && ix.days[0] && ix.days[0].date;
+      if (err || !day) { one(); return; }
+      getJSON(RD_REP + day + '.json?t=' + t, null, function (e2, r) { if (!e2 && r && r.stocks) rd.rep = r; one(); });
+    });
+  }
+  function rdOpen() {
+    rd.open = true; save('rdOpen', true);
+    $('reader').style.display = 'block'; $('app').style.visibility = 'hidden';
+    if (!rd.pages.length) {
+      var c = load('rdCache', null);
+      if (c) { rd.book = c.book; rd.rep = c.rep; build(); }
+      else { $('rdBody').innerHTML = '<div class="msg">읽을거리 받는 중…</div>'; }
+    }
+    if (Date.now() - rd.at > 600000) rdLoad();
+  }
+  function rdClose() {
+    rd.open = false; save('rdOpen', false);
+    $('reader').style.display = 'none'; $('app').style.visibility = 'visible';
+    refreshAll();
+  }
+  $('bRead').onclick = rdOpen;
+  $('rdClose').onclick = rdClose;
+  $('rdNext').onclick = rdNext;
+  $('rdPrev').onclick = rdPrev;
+  $('rdToc').onclick = function () { showPage(0); };
+  function rdFont(d) {
+    rdOpt.fs = Math.max(14, Math.min(30, rdOpt.fs + d)); save('rdOpt', rdOpt);
+    var c = rd.pages[rd.idx], ch = c ? c.c : -1;
+    paginate();
+    showPage(ch >= 0 ? rd.chapters[ch].page : 0);
+  }
+  $('rdSmall').onclick = function () { rdFont(-2); };
+  $('rdBig').onclick = function () { rdFont(2); };
+  // 화면 누르기: 왼쪽 1/3 이전, 나머지 다음, 목차 줄은 그 장으로
+  $('rdBody').onclick = function (e) {
+    e = e || window.event;
+    var t = e.target || e.srcElement, go = t && t.getAttribute ? t.getAttribute('data-go') : null;
+    if (t && t.id === 'rdUnlock') { rdTryUnlock(); return; }
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TD' && t.className === 'b')) return;
+    if (go !== null) { showPage(+go); return; }
+    var x = e.clientX || (e.changedTouches && e.changedTouches[0].clientX) || 0;
+    if (x < window.innerWidth / 3) rdPrev(); else rdNext();
+  };
+  function rdTryUnlock() {
+    var inp = $('rdPass'), msg = $('rdLockMsg'), box = rd.book && rd.book.locked;
+    if (!inp || !box) return;
+    var v = inp.value;
+    if (v.replace(/[\s\-]/g, '').length < 8) { msg.innerHTML = '암호를 끝까지 넣어 주세요.'; return; }
+    inp.blur();
+    msg.innerHTML = '푸는 중이에요… (몇 초 걸려요)';
+    setTimeout(function () {
+      var k = LK.key(v, box);
+      if (LK.open(k, box)) { save('rdKey', { salt: box.salt, k: k }); build(); showPage(1); }
+      else { msg.innerHTML = '<b>암호가 맞지 않아요.</b> 다시 확인해 주세요.'; }
+    }, 60);
+  }
+  // 키보드(페이지 키가 웹 화면으로 오는 기기)
+  document.onkeydown = function (e) {
+    if (!rd.open) return;
+    e = e || window.event;
+    var tg = e.target || e.srcElement;
+    if (tg && tg.tagName === 'INPUT') { if ((e.keyCode || e.which) === 13) { rdTryUnlock(); if (e.preventDefault) e.preventDefault(); return false; } return; }
+    var k = e.keyCode || e.which;
+    if (k === 34 || k === 39 || k === 40 || k === 32) { rd.lastKey = Date.now(); rdNext(); }
+    else if (k === 33 || k === 37 || k === 38) { rd.lastKey = Date.now(); rdPrev(); }
+    else return;
+    if (e.preventDefault) e.preventDefault();
+    return false;
+  };
+  window.__rd = rd;
+
   // ---------- 시작 ----------
   for (var q = 0; q < IDX.length; q++) drawIdx(IDX[q]);
   drawStrip('nq'); drawStrip('us10y'); drawStrip('wti');
@@ -1085,7 +1524,10 @@ body.portrait #wl td.nm { max-width: 12rem; }
       drawStrip('nq'); drawStrip('us10y'); drawStrip('wti'); renderWL(); drawHead(); drawChart(); tick();
       setHTML('upd', '갱신 13:05 · 3분마다');
     });
-  } else refreshAll();
+  } else if (window.__RDMOCK__) {
+    window.__RDMOCK__(rd, function (book, rep, page) { rd.book = book; rd.rep = rep; rd.open = true; rd.at = Date.now(); $('reader').style.display = 'block'; $('app').style.visibility = 'hidden'; build(); showPage(page || 0); });
+  } else if (load('rdOpen', false)) rdOpen();
+  else refreshAll();
 })();
 </script>
 </body>
