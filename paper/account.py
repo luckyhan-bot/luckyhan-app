@@ -1,12 +1,12 @@
 """가상 계좌: 하루 1% 앱처럼 사람별 계좌를 기록 → paper/account.json, paper/account.md
-규칙: 처음 시작 금액 START(기본 1,000만 원). 매일 그날 시작 금액을 그날 고른 종목 수로 똑같이 나눠
+규칙: 처음 시작 금액 START(기본 100만 원). 매일 그날 시작 금액을 그날 고른 종목 수로 똑같이 나눠
 매수가(저녁 픽 = 9시 시가, 10시 픽 = 10시 가격)에 살 수 있는 만큼(수수료 포함) 사고,
 +1%(호가 올림)에 닿으면 그 가격에 팔고, 못 닿으면 종가에 팜. 세금·수수료 포함. 남는 돈은 현금으로 둠."""
 import json, os, glob, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from review import review, FEE, TAX
 
-START = int(os.environ.get("START", "10000000"))
+START = int(os.environ.get("START", "1000000"))
 WHO = {"user": "사용자", "claude": "Claude"}
 
 def main():
