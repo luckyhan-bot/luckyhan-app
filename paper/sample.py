@@ -29,7 +29,8 @@ ticks = {}
 if os.path.exists(OUT):
     ticks = json.load(open(OUT))
 codes, last_pick = set(), 0
-while now().strftime("%H%M") < "1531":
+STOP = os.environ.get("STOP", "1531")
+while now().strftime("%H%M") < STOP:
     if time.time() - last_pick > 60:
         codes |= picks(); last_pick = time.time()
     hm = now().strftime("%H:%M:%S")
@@ -43,6 +44,8 @@ while now().strftime("%H%M") < "1531":
             except Exception as e:
                 print("시세 실패", c, e)
     time.sleep(20)
+if STOP < "1531":   # 중간 저장 (작업 한 번이 6시간을 넘지 않게 나눠서 실행)
+    json.dump(ticks, open(OUT, "w"), ensure_ascii=False); raise SystemExit(0)
 # 마감 뒤: 일봉(시가·고가·저가·종가)도 같이
 for c in ticks:
     try:

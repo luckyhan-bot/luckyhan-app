@@ -10,17 +10,31 @@ concurrency:
   group: paper-trade
   cancel-in-progress: false
 jobs:
-  run:
+  am:   # 장 시작 전 ~ 12:00
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: claude/admiring-noether-yofrdd
+        with: { ref: claude/admiring-noether-yofrdd }
+      - run: python3 paper/sample.py
+        env: { STOP: "1200" }
+      - run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add paper/ticks
+          git commit -m "paper ticks $(TZ=Asia/Seoul date +%F) $(TZ=Asia/Seoul date +%H:%M)" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin claude/admiring-noether-yofrdd && git push -q origin HEAD:claude/admiring-noether-yofrdd && break; sleep 5; done
+  pm:   # 12:00 ~ 장 마감 (오전 기록에 이어서)
+    needs: am
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/admiring-noether-yofrdd }
       - run: python3 paper/sample.py
       - run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
           git add paper/ticks
-          git commit -m "paper ticks $(TZ=Asia/Seoul date +%F)" || exit 0
+          git commit -m "paper ticks $(TZ=Asia/Seoul date +%F) $(TZ=Asia/Seoul date +%H:%M)" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase origin claude/admiring-noether-yofrdd && git push -q origin HEAD:claude/admiring-noether-yofrdd && break; sleep 5; done
