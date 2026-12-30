@@ -25,11 +25,13 @@ def picks():
         return set()
 
 
+STOP = os.environ.get("STOP", "1531")
+if now().strftime("%H%M") >= STOP and not os.path.exists(OUT):
+    print("기록할 시간이 아니에요 (저녁에 고른 종목은 다음 날 아침 기록 시작 때 같이 기록)"); raise SystemExit(0)
 ticks = {}
 if os.path.exists(OUT):
     ticks = json.load(open(OUT))
 codes, last_pick = set(), 0
-STOP = os.environ.get("STOP", "1531")
 while now().strftime("%H%M") < STOP:
     if time.time() - last_pick > 60:
         codes |= picks(); last_pick = time.time()

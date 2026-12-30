@@ -22,13 +22,14 @@ def calc(after, buy, at):
             "closePct": round((after[-1][1] / buy - 1) * 100, 2) if after else None}
 
 def review(day):
-    """두 가지로 계산: open = 9시 시가에 매수, ten = 10시(고른 시각이 더 늦으면 그 시각) 첫 시세에 매수"""
+    """slot: eve = 전날 저녁 고른 종목 → 본 결과는 open(9시 시가 매수), ten = 10시에 고른 종목 → 본 결과는 ten(10시 첫 시세 매수).
+    참고용으로 둘 다 계산해 둠"""
     pk = json.load(open(f"paper/picks/{day}.json"))
     tk = json.load(open(f"paper/ticks/{day}.json")) if os.path.exists(f"paper/ticks/{day}.json") else {}
     out = []
     for p in pk["picks"]:
         d = tk.get(p["code"], {}); t = [x for x in d.get("t", []) if "09:00:00" <= x[0] <= "15:30:59"]
-        r = {"who": p["who"], "code": p["code"], "name": p.get("name"), "reason": p.get("reason", ""), "day": d.get("day")}
+        r = {"who": p["who"], "slot": p.get("slot", "ten"), "code": p["code"], "name": p.get("name"), "reason": p.get("reason", ""), "day": d.get("day")}
         if not t:
             r["err"] = "시세 기록 없음"; out.append(r); continue
         at = p.get("at", "10:00"); at = at + ":00" if len(at) == 5 else at
