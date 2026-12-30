@@ -470,12 +470,15 @@ header .hr{display:flex;align-items:center;gap:6px}
     <!-- 탭4: 월별 -->
     <section class="page" id="p-month">
       <div class="card mtop">
-        <div class="r"><div><div class="k">처음 시작 금액 · 2026.12.11</div><div class="v" id="mStartV"></div></div>
-          <button class="linkbtn" id="mEdit" type="button">시작 금액 바꾸기</button></div>
+        <div class="r"><div><div class="k">처음 시작 금액 · <span id="mStartD"></span></div><div class="v" id="mStartV"></div></div>
+          <button class="linkbtn" id="mEdit" type="button">시작 바꾸기</button></div>
         <div id="mBox" style="display:none;margin-top:8px">
+          <div class="label">시작일</div>
+          <div class="field"><input id="mDate" type="date" min="2026-01-01" max="2028-12-31" style="width:100%"></div>
+          <div class="label" style="margin-top:8px">시작 금액</div>
           <div class="inrow"><div class="field"><input id="mStart" class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span class="unit">원</span></div>
           <button class="btn" id="mSave" type="button">저장</button></div>
-          <div class="hint">바꾸면 계획 금액이 모두 다시 계산돼요. 기록은 그대로예요.</div>
+          <div class="hint">바꾸면 계획 금액이 모두 다시 계산돼요. 기록은 지워지지 않아요 (시작일보다 앞선 기록은 계산에서만 빠져요).<br>쉬는 날을 고르면 그다음 거래일부터 시작해요.</div>
         </div>
         <div class="r profit"><div><div class="k" id="mNowK">현재 금액</div><div class="v" id="mNow"></div></div>
           <div><div class="k" style="text-align:right">시작 대비 수익률</div><div class="pr" id="mRate"></div><div class="pw" id="mWon"></div></div></div>
@@ -584,6 +587,9 @@ const WD = ["일", "월", "화", "수", "목", "금", "토"];
 function label(k) { const [, m, d] = parts(k); return m + "월 " + d + "일 (" + WD[dowOf(k)] + ")"; }
 
 const HOL = {
+  "2026-01-01": "신정", "2026-02-16": "설날", "2026-02-17": "설날", "2026-02-18": "설날", "2026-03-02": "삼일절 대체",
+  "2026-05-01": "근로자의 날", "2026-05-05": "어린이날", "2026-05-25": "부처님 오신 날 대체", "2026-06-03": "지방선거",
+  "2026-08-17": "광복절 대체", "2026-09-24": "추석", "2026-09-25": "추석", "2026-10-05": "개천절 대체", "2026-10-09": "한글날",
   "2026-12-25": "성탄절", "2026-12-31": "연말 휴장",
   "2027-01-01": "신정", "2027-02-08": "설날", "2027-02-09": "설 대체", "2027-03-01": "삼일절",
   "2027-05-03": "휴장일", "2027-05-05": "어린이날", "2027-05-13": "부처님 오신 날", "2027-07-19": "제헌절 대체",
@@ -596,8 +602,12 @@ function holName(k) { const y = +k.slice(0, 4); return y >= 2028 ? (FIXED[k.slic
 function isTrading(k) { const w = dowOf(k); return w !== 0 && w !== 6 && !holName(k); }
 function nextTrading(k) { while (!isTrading(k)) k = addDays(k, 1); return k; }
 
-const START = "2026-12-11";
-const IDX = {}; let idxEnd = START, idxN = 0;
+const MIN_START = "2026-01-01";   // 휴장일 목록이 있는 날부터
+let START = nextTrading(S.startDate && S.startDate >= MIN_START ? S.startDate : "2026-12-11");
+let IDX = {}, idxEnd = START, idxN = 0;
+function setStart(k) {             // 시작일 바꾸기: 거래일 번호·달별 계획 다시 계산
+  START = nextTrading(k); S.startDate = START; IDX = {}; idxEnd = START; idxN = 0; MB = {};
+}
 function idxOf(k) {               // 시작일부터 몇 번째 거래일인지 (0부터)
   if (k < START) return -1;
   while (idxEnd <= k) { if (isTrading(idxEnd)) IDX[idxEnd] = idxN++; idxEnd = addDays(idxEnd, 1); }
@@ -628,7 +638,7 @@ const planEnd = k => { const b = monthBase(k.slice(0, 7)); return b.base * Math.
 const planStart = k => { const b = monthBase(k.slice(0, 7)); return b.base * Math.pow(1.01, idxOf(k) - b.from); };     // 그날 시작 계획
 
 /* ===== 기록 ===== */
-const recKeys = () => Object.keys(S.records).filter(k => S.records[k] > 0).sort();
+const recKeys = () => Object.keys(S.records).filter(k => S.records[k] > 0 && k >= START).sort();   // 시작일 전 기록은 계산에서 빼요 (지우진 않음)
 function hasRecBefore(k) { return recKeys().some(r => r < k); }
 function startFor(k) {            // 그날 시작 금액 = 직접 바꾼 값 > 그 전 가장 최근 기록 > 처음 시작 금액
   if (S.starts[k] > 0) return S.starts[k];
@@ -915,12 +925,12 @@ $("mList").addEventListener("click", e => {
 function renderMonth() {
   if (openMonth === null) { const t = todayTrade(); openMonth = t.slice(0, 7); }
   const today = kstToday(); const [ty, tm] = parts(today);
-  const keys = recKeys(); const last = keys.length ? parts(keys[keys.length - 1]) : [2026, 12];
+  const keys = recKeys(); const last = keys.length ? parts(keys[keys.length - 1]) : parts(START);
   let endY = 2027, endM = 12;
   const later = (y, m) => y > endY || (y === endY && m > endM);
   if (later(ty, tm + 3 > 12 ? 12 : tm + 3)) { endY = ty; endM = Math.min(12, tm + 3); }
   if (later(last[0], last[1])) { endY = last[0]; endM = last[1]; }
-  let y = 2026, m = 12, h = "";
+  let [y, m] = parts(START), h = "";
   while (!(y > endY || (y === endY && m > endM))) {
     const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
     let lastT = null, lastR = null;
@@ -955,6 +965,7 @@ function renderMonth() {
   $("mList").innerHTML = h + '<div class="small" style="margin:0 4px 12px">매달 계획은 <b>지난달 마지막 마감 금액</b>에서 다시 하루 1%씩 시작해요 (첫 달은 처음 시작 금액).<br>지난달이 아직 안 끝났으면 마지막 기록에서 남은 날 하루 1%씩 간다고 보고 <b>예상</b>으로 넣고, 달이 끝나 마감 금액을 저장하면 그 금액으로 바뀌어요.<br>목표 금액 = 그달 마지막 거래일의 계획 금액 · 실제 금액 = 그달 마지막 기록</div>';
   // 맨 위: 처음 시작 금액 대비 지금 수익률
   $("mStartV").textContent = won(S.startAmt) + "원";
+  { const [sy, sm, sd] = parts(START); $("mStartD").textContent = sy + "." + pad(sm) + "." + pad(sd); }
   const lk = keys.length ? keys[keys.length - 1] : null, now = lk ? S.records[lk] : S.startAmt;
   $("mNowK").textContent = lk ? "현재 금액 (" + parts(lk)[1] + "/" + parts(lk)[2] + " 마감)" : "현재 금액 (기록 없음)";
   $("mNow").textContent = won(now) + "원";
@@ -965,14 +976,18 @@ function renderMonth() {
 bindInput($("mStart"), v => show($("mStart"), v));
 $("mEdit").addEventListener("click", () => {
   const box = $("mBox"), open = box.style.display === "none";
-  box.style.display = open ? "block" : "none"; $("mEdit").textContent = open ? "닫기" : "시작 금액 바꾸기";
-  if (open) { show($("mStart"), S.startAmt); $("mStart").focus(); }
+  box.style.display = open ? "block" : "none"; $("mEdit").textContent = open ? "닫기" : "시작 바꾸기";
+  if (open) { show($("mStart"), S.startAmt); $("mDate").value = START; }
 });
 $("mSave").addEventListener("click", () => {
   const v = parseNum($("mStart").value);
   if (!v) { toast("금액을 입력해 주세요"); show($("mStart"), S.startAmt); return; }
-  S.startAmt = v; save(); $("mBox").style.display = "none"; $("mEdit").textContent = "시작 금액 바꾸기";
-  renderAll(); toast("시작 금액 " + won(v) + "원으로 바꿨어요");
+  const d = $("mDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < "2026-01-01" || d > "2028-12-31") { toast("시작일을 2026~2028년 안에서 골라 주세요"); return; }
+  S.startAmt = v; setStart(d); save(); $("mBox").style.display = "none"; $("mEdit").textContent = "시작 바꾸기";
+  openMonth = null; setCalTo(todayTrade()); renderAll();
+  const [, sm, sd] = parts(START);
+  toast(sm + "/" + sd + "부터 " + won(v) + "원으로 시작해요");
 });
 
 /* ===== 탭 전환 ===== */
