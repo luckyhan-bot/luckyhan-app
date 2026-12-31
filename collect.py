@@ -59,6 +59,41 @@ SECTORS = [
     ("방산", ["012450", "079550", "047810", "064350", "272210", "103140"]),
     ("K-컬처", ["352820", "035900", "041510", "122870", "035760", "253450", "376300", "278470"]),
 ]
+# 주도섹터 탭: 테마별 대표 종목 (종목별 등락률을 같은 비중으로 평균해 섹터 지수를 만듦)
+LEAD_SECTORS = [
+    ("반도체 대형주", ["005930", "000660"]),   # 삼성전자 SK하이닉스
+    ("반도체 소부장", ["042700", "403870", "058470", "039030", "240810", "036930", "031980", "095340", "089030", "357780", "005290", "067310", "064760", "084370"]),   # 한미반도체 HPSP 리노공업 이오테크닉스 원익IPS 주성엔지니어링 피에스케이홀딩스 ISC 테크윙 솔브레인 동진쎄미켐 하나마이크론 티씨케이 유진테크
+    ("기판·네트워크", ["007660", "353200", "222800", "007810", "009150", "011070", "050890", "032500", "090460"]),   # 이수페타시스 대덕전자 심텍 코리아써키트 삼성전기 LG이노텍 쏠리드 케이엠더블유 비에이치
+    ("2차전지", ["373220", "006400", "247540", "086520", "003670", "066970", "005070", "361610", "078600"]),   # LG에너지솔루션 삼성SDI 에코프로비엠 에코프로 포스코퓨처엠 엘앤에프 코스모신소재 SK아이이테크놀로지 대주전자재료
+    ("바이오", ["207940", "068270", "196170", "000100", "128940", "326030", "141080", "028300", "000250", "298380"]),   # 삼성바이오로직스 셀트리온 알테오젠 유한양행 한미약품 SK바이오팜 리가켐바이오 HLB 삼천당제약 에이비엘바이오
+    ("의료AI", ["328130", "338220", "315640", "322510", "384470", "108860", "226330"]),   # 루닛 뷰노 딥노이드 제이엘케이 코어라인소프트 셀바스AI 신테카바이오
+    ("의료기기", ["214150", "336570", "145720", "039840", "043150", "041830", "228670", "039200", "214450", "145020"]),   # 클래시스 원텍 덴티움 디오 바텍 인바디 레이 오스코텍 파마리서치 휴젤
+    ("자동차", ["005380", "000270", "012330", "204320", "011210", "018880", "005850", "010690", "200880"]),   # 현대차 기아 현대모비스 HL만도 현대위아 한온시스템 에스엘 화신 서연이화
+    ("조선·중공업", ["329180", "042660", "010140", "009540", "082740", "443060", "075580", "071970"]),   # HD현대중공업 한화오션 삼성중공업 HD한국조선해양 한화엔진 HD현대마린솔루션 세진중공업 HD현대마린엔진
+    ("방산", ["012450", "064350", "079550", "103140", "272210", "065450", "003570", "010820"]),   # 한화에어로스페이스 현대로템 LIG디펜스앤에어로스페이스 풍산 한화시스템 빅텍 SNT다이내믹스 퍼스텍
+    ("우주항공", ["047810", "099320", "189300", "211270", "451760", "274090", "361390", "462350", "478340"]),   # 한국항공우주 쎄트렉아이 인텔리안테크 AP위성 컨텍 켄코아에어로스페이스 제노코 이노스페이스 나라스페이스테크놀로지
+    ("전력기기", ["267260", "010120", "298040", "103590", "033100", "006260", "000500", "001440", "062040"]),   # HD현대일렉트릭 LS ELECTRIC 효성중공업 일진전기 제룡전기 LS 가온전선 대한전선 산일전기
+    ("원자력", ["034020", "052690", "051600", "032820", "083650", "105840", "006910", "015760"]),   # 두산에너빌리티 한전기술 한전KPS 우리기술 비에이치아이 우진 보성파워텍 한국전력
+    ("태양광·신재생", ["009830", "010060", "322000", "112610", "100090", "018000", "389260", "297090"]),   # 한화솔루션 OCI홀딩스 HD현대에너지솔루션 씨에스윈드 SK오션플랜트 유니슨 대명에너지 씨에스베어링
+    ("화학·정유", ["051910", "011170", "011780", "096770", "010950", "298050", "006650", "014680", "011790"]),   # LG화학 롯데케미칼 금호석유화학 SK이노베이션 S-Oil HS효성첨단소재 대한유화 한솔케미칼 SKC
+    ("철강·비철금속", ["005490", "004020", "010130", "460860", "001430", "000670", "460850", "306200"]),   # POSCO홀딩스 현대제철 고려아연 동국제강 세아베스틸지주 영풍 동국씨엠 세아제강
+    ("건설", ["000720", "375500", "006360", "047040", "294870", "028050", "013580"]),   # 현대건설 DL이앤씨 GS건설 대우건설 IPARK현대산업개발 삼성E&A 계룡건설
+    ("운송·물류", ["011200", "003490", "000120", "028670", "086280", "180640", "005880", "002320"]),   # HMM 대한항공 CJ대한통운 팬오션 현대글로비스 한진칼 대한해운 한진
+    ("은행", ["105560", "055550", "086790", "316140", "024110", "138930", "175330", "139130"]),   # KB금융 신한지주 하나금융지주 우리금융지주 기업은행 BNK금융지주 JB금융지주 iM금융지주
+    ("증권", ["006800", "071050", "005940", "016360", "039490", "003540", "003530"]),   # 미래에셋증권 한국금융지주 NH투자증권 삼성증권 키움증권 대신증권 한화투자증권
+    ("보험", ["032830", "000810", "005830", "001450", "088350", "138040", "000370"]),   # 삼성생명 삼성화재 DB손해보험 현대해상 한화생명 메리츠금융지주 한화손해보험
+    ("소프트웨어·IT서비스", ["035420", "035720", "018260", "022100", "307950", "030520", "377300", "286940"]),   # NAVER 카카오 삼성에스디에스 포스코DX 현대오토에버 한컴 카카오페이 롯데이노베이트
+    ("게임", ["259960", "036570", "251270", "263750", "293490", "462870", "112040", "194480"]),   # 크래프톤 NC 넷마블 펄어비스 카카오게임즈 시프트업 위메이드 데브시스터즈
+    ("미디어·콘텐츠", ["253450", "035760", "030000", "067160", "036420", "241840", "086980"]),   # 스튜디오드래곤 CJ ENM 제일기획 SOOP 콘텐트리중앙 에이스토리 쇼박스
+    ("K팝·엔터", ["352820", "035900", "041510", "122870", "376300"]),   # 하이브 JYP Ent. 에스엠 와이지엔터테인먼트 디어유
+    ("화장품", ["090430", "051900", "192820", "161890", "257720", "278470", "018290", "241710", "114840"]),   # 아모레퍼시픽 LG생활건강 코스맥스 한국콜마 실리콘투 에이피알 브이티 코스메카코리아 아이패밀리에스씨
+    ("음식료", ["003230", "097950", "271560", "004370", "005300", "005180", "000080", "017810"]),   # 삼양식품 CJ제일제당 오리온 농심 롯데칠성 빙그레 하이트진로 풀무원
+    ("소비·여행", ["008770", "039130", "034230", "035250", "080160", "032350", "272450", "089590", "114090"]),   # 호텔신라 하나투어 파라다이스 강원랜드 모두투어 롯데관광개발 진에어 제주항공 GKL
+    ("배당·지주", ["034730", "003550", "267250", "078930", "000880", "001040", "000150", "028260", "006260"]),   # SK LG HD현대 GS 한화 CJ 두산 삼성물산 LS
+    ("로봇", [c for n, cs in SECTORS if n == "로봇" for c in cs]),
+]
+LEAD_HOT = 10.0     # 섹터 지수가 20일 평균보다 이 % 이상 높으면 '과열'
+LEAD_WEEKS = 12     # 주간 순위 변화 표에 보여줄 주 수
 SYNC_CHG = 2.0      # 업종 평균 등락률이 이 % 이상이고
 SYNC_UP = 0.6       # 구성 종목의 이 비율 이상이 올랐으면 '업종 동반 강세'
 
@@ -527,6 +562,139 @@ def fetch_detail(code, days, today):
     return rows[::-1]
 
 
+def build_lead(bars, ma_days, detail_days, stocks, today):
+    """주도섹터 탭 자료(lead.json): 섹터 지수 → 코스피 대비 1개월·6개월 상대강도, 국면, 수급, 주간 순위"""
+    n = len(ma_days)
+    if n < 30:
+        return
+    # 코스피 종가 (매크로 자료, 빈 날은 직전 값)
+    kmap = {}
+    for it in load("macro.json", {}).get("items", []):
+        if it.get("k") == "kospi":
+            kmap = {r[0].replace("-", ""): r[4] for r in it.get("c", [])}
+    kos, last = [], None
+    for d in ma_days:
+        last = kmap.get(d, last)
+        kos.append(last)
+    if kos[-1] is None or None in kos[:]:
+        first = next((x for x in kos if x is not None), None)
+        if first is None:
+            print("주도섹터 건너뜀: 코스피 자료 없음")
+            return
+        kos = [x if x is not None else first for x in kos]
+
+    def ret(xs, t, L):
+        a = xs[max(0, t - L)]
+        return (xs[t] / a - 1) * 100 if a else 0.0
+
+    L6 = n - 6           # 6개월(약 115거래일): 1주 전 순위와 같은 길이로 비교
+    secs = []
+    for name, codes in LEAD_SECTORS:
+        codes = list(dict.fromkeys(codes))
+        idx, ok = [100.0], 0
+        for i in range(1, n):
+            p0, p1 = bars[ma_days[i - 1]], bars[ma_days[i]]
+            rs = [p1[c][3] / p0[c][3] - 1 for c in codes if c in p0 and c in p1 and p0[c][3] > 0]
+            idx.append(idx[-1] * (1 + (sum(rs) / len(rs) if rs else 0)))
+        mem = [c for c in codes if c in bars[ma_days[-1]]]
+        if len(mem) < 2:
+            continue
+        rets = [idx[i] / idx[i - 1] - 1 for i in range(1, n)]
+        down = [r for r in rets[-L6:] if r < 0]
+        dd = (sum(r * r for r in down) / len(rets[-L6:])) ** 0.5 if down else 0
+        so = (sum(rets[-L6:]) / len(rets[-L6:])) / dd * (252 ** 0.5) if dd else 0
+        tv = sum((stocks.get(c, {}).get("p") or [0, 0, 0])[2] for c in mem)
+        fl = 0.0
+        for d in detail_days:
+            rec = load(os.path.join("days", d + ".json"), {})
+            for c in mem:
+                v = rec.get(c)
+                if v and len(v) >= 8:
+                    fl += (v[5] or 0) + (v[6] or 0)    # 기관합계 + 외국인
+        ma20 = sum(idx[-20:]) / 20
+        ma10 = sum(idx[-10:]) / 10
+        secs.append({"n": name, "cnt": len(mem), "idx": idx,
+                     "tv": round(tv), "fl": round(fl), "so": round(so, 2),
+                     "hot": 1 if (idx[-1] / ma20 - 1) * 100 >= LEAD_HOT else 0,
+                     "st": 1 if idx[-1] >= ma10 else 0,
+                     "top": sorted(mem, key=lambda c: -(stocks.get(c, {}).get("p") or [0, 0, 0])[2])[:5]})
+    if len(secs) < 4:
+        return
+
+    def pct(vals):
+        """0~100 순위 점수 (100 = 가장 강함)"""
+        order = sorted(range(len(vals)), key=lambda i: vals[i])
+        out = [0.0] * len(vals)
+        for r, i in enumerate(order):
+            out[i] = round(r / (len(vals) - 1) * 100)
+        return out
+
+    def ranking(t):
+        k1, k6 = ret(kos, t, 20), ret(kos, t, L6)
+        rel1 = [ret(s["idx"], t, 20) - k1 for s in secs]
+        rel6 = [ret(s["idx"], t, L6) - k6 for s in secs]
+        p1, p6 = pct(rel1), pct(rel6)
+        score = [(a + b) / 2 for a, b in zip(p1, p6)]
+        order = sorted(range(len(secs)), key=lambda i: (-score[i], -rel1[i]))
+        rank = [0] * len(secs)
+        for r, i in enumerate(order):
+            # 점수가 같으면 같은 순위
+            rank[i] = r + 1 if r == 0 or score[order[r - 1]] != score[i] else rank[order[r - 1]]
+        return rel1, rel6, p1, p6, rank
+
+    t = n - 1
+    rel1, rel6, p1, p6, rank = ranking(t)
+    prev = ranking(t - 5)[4]
+    out_secs = []
+    for i, s in enumerate(secs):
+        ph = ("주도" if p1[i] >= 50 else "둔화") if p6[i] >= 50 else ("부상" if p1[i] >= 50 else "소외")
+        ix = s["idx"]
+        out_secs.append({"n": s["n"], "cnt": s["cnt"], "rank": rank[i], "prev": prev[i], "ph": ph,
+                         "x": p6[i], "y": p1[i],
+                         "r1": round(ret(ix, t, 1), 2), "r5": round(ret(ix, t, 5), 2),
+                         "r20": round(ret(ix, t, 20), 2), "r6": round(ret(ix, t, L6), 2),
+                         "rel1": round(rel1[i], 1), "rel6": round(rel6[i], 1),
+                         "tv": s["tv"], "fl": s["fl"], "so": s["so"], "hot": s["hot"], "st": s["st"],
+                         "a20": 1 if ix[-1] > sum(ix[-20:]) / 20 else 0,
+                         "a120": 1 if ix[-1] > sum(ix) / len(ix) else 0,
+                         "a20p": 1 if ix[-6] > sum(ix[-25:-5]) / 20 else 0,
+                         "a120p": 1 if ix[-6] > sum(ix[:-5]) / (n - 5) else 0,
+                         "top": [[c, stocks.get(c, {}).get("n", c)] for c in s["top"]]})
+    out_secs.sort(key=lambda x: (x["rank"], -x["rel1"]))
+
+    # 주간 순위: 매주 마지막 거래일의 1개월(20거래일) 수익률 순위
+    ends = []
+    for i, d in enumerate(ma_days):
+        if i < 20:
+            continue
+        wk = dt.date(int(d[:4]), int(d[4:6]), int(d[6:])).isocalendar()[:2]
+        if ends and ends[-1][1] == wk:
+            ends[-1] = (i, wk)
+        else:
+            ends.append((i, wk))
+    ends = ends[-LEAD_WEEKS:]
+    wk = {s["n"]: [] for s in secs}
+    for i, _ in ends:
+        r = [ret(s["idx"], i, 20) for s in secs]
+        order = sorted(range(len(secs)), key=lambda j: -r[j])
+        for pos, j in enumerate(order):
+            wk[secs[j]["n"]].append(pos + 1)
+
+    kc = kos[-1]
+    save("lead.json", {
+        "date": f"{today[:4]}-{today[4:6]}-{today[6:]}",
+        "updated": kst_now().strftime("%Y-%m-%d %H:%M"),
+        "final": not (today == kst_now().strftime("%Y%m%d") and kst_now().strftime("%H%M") < "1600"),
+        "kospi": [round(kc, 2), round((kc / kos[-2] - 1) * 100, 2) if kos[-2] else 0],
+        "nstk": len({c for s in secs for c in s["top"]} | {c for _, cs in LEAD_SECTORS for c in cs if c in bars[ma_days[-1]]}),
+        "k1": round(ret(kos, t, 20), 1), "k6": round(ret(kos, t, L6), 1), "l6": L6,
+        "secs": out_secs,
+        "weeks": [f"{ma_days[i][4:6]}/{ma_days[i][6:]}" for i, _ in ends],
+        "wk": wk,
+    })
+    print("주도섹터", len(out_secs), "개, 1위:", out_secs[0]["n"])
+
+
 def run_flows():
     days = business_days()
     try:
@@ -801,6 +969,10 @@ def run_flows():
                 stocks[c]["sy"] = 1
     sectors.sort(key=lambda x: -x["tv"])
     semi = build_semi(stocks, today)
+    try:
+        build_lead(bars, ma_days, detail_days, stocks, today)
+    except Exception as e:
+        print("주도섹터 건너뜀", e)
     print("업종", len(sectors), "개, 동반 강세:", [x["n"] for x in sectors if x["strong"]])
 
     # 저녁 확정 자료일 때만 오늘 신호를 기록하고 성적표 갱신

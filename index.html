@@ -237,6 +237,49 @@ td.px{color:var(--ink);font-weight:500}
 .tabwhen{margin:8px 2px 0;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--sub);line-height:1.5}
 .tabwhen b{color:var(--ink)}
 .empty-sm{color:var(--sub);font-size:14px;padding:10px 4px 12px}
+/* ---------- 주도섹터 ---------- */
+.ld-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ld-k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ld-k .l{font-size:13px;color:var(--sub)}
+.ld-k .v{font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ld-k .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+.ld-pts{margin:0;padding:12px 16px 12px 30px;font-size:15px;line-height:1.6}
+.ld-pts li{margin:4px 0}
+.up{color:var(--buy)} .dn{color:var(--sell)}
+.ph{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.ph.주도{background:var(--buy-soft);color:var(--buy)}
+.ph.부상{background:#FDF0DC;color:#B26A00}
+.ph.둔화{background:var(--sell-soft);color:var(--sell)}
+.ph.소외{background:var(--line);color:var(--sub)}
+.ph.hot{background:#FFF4CC;color:#8A6100}
+@media (prefers-color-scheme:dark){ .ph.부상{background:#3A2A12;color:#F0B35A} .ph.hot{background:#3A3212;color:#E8C860} }
+.ld-map{padding:6px 4px 2px}
+.ld-map svg{display:block;width:100%;height:auto}
+.ld-map text{font-family:inherit;fill:var(--ink)}
+.ld-row{padding:12px 14px;border-top:1px solid var(--line)}
+.ld-row:first-child{border-top:0}
+.ld-row .t{display:flex;align-items:baseline;gap:8px}
+.ld-row .rk{width:22px;flex:none;font-weight:700;font-size:15px}
+.ld-row .mv{width:30px;flex:none;font-size:12.5px}
+.ld-row .nm{flex:1;min-width:0;font-size:16px;font-weight:500}
+.ld-row .w{font-size:15px;font-weight:700;flex:none}
+.ld-row .d{font-size:13px;color:var(--sub);margin:4px 0 0 60px;line-height:1.55}
+.ld-row .d b{font-weight:500;color:var(--ink)}
+.ld-more{display:block;width:100%;font:inherit;font-size:15px;font-weight:500;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:13px}
+.ld-bar{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:14px}
+.ld-bar .bn{width:110px;flex:none;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-bar .bt{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.ld-bar i{display:block;height:14px;border-radius:3px;min-width:3px}
+.ld-bar .bv{font-size:13px;white-space:nowrap}
+.ld-hm{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ld-hm table{border-collapse:separate;border-spacing:1.5px;font-size:11px;width:100%;table-layout:fixed}
+.ld-hm th,.ld-hm td{border:0}
+.ld-hm th{font-weight:500;color:var(--sub);padding:2px 0;font-size:9.5px;line-height:1.15;text-align:center}
+.ld-hm td{text-align:center;padding:4px 0;border-radius:3px}
+.ld-hm col.n{width:76px} .ld-hm col.c{width:26px}
+.ld-hm td.n{position:sticky;left:0;background:var(--panel);text-align:left;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;z-index:1}
+.ld-hm td.c{font-size:10.5px}
+.ld-note{font-size:12.5px;color:var(--sub);line-height:1.55;margin:8px 2px 0}
 </style>
 </head>
 <body>
@@ -1266,13 +1309,15 @@ function tabTime(k){
   const dU = DATA && DATA.updated;
   const t = k === "macro" ? (MACRO && MACRO.updated)
           : k === "morning" ? (MORNING && MORNING.at)
-          : k === "eve" ? (MACRO && MACRO.eve && MACRO.eve.at) : dU;
+          : k === "eve" ? (MACRO && MACRO.eve && MACRO.eve.at)
+          : k === "lead" ? (LEAD && LEAD.updated) : dU;
   if (!t) return "자료 없음";
   if (!/^\d{4}-\d\d-\d\d/.test(t)) return t;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const hm = t.slice(11, 16);
   const lab = t.slice(0, 10) === today ? hm : `${+t.slice(5, 7)}/${+t.slice(8, 10)} ${hm}`;
   const isData = !(k === "macro" || k === "morning" || k === "eve");
+  if (k === "lead") return lab + (LEAD && !LEAD.final ? " 잠정" : "");
   return lab + (isData && DATA && !DATA.final ? " 잠정" : "");
 }
 const MSKEY = "macro-seen-v1";
@@ -1291,7 +1336,7 @@ function markMacroSeen(){
 }
 window.addEventListener("scroll", markMacroSeen, {passive: true});
 function renderTabs(){
-  const tabs = [["macro", "매크로"], ["morning", "아침체크"], ["eve", "저녁체크"], ["fav", "즐겨찾기"], ["sig", "매매신호"]].concat(GROUPS.map(g => [g.k, g.tab]));
+  const tabs = [["macro", "매크로"], ["lead", "주도섹터"], ["morning", "아침체크"], ["eve", "저녁체크"], ["fav", "즐겨찾기"], ["sig", "매매신호"]].concat(GROUPS.map(g => [g.k, g.tab]));
   $("gtabs").innerHTML = tabs.map(([k, t]) => `<button role="tab" data-g="${k}" aria-selected="${k === TAB}" class="${k === "macro" && macroUnseen() ? "unseen" : ""}">${t}<span class="tt">${tabTime(k)}</span></button>`).join("");
   $("gtabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.g; EDIT = false; render(); });
 }
@@ -1307,6 +1352,7 @@ function renderWhen(){
     macro:   [mU, "오전 11시 이후 실행할 때 바뀌어요 (지수·금리·업종·심리)"],
     morning: [MORNING && MORNING.at, "오전 8~11시에 실행할 때만 바뀌어요 (8~9시는 개장 전 체크만)"],
     eve:     [MACRO && MACRO.eve && MACRO.eve.at, "오전 11시 이후 실행할 때 바뀌어요. 저녁 7시 이후 실행이 가장 정확해요"],
+    lead:    [LEAD && LEAD.updated, "오전 11시 이후 실행할 때 바뀌어요. 오후 4시 이후 실행분이 확정이에요"],
     sig:     [dU, "오전 11시 이후 실행할 때 바뀌어요. 오후 4시 이후 실행분이 확정이에요"],
     fav:     [dU, "오전 11시 이후 실행할 때 바뀌어요. 보유 종목 점검은 오후 4시 이후 실행분이 확정이에요"]
   };
@@ -1320,6 +1366,7 @@ function render(){
   if (hb) hb.innerHTML = holdBanner();
   if (TAB === "macro") return renderMacro();
   if (TAB === "eve") return renderEve();
+  if (TAB === "lead") return renderLead();
   if (!DATA){ $("view").innerHTML = `<div class="panel" style="margin-top:12px"><div class="empty">수급 자료가 아직 없어요.</div></div>`; return; }
   if (TAB === "sig") return renderSig();
   if (TAB === "morning") return renderMorningTab();
@@ -1570,10 +1617,150 @@ function openHero(code){
   setTimeout(() => { location.href = `https://play.google.com/store/apps/details?id=${HERO_PKG}`; }, 50);
 }
 
+// ---------- 주도섹터 ----------
+let LEAD = null, LEADALL = false;
+function ldSg(v, u, d){ if (v == null) return "-"; const s = (v > 0 ? "+" : "") + Number(v).toFixed(d == null ? 1 : d) + u; return `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${s}</span>`; }
+function ldEok(v, sign){
+  const a = Math.abs(v), s = sign ? (v > 0 ? "+" : v < 0 ? "−" : "") : (v < 0 ? "−" : "");
+  return s + (a >= 10000 ? (a / 10000).toFixed(1) + "조" : Math.round(a).toLocaleString() + "억");
+}
+const LD_COL = {"주도":"var(--buy)", "부상":"#E39A1C", "둔화":"var(--sell)", "소외":"#A3A9B4"};
+function ldMap(S){
+  const W = 340, H = 330, l = 22, r = 8, t = 26, b = 26, iw = W - l - r, ih = H - t - b, pad = 12;
+  const X = v => l + pad + v / 100 * (iw - 2 * pad), Y = v => t + pad + (100 - v) / 100 * (ih - 2 * pad);
+  const mx = Math.max(...S.map(s => s.tv), 1), fs = 9.5;
+  const tw = s => [...s].reduce((a, ch) => a + (/[\u3131-\uD79D]/.test(ch) ? fs : ch === "·" ? fs * 0.45 : fs * 0.6), 0);
+  const placed = [];   // [x1,y1,x2,y2] 글자 상자
+  const q = [["부상", l + 2, t - 8, "start"], ["주도", l + iw - 2, t - 8, "end"], ["소외", l + 2, H - 8, "start"], ["둔화", l + iw - 2, H - 8, "end"]];
+  const qs = q.map(([n, x, y, a]) => `<text x="${x}" y="${y}" font-size="11" font-weight="700" text-anchor="${a}" style="fill:${LD_COL[n]}">${n}</text>`).join("");
+  const dots = [...S].sort((a, b2) => b2.tv - a.tv).map(s => ({s, rr: 3 + Math.sqrt(s.tv / mx) * 13, cx: X(s.x), cy: Y(s.y)}));
+  const ov = (a, c) => Math.max(0, Math.min(a[2], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[3], c[3]) - Math.max(a[1], c[1]));
+  const circ = dots.map(d => [d.cx - d.rr, d.cy - d.rr, d.cx + d.rr, d.cy + d.rr]);
+  const labels = dots.map((d, i) => {
+    const w = tw(d.s.n), h = fs + 1, g = 2;
+    const cands = [
+      [d.cx - w / 2, d.cy - d.rr - g - h], [d.cx - w / 2, d.cy + d.rr + g],
+      [d.cx + d.rr + g, d.cy - h / 2], [d.cx - d.rr - g - w, d.cy - h / 2],
+      [d.cx + d.rr * 0.7, d.cy - d.rr - h], [d.cx - d.rr * 0.7 - w, d.cy - d.rr - h],
+      [d.cx + d.rr * 0.7, d.cy + d.rr], [d.cx - d.rr * 0.7 - w, d.cy + d.rr]];
+    let best = null, bs = Infinity;
+    for (const [x0, y0] of cands){
+      const x = Math.min(Math.max(x0, 1), W - w - 1), y = Math.min(Math.max(y0, t - 2), H - b + 6);
+      const box = [x, y, x + w, y + h];
+      let sc = placed.reduce((a, p) => a + ov(box, p), 0) * 3 + circ.reduce((a, c, j) => a + (j === i ? 0 : ov(box, c)), 0) + Math.abs(x - x0) * 2;
+      if (sc < bs){ bs = sc; best = box; }
+      if (sc === 0) break;
+    }
+    placed.push(best);
+    return `<text x="${best[0]}" y="${best[3] - 1.5}" font-size="${fs}">${esc(d.s.n)}</text>`;
+  });
+  const grid = [0, 50, 100].map(v => { const mid = v === 50 ? 'stroke="var(--sub)" stroke-opacity=".45" stroke-width="1.2"' : 'stroke="var(--line)"';
+    return `<line x1="${X(v)}" y1="${t}" x2="${X(v)}" y2="${t + ih}" ${mid}/><line x1="${l}" y1="${Y(v)}" x2="${l + iw}" y2="${Y(v)}" ${mid}/>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="섹터 지도">
+    <rect x="${l}" y="${t}" width="${iw}" height="${ih}" fill="none" stroke="var(--line)"/>${grid}${qs}
+    <text x="${l + iw / 2}" y="${H - 8}" font-size="10" text-anchor="middle" style="fill:var(--sub)">6개월 상대강도 →</text>
+    <text x="9" y="${t + ih / 2}" font-size="10" text-anchor="middle" transform="rotate(-90 9 ${t + ih / 2})" style="fill:var(--sub)">1개월 상대강도 →</text>
+    ${dots.map(d => `<circle cx="${d.cx}" cy="${d.cy}" r="${d.rr}" fill="${LD_COL[d.s.ph]}" fill-opacity=".75"/>`).join("")}
+    ${labels.join("")}</svg>`;
+}
+function ldJosa(w, a, b){
+  const ch = w.trim().slice(-1), c = ch.charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b);
+  return w + (/[LMNRlmnr0136780]/.test(ch) ? a : b);
+}
+function ldRow(s){
+  const mv = s.prev - s.rank;
+  return `<div class="ld-row"><div class="t"><span class="rk">${s.rank}</span>
+      <span class="mv ${mv > 0 ? "up" : mv < 0 ? "dn" : ""}">${mv > 0 ? "▲" + mv : mv < 0 ? "▼" + (-mv) : "–"}</span>
+      <span class="nm">${esc(s.n)}<span class="ph ${s.ph}">${s.ph}</span>${s.hot ? `<span class="ph hot">과열</span>` : ""}</span>
+      <span class="w">${ldSg(s.r5, "%")}</span></div>
+    <div class="d">1일 ${ldSg(s.r1, "%")} · 코스피 대비 1개월 <b>${ldSg(s.rel1, "%p", 0)}</b> · 6개월 <b>${ldSg(s.rel6, "%p", 0)}</b><br>
+      거래대금 ${ldEok(s.tv)} · 외국인+기관 20일 <span class="${s.fl > 0 ? "up" : s.fl < 0 ? "dn" : ""}">${ldEok(s.fl, true)}</span><br>
+      ${s.top.map(x => esc(x[1])).join(" · ")}</div></div>`;
+}
+function ldBars(list, col){
+  const mx = Math.max(...list.map(s => Math.abs(s.fl)), 1);
+  return list.map(s => `<div class="ld-bar"><span class="bn">${esc(s.n)}</span><span class="bt">
+    <i style="width:${Math.abs(s.fl) / mx * 100}%;background:${col}"></i><span class="bv">${ldEok(s.fl, true)}</span></span></div>`).join("");
+}
+function ldHeat(L){
+  const names = Object.keys(L.wk), nw = L.weeks.length, n = names.length;
+  const rows = names.map(k => [k, L.wk[k]]).sort((a, b) => a[1][nw - 1] - b[1][nw - 1]);
+  const bg = r => { const a = Math.max(0, 1 - (r - 1) / (n - 1)); return `rgba(204,40,52,${(0.06 + a * a * 0.84).toFixed(2)})`; };
+  const fg = r => { const a = Math.max(0, 1 - (r - 1) / (n - 1)); return 0.06 + a * a * 0.84 >= 0.5 ? "#fff" : "#16191F"; };
+  let pm = "";
+  const head = L.weeks.map(w => { const [m, d] = w.split("/"); const s = m !== pm ? `${+m}월<br>${+d}` : `<br>${+d}`; pm = m; return `<th>${s}</th>`; }).join("");
+  return `<div class="ld-hm"><table><colgroup><col class="n">${L.weeks.map(() => "<col>").join("")}<col class="c"></colgroup>
+    <thead><tr><th></th>${head}<th><br>4주</th></tr></thead><tbody>
+    ${rows.map(([k, v]) => { const ch = nw > 4 ? v[nw - 5] - v[nw - 1] : 0;
+      return `<tr><td class="n">${esc(k)}</td>${v.map(r => `<td style="background:${bg(r)};color:${fg(r)}">${r}</td>`).join("")}
+        <td class="c ${ch > 0 ? "up" : ch < 0 ? "dn" : ""}">${ch > 0 ? "▲" + ch : ch < 0 ? "▼" + (-ch) : "–"}</td></tr>`; }).join("")}
+  </tbody></table></div>`;
+}
+function renderLead(){
+  const L = LEAD;
+  if (!L || !L.secs || !L.secs.length){ $("view").innerHTML = `<div class="panel" style="margin-top:12px"><div class="empty">주도섹터 자료가 아직 없어요. 오전 11시 이후 daily가 한 번 돌면 생겨요.</div></div>`; return; }
+  const S = L.secs, n = S.length, top = S[0];
+  const lead = S.filter(s => s.ph === "주도").length;
+  const c = k => S.filter(s => s[k]).length;
+  const dt = new Date(L.date + "T00:00:00");
+  const md = `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일(${"일월화수목금토"[dt.getDay()]})`;
+  const ups = [...S].filter(s => s.prev - s.rank >= 3).sort((a, b) => (b.prev - b.rank) - (a.prev - a.rank)).slice(0, 3);
+  const buy = [...S].filter(s => s.fl > 0).sort((a, b) => b.fl - a.fl).slice(0, 5);
+  const sell = [...S].filter(s => s.fl < 0).sort((a, b) => a.fl - b.fl).slice(0, 5);
+  const tvAll = S.reduce((a, s) => a + s.tv, 0), big = [...S].sort((a, b) => b.tv - a.tv)[0];
+  const hot = S.filter(s => s.hot).map(s => s.n);
+  const pts = [
+    `<b>${esc(ldJosa(top.n, "이", "가"))}</b> 상대강도 1위예요. 최근 1주 ${ldSg(top.r5, "%")}, 최근 1개월은 코스피 대비 ${ldSg(top.rel1, "%p", 0)}예요.`,
+    ups.length ? `한 주 사이 순위가 크게 오른 곳은 ${ups.map(s => `<b>${esc(s.n)}</b>(${s.prev}위 → ${s.rank}위)`).join(", ")}예요.` : "",
+    buy.length || sell.length ? `최근 20거래일 외국인·기관이 가장 많이 산 섹터는 ${buy.slice(0, 2).map(s => `<b>${esc(s.n)}</b>(${ldEok(s.fl, true)})`).join(", ") || "없음"}이고, 가장 많이 판 곳은 ${sell.slice(0, 1).map(s => `<b>${esc(s.n)}</b>(${ldEok(s.fl, true)})`).join("") || "없음"}이에요.` : "",
+    `거래대금은 <b>${esc(big.n)}</b>에 가장 많이 몰려 있어요(조사 섹터 합계의 ${Math.round(big.tv / Math.max(tvAll, 1) * 100)}%). 상대강도는 ${n}개 중 ${big.rank}위, <b>${big.ph}</b> 국면이에요.`,
+    hot.length ? `과열 표시: ${hot.map(esc).join(", ")}. 섹터 지수가 20일 평균보다 10% 넘게 높아요. 짧은 기간에 많이 올랐다는 뜻이에요.` : "",
+    `섹터 ${n}개 중 ${c("a20")}개가 20일 평균보다, ${c("a120")}개가 120일 평균보다 위에 있어요. ${c("a20") > n / 2 && c("a120") <= n / 2 ? "최근 한 달은 오르는 곳이 많지만, 6개월 흐름까지 돌아선 곳은 아직 적어요." : c("a120") > n / 2 ? "장기 흐름도 오르는 섹터가 더 많아요." : "아직 약한 섹터가 더 많아요."}`
+  ].filter(Boolean);
+  const steady = [...S].filter(s => s.st && s.so > 0).sort((a, b) => b.so - a.so).slice(0, 8);
+  const shown = LEADALL ? S : S.slice(0, 12);
+  $("view").innerHTML = `
+    <p class="gdesc">${md} ${L.final ? "장 마감" : L.updated.slice(11) + " 장중"} 기준 · 섹터 ${n}개, 종목 ${L.nstk}개</p>
+    <div class="ld-kpi">
+      <div class="ld-k"><div class="l">코스피</div><div class="v">${Math.round(L.kospi[0]).toLocaleString()}</div><div class="s">${ldSg(L.kospi[1], "%", 2)}</div></div>
+      <div class="ld-k"><div class="l">상대강도 1위</div><div class="v">${esc(top.n)}</div><div class="s">주도 국면 ${lead}개</div></div>
+      <div class="ld-k"><div class="l">단기 상승 중</div><div class="v">${Math.round(c("a20") / n * 100)}%</div><div class="s">${n}개 중 ${c("a20")}개 · 1주 전 ${c("a20p")}개</div></div>
+      <div class="ld-k"><div class="l">장기 상승 중</div><div class="v">${Math.round(c("a120") / n * 100)}%</div><div class="s">${n}개 중 ${c("a120")}개 · 1주 전 ${c("a120p")}개</div></div>
+    </div>
+    <h2>오늘의 핵심</h2>
+    <div class="panel"><ul class="ld-pts">${pts.map(p => `<li>${p}</li>`).join("")}</ul></div>
+    <h2>섹터 지도</h2>
+    <p class="gdesc" style="margin:-4px 2px 8px">오른쪽 위로 갈수록 6개월과 1개월 모두 코스피보다 강한 섹터예요. 원이 클수록 거래대금이 많아요.</p>
+    <div class="panel ld-map">${ldMap(S)}</div>
+    <h2>상대강도 순위</h2>
+    <div class="panel">${shown.map(ldRow).join("")}
+      ${n > 12 ? `<button type="button" class="ld-more" id="ldmore">${LEADALL ? "12개만 보기" : `전체 ${n}개 보기`}</button>` : ""}</div>
+    <p class="ld-note">순위 옆 ▲▼는 1주 전(5거래일 전) 순위와 비교한 거예요. 오른쪽 큰 숫자는 1주 등락률이에요.</p>
+    <h2>외국인+기관이 많이 산 섹터</h2>
+    <div class="panel" style="padding:6px 0">${buy.length ? ldBars(buy, "var(--buy)") : `<div class="empty">없어요</div>`}</div>
+    <h2>외국인+기관이 많이 판 섹터</h2>
+    <div class="panel" style="padding:6px 0">${sell.length ? ldBars(sell, "var(--sell)") : `<div class="empty">없어요</div>`}</div>
+    <p class="ld-note">최근 20거래일 순매수 합계예요. 두 그래프는 막대 길이 기준이 서로 달라요.</p>
+    <h2>꾸준히 오르는 섹터</h2>
+    <p class="gdesc" style="margin:-4px 2px 8px">덜 떨어지면서 꾸준히 오를수록 점수(소르티노)가 높아요. 지수가 10일 평균보다 낮은 섹터는 뺐어요.</p>
+    <div class="panel">${steady.length ? steady.map((s, i) => `<div class="ld-row"><div class="t"><span class="rk">${i + 1}</span>
+        <span class="nm">${esc(s.n)}</span><span class="w">${s.so.toFixed(2)}</span></div>
+        <div class="d" style="margin-left:30px">6개월 ${ldSg(s.r6, "%")} · 1개월 ${ldSg(s.r20, "%")} · 1주 ${ldSg(s.r5, "%")}</div></div>`).join("")
+      : `<div class="empty">조건에 맞는 섹터가 없어요.</div>`}</div>
+    <h2>주간 순위 변화 (최근 ${L.weeks.length}주)</h2>
+    <p class="gdesc" style="margin:-4px 2px 8px">매주 마지막 거래일의 1개월 수익률 순위예요. 붉을수록 강해요. 6개월까지 함께 보는 위 순위와는 다를 수 있어요.</p>
+    <div class="panel" style="padding:6px">${ldHeat(L)}</div>
+    <p class="ld-note">섹터 지수는 대표 종목들의 하루 등락률을 같은 비중으로 평균해 만들었어요. 상대강도 순위는 코스피 대비 1개월·6개월(약 ${L.l6}거래일) 성과의 순위 점수를 반씩 섞었어요.
+      6개월 동안 코스피가 ${L.k6 > 0 ? "+" : ""}${L.k6}% 움직여서 6개월 값이 그만큼 크게 나와요.
+      국면은 지도의 네 칸이에요: 주도(둘 다 강함) · 부상(1개월만 강함) · 둔화(6개월만 강함) · 소외(둘 다 약함).</p>`;
+  const mb = $("ldmore"); if (mb) mb.onclick = () => { LEADALL = !LEADALL; renderLead(); };
+}
 // ---------- 시작 ----------
 (async () => {
   const get = (u, ok) => fetch(u + "?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [d, w, m, mo, pf, ev] = await Promise.all([get("data.json"), get("watchlist.json"), get("macro.json"), get("morning.json"), get("perf.json"), get("events.json")]);
+  const [d, w, m, mo, pf, ev, ld] = await Promise.all([get("data.json"), get("watchlist.json"), get("macro.json"), get("morning.json"), get("perf.json"), get("events.json"), get("lead.json")]);
+  LEAD = ld && ld.secs ? ld : null;
   SHARED_EV = Array.isArray(ev) ? ev : [];
   MORNING = mo && mo.items ? mo : null;
   PERF = pf && pf.stats ? pf : null;
