@@ -1684,7 +1684,7 @@ function ldMem(s){
       <span class="sv">${ldSg(m[2], "%", 2)}</span>
       <span class="sd">1주 ${ldSg(m[3], "%")} · 1개월 ${ldSg(m[4], "%")}<br>거래대금 ${ldEok(m[6])} (20일 평균 ${ldEok(m[5])}) · 외+기 20일 <span class="${m[7] > 0 ? "up" : m[7] < 0 ? "dn" : ""}">${ldEok(m[7], true)}</span></span>
     </button>`).join("")}
-    <p class="ld-note" style="margin:6px 4px 2px">대장순 = 최근 20거래일 평균 거래대금이 큰 순서예요. 종목을 누르면 수급 상세를 보여 드려요.</p></div>`;
+    <p class="ld-note" style="margin:6px 4px 2px">대장순 = 최근 20거래일 평균 거래대금이 큰 순서예요. 종목을 누르면 차트와 일자별 수급이 열려요.</p></div>`;
 }
 function ldRow(s){
   const mv = s.prev - s.rank, open = LDOPEN.has(s.n);
@@ -1782,8 +1782,7 @@ function renderLead(){
   });
   document.querySelectorAll(".ld-st").forEach(el => el.onclick = () => {
     if (!DATA || !DATA.stocks[el.dataset.code]){ toast("이 종목은 수급 자료가 없어요"); return; }
-    $("q").value = el.dataset.code; lastQ = null; search();
-    window.scrollTo({top: 0, behavior: "smooth"});
+    openDetail(el.dataset.code);
   });
 }
 // ---------- 시작 ----------
