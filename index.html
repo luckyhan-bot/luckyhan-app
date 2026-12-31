@@ -1761,7 +1761,7 @@ function renderLead(){
     ${(() => { const m = LDMAP && S.find(x => x.n === LDMAP); if (!m) return `<p class="ld-note">섹터 원이나 이름을 누르면 종목 목록이 아래에 열려요.</p>`;
       return `<div class="panel ld-pick" style="margin-top:8px">${ldRow(m, true)}</div>`; })()}
     <h2>상대강도 순위</h2>
-    <div class="panel">${shown.map(ldRow).join("")}
+    <div class="panel">${shown.map(s => ldRow(s)).join("")}
       ${n > 12 ? `<button type="button" class="ld-more" id="ldmore">${LEADALL ? "12개만 보기" : `전체 ${n}개 보기`}</button>` : ""}</div>
     <p class="ld-note">순위 옆 ▲▼는 1주 전(5거래일 전) 순위와 비교한 거예요. 오른쪽 큰 숫자는 1주 등락률이에요.</p>
     <h2>외국인+기관이 많이 산 섹터</h2>
