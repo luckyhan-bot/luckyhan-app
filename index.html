@@ -279,6 +279,8 @@ td.px{color:var(--ink);font-weight:500}
 .ld-hm col.n{width:76px} .ld-hm col.c{width:26px}
 .ld-hm td.n{position:sticky;left:0;background:var(--panel);text-align:left;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;z-index:1}
 .ld-hm td.c{font-size:10.5px}
+.ld-hit{cursor:pointer}
+.ld-pick{scroll-margin-top:150px}
 .ld-hd{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ld-tg{color:var(--ink);font-weight:500;white-space:nowrap}
 .ld-mem{margin:10px -4px 0;background:var(--bg);border-radius:12px;padding:4px}
@@ -1626,7 +1628,7 @@ function openHero(code){
 }
 
 // ---------- 주도섹터 ----------
-let LEAD = null, LEADALL = false, LDOPEN = new Set();
+let LEAD = null, LEADALL = false, LDOPEN = new Set(), LDMAP = null;
 function ldSg(v, u, d){ if (v == null) return "-"; const s = (v > 0 ? "+" : "") + Number(v).toFixed(d == null ? 1 : d) + u; return `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${s}</span>`; }
 function ldEok(v, sign){
   const a = Math.abs(v), s = sign ? (v > 0 ? "+" : v < 0 ? "−" : "") : (v < 0 ? "−" : "");
@@ -1660,7 +1662,7 @@ function ldMap(S){
       if (sc === 0) break;
     }
     placed.push(best);
-    return `<text x="${best[0]}" y="${best[3] - 1.5}" font-size="${fs}">${esc(d.s.n)}</text>`;
+    return `<text x="${best[0]}" y="${best[3] - 1.5}" font-size="${fs}"${LDMAP === d.s.n ? ' font-weight="700"' : ""}>${esc(d.s.n)}</text>`;
   });
   const grid = [0, 50, 100].map(v => { const mid = v === 50 ? 'stroke="var(--sub)" stroke-opacity=".45" stroke-width="1.2"' : 'stroke="var(--line)"';
     return `<line x1="${X(v)}" y1="${t}" x2="${X(v)}" y2="${t + ih}" ${mid}/><line x1="${l}" y1="${Y(v)}" x2="${l + iw}" y2="${Y(v)}" ${mid}/>`; }).join("");
@@ -1668,8 +1670,10 @@ function ldMap(S){
     <rect x="${l}" y="${t}" width="${iw}" height="${ih}" fill="none" stroke="var(--line)"/>${grid}${qs}
     <text x="${l + iw / 2}" y="${H - 8}" font-size="10" text-anchor="middle" style="fill:var(--sub)">6개월 상대강도 →</text>
     <text x="9" y="${t + ih / 2}" font-size="10" text-anchor="middle" transform="rotate(-90 9 ${t + ih / 2})" style="fill:var(--sub)">1개월 상대강도 →</text>
-    ${dots.map(d => `<circle cx="${d.cx}" cy="${d.cy}" r="${d.rr}" fill="${LD_COL[d.s.ph]}" fill-opacity=".75"/>`).join("")}
-    ${labels.join("")}</svg>`;
+    ${dots.map(d => `<circle cx="${d.cx}" cy="${d.cy}" r="${d.rr}" fill="${LD_COL[d.s.ph]}" fill-opacity="${LDMAP && LDMAP !== d.s.n ? ".35" : ".75"}"${LDMAP === d.s.n ? ' stroke="var(--ink)" stroke-width="2"' : ""}/>`).join("")}
+    ${labels.join("")}
+    ${dots.map((d, i) => `<g class="ld-hit" data-sec="${esc(d.s.n)}"><circle cx="${d.cx}" cy="${d.cy}" r="${Math.max(d.rr, 11)}" fill="transparent"/>
+      <rect x="${placed[i][0] - 2}" y="${placed[i][1] - 2}" width="${placed[i][2] - placed[i][0] + 4}" height="${placed[i][3] - placed[i][1] + 4}" fill="transparent"/></g>`).join("")}</svg>`;
 }
 function ldJosa(w, a, b){
   const ch = w.trim().slice(-1), c = ch.charCodeAt(0);
@@ -1688,15 +1692,15 @@ function ldMem(s){
     </div>`).join("")}
     <p class="ld-note" style="margin:6px 4px 2px">대장순 = 최근 20거래일 평균 거래대금이 큰 순서예요. 종목을 누르면 차트와 일자별 수급이 열려요.</p></div>`;
 }
-function ldRow(s){
-  const mv = s.prev - s.rank, open = LDOPEN.has(s.n);
-  return `<div class="ld-row"><div class="ld-hd" data-sec="${esc(s.n)}" role="button" aria-expanded="${open}"><div class="t"><span class="rk">${s.rank}</span>
+function ldRow(s, pick){
+  const mv = s.prev - s.rank, open = pick || LDOPEN.has(s.n);
+  return `<div class="ld-row"><div class="ld-hd" data-sec="${esc(s.n)}"${pick ? ' data-pick="1"' : ""} role="button" aria-expanded="${open}"><div class="t"><span class="rk">${s.rank}</span>
       <span class="mv ${mv > 0 ? "up" : mv < 0 ? "dn" : ""}">${mv > 0 ? "▲" + mv : mv < 0 ? "▼" + (-mv) : "–"}</span>
       <span class="nm">${esc(s.n)}<span class="ph ${s.ph}">${s.ph}</span>${s.hot ? `<span class="ph hot">과열</span>` : ""}</span>
       <span class="w">${ldSg(s.r5, "%")}</span></div>
     <div class="d">1일 ${ldSg(s.r1, "%")} · 코스피 대비 1개월 <b>${ldSg(s.rel1, "%p", 0)}</b> · 6개월 <b>${ldSg(s.rel6, "%p", 0)}</b><br>
       거래대금 ${ldEok(s.tv)} · 외국인+기관 20일 <span class="${s.fl > 0 ? "up" : s.fl < 0 ? "dn" : ""}">${ldEok(s.fl, true)}</span><br>
-      ${open ? "" : esc(s.top.map(x => x[1]).join(" · ")) + " "}<span class="ld-tg">${open ? "▴ 접기" : `▾ 종목 ${s.mem ? s.mem.length : s.cnt}개 대장순으로 보기`}</span></div></div>
+      ${open ? "" : esc(s.top.map(x => x[1]).join(" · ")) + " "}<span class="ld-tg">${pick ? "✕ 닫기" : open ? "▴ 접기" : `▾ 종목 ${s.mem ? s.mem.length : s.cnt}개 대장순으로 보기`}</span></div></div>
     ${open ? ldMem(s) : ""}</div>`;
 }
 function ldBars(list, col){
@@ -1754,6 +1758,8 @@ function renderLead(){
     <h2>섹터 지도</h2>
     <p class="gdesc" style="margin:-4px 2px 8px">오른쪽 위로 갈수록 6개월과 1개월 모두 코스피보다 강한 섹터예요. 원이 클수록 거래대금이 많아요.</p>
     <div class="panel ld-map">${ldMap(S)}</div>
+    ${(() => { const m = LDMAP && S.find(x => x.n === LDMAP); if (!m) return `<p class="ld-note">섹터 원이나 이름을 누르면 종목 목록이 아래에 열려요.</p>`;
+      return `<div class="panel ld-pick" style="margin-top:8px">${ldRow(m, true)}</div>`; })()}
     <h2>상대강도 순위</h2>
     <div class="panel">${shown.map(ldRow).join("")}
       ${n > 12 ? `<button type="button" class="ld-more" id="ldmore">${LEADALL ? "12개만 보기" : `전체 ${n}개 보기`}</button>` : ""}</div>
@@ -1776,10 +1782,16 @@ function renderLead(){
       6개월 동안 코스피가 ${L.k6 > 0 ? "+" : ""}${L.k6}% 움직여서 6개월 값이 그만큼 크게 나와요.
       국면은 지도의 네 칸이에요: 주도(둘 다 강함) · 부상(1개월만 강함) · 둔화(6개월만 강함) · 소외(둘 다 약함).</p>`;
   const mb = $("ldmore"); if (mb) mb.onclick = () => { LEADALL = !LEADALL; renderLead(); };
+  document.querySelectorAll(".ld-hit").forEach(el => el.onclick = () => {
+    const k = el.dataset.sec; LDMAP = LDMAP === k ? null : k; renderLead();
+    const pk = document.querySelector(".ld-pick"); if (pk) pk.scrollIntoView({behavior: "smooth", block: "start"});
+  });
   document.querySelectorAll(".ld-hd").forEach(el => el.onclick = () => {
-    const k = el.dataset.sec; LDOPEN.has(k) ? LDOPEN.delete(k) : LDOPEN.add(k);
+    const k = el.dataset.sec;
+    if (el.dataset.pick){ LDMAP = null; renderLead(); return; }
+    LDOPEN.has(k) ? LDOPEN.delete(k) : LDOPEN.add(k);
     const y = el.getBoundingClientRect().top; renderLead();
-    const n2 = [...document.querySelectorAll(".ld-hd")].find(x => x.dataset.sec === k);
+    const n2 = [...document.querySelectorAll(".ld-hd")].find(x => x.dataset.sec === k && !x.dataset.pick);
     if (n2) window.scrollBy(0, n2.getBoundingClientRect().top - y);
   });
   document.querySelectorAll(".ld-st").forEach(el => el.onclick = () => {
