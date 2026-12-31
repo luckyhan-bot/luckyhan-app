@@ -279,6 +279,14 @@ td.px{color:var(--ink);font-weight:500}
 .ld-hm col.n{width:76px} .ld-hm col.c{width:26px}
 .ld-hm td.n{position:sticky;left:0;background:var(--panel);text-align:left;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;z-index:1}
 .ld-hm td.c{font-size:10.5px}
+.ld-hd{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ld-tg{color:var(--ink);font-weight:500;white-space:nowrap}
+.ld-mem{margin:10px -4px 0;background:var(--bg);border-radius:12px;padding:4px}
+.ld-st{display:grid;grid-template-columns:34px 1fr auto;gap:0 8px;align-items:baseline;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:10px;padding:10px 10px;margin:4px 0}
+.ld-st .sr{font-size:13px;color:var(--sub);text-align:center}
+.ld-st .sn{font-size:15px;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.ld-st .sv{font-size:14px;font-weight:700}
+.ld-st .sd{grid-column:2/4;font-size:12.5px;color:var(--sub);line-height:1.5;margin-top:2px}
 .ld-note{font-size:12.5px;color:var(--sub);line-height:1.55;margin:8px 2px 0}
 </style>
 </head>
@@ -1618,7 +1626,7 @@ function openHero(code){
 }
 
 // ---------- 주도섹터 ----------
-let LEAD = null, LEADALL = false;
+let LEAD = null, LEADALL = false, LDOPEN = new Set();
 function ldSg(v, u, d){ if (v == null) return "-"; const s = (v > 0 ? "+" : "") + Number(v).toFixed(d == null ? 1 : d) + u; return `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${s}</span>`; }
 function ldEok(v, sign){
   const a = Math.abs(v), s = sign ? (v > 0 ? "+" : v < 0 ? "−" : "") : (v < 0 ? "−" : "");
@@ -1668,15 +1676,26 @@ function ldJosa(w, a, b){
   if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b);
   return w + (/[LMNRlmnr0136780]/.test(ch) ? a : b);
 }
+function ldMem(s){
+  if (!s.mem || !s.mem.length) return "";
+  return `<div class="ld-mem">${s.mem.map((m, i) => `<button type="button" class="ld-st" data-code="${m[0]}">
+      <span class="sr">${i === 0 ? `<b class="ph 주도" style="margin:0">대장</b>` : i + 1}</span>
+      <span class="sn">${esc(m[1])}</span>
+      <span class="sv">${ldSg(m[2], "%", 2)}</span>
+      <span class="sd">1주 ${ldSg(m[3], "%")} · 1개월 ${ldSg(m[4], "%")}<br>거래대금 ${ldEok(m[6])} (20일 평균 ${ldEok(m[5])}) · 외+기 20일 <span class="${m[7] > 0 ? "up" : m[7] < 0 ? "dn" : ""}">${ldEok(m[7], true)}</span></span>
+    </button>`).join("")}
+    <p class="ld-note" style="margin:6px 4px 2px">대장순 = 최근 20거래일 평균 거래대금이 큰 순서예요. 종목을 누르면 수급 상세를 보여 드려요.</p></div>`;
+}
 function ldRow(s){
-  const mv = s.prev - s.rank;
-  return `<div class="ld-row"><div class="t"><span class="rk">${s.rank}</span>
+  const mv = s.prev - s.rank, open = LDOPEN.has(s.n);
+  return `<div class="ld-row"><div class="ld-hd" data-sec="${esc(s.n)}" role="button" aria-expanded="${open}"><div class="t"><span class="rk">${s.rank}</span>
       <span class="mv ${mv > 0 ? "up" : mv < 0 ? "dn" : ""}">${mv > 0 ? "▲" + mv : mv < 0 ? "▼" + (-mv) : "–"}</span>
       <span class="nm">${esc(s.n)}<span class="ph ${s.ph}">${s.ph}</span>${s.hot ? `<span class="ph hot">과열</span>` : ""}</span>
       <span class="w">${ldSg(s.r5, "%")}</span></div>
     <div class="d">1일 ${ldSg(s.r1, "%")} · 코스피 대비 1개월 <b>${ldSg(s.rel1, "%p", 0)}</b> · 6개월 <b>${ldSg(s.rel6, "%p", 0)}</b><br>
       거래대금 ${ldEok(s.tv)} · 외국인+기관 20일 <span class="${s.fl > 0 ? "up" : s.fl < 0 ? "dn" : ""}">${ldEok(s.fl, true)}</span><br>
-      ${s.top.map(x => esc(x[1])).join(" · ")}</div></div>`;
+      ${open ? "" : esc(s.top.map(x => x[1]).join(" · ")) + " "}<span class="ld-tg">${open ? "▴ 접기" : `▾ 종목 ${s.mem ? s.mem.length : s.cnt}개 대장순으로 보기`}</span></div></div>
+    ${open ? ldMem(s) : ""}</div>`;
 }
 function ldBars(list, col){
   const mx = Math.max(...list.map(s => Math.abs(s.fl)), 1);
@@ -1755,6 +1774,17 @@ function renderLead(){
       6개월 동안 코스피가 ${L.k6 > 0 ? "+" : ""}${L.k6}% 움직여서 6개월 값이 그만큼 크게 나와요.
       국면은 지도의 네 칸이에요: 주도(둘 다 강함) · 부상(1개월만 강함) · 둔화(6개월만 강함) · 소외(둘 다 약함).</p>`;
   const mb = $("ldmore"); if (mb) mb.onclick = () => { LEADALL = !LEADALL; renderLead(); };
+  document.querySelectorAll(".ld-hd").forEach(el => el.onclick = () => {
+    const k = el.dataset.sec; LDOPEN.has(k) ? LDOPEN.delete(k) : LDOPEN.add(k);
+    const y = el.getBoundingClientRect().top; renderLead();
+    const n2 = [...document.querySelectorAll(".ld-hd")].find(x => x.dataset.sec === k);
+    if (n2) window.scrollBy(0, n2.getBoundingClientRect().top - y);
+  });
+  document.querySelectorAll(".ld-st").forEach(el => el.onclick = () => {
+    if (!DATA || !DATA.stocks[el.dataset.code]){ toast("이 종목은 수급 자료가 없어요"); return; }
+    $("q").value = el.dataset.code; lastQ = null; search();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
 }
 // ---------- 시작 ----------
 (async () => {

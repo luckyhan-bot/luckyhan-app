@@ -588,6 +588,22 @@ def build_lead(bars, ma_days, detail_days, stocks, today):
         return (xs[t] / a - 1) * 100 if a else 0.0
 
     L6 = n - 6           # 6개월(약 115거래일): 1주 전 순위와 같은 길이로 비교
+    flc = {}             # 종목별 최근 20거래일 외국인+기관 순매수(억)
+    for d in detail_days:
+        for c, v in load(os.path.join("days", d + ".json"), {}).items():
+            if v and len(v) >= 8:
+                flc[c] = flc.get(c, 0) + (v[5] or 0) + (v[6] or 0)
+
+    def stk(c):
+        """[코드, 이름, 1일%, 1주%, 1개월%, 20일 평균 거래대금(억), 오늘 거래대금(억), 외+기 20일(억)]"""
+        cl = [bars[d][c][3] if c in bars[d] else None for d in ma_days]
+        def r(L):
+            a, b2 = cl[max(0, n - 1 - L)], cl[-1]
+            return round((b2 / a - 1) * 100, 1) if a and b2 else None
+        tv20 = [bars[d][c][3] * bars[d][c][4] / 1e8 for d in ma_days[-20:] if c in bars[d]]
+        p = (stocks.get(c, {}).get("p") or [0, 0, 0])
+        return [c, stocks.get(c, {}).get("n", c), p[1] if p[0] else r(1), r(5), r(20),
+                round(sum(tv20) / len(tv20)) if tv20 else 0, round(p[2]), round(flc.get(c, 0))]
     secs = []
     for name, codes in LEAD_SECTORS:
         codes = list(dict.fromkeys(codes))
@@ -604,20 +620,16 @@ def build_lead(bars, ma_days, detail_days, stocks, today):
         dd = (sum(r * r for r in down) / len(rets[-L6:])) ** 0.5 if down else 0
         so = (sum(rets[-L6:]) / len(rets[-L6:])) / dd * (252 ** 0.5) if dd else 0
         tv = sum((stocks.get(c, {}).get("p") or [0, 0, 0])[2] for c in mem)
-        fl = 0.0
-        for d in detail_days:
-            rec = load(os.path.join("days", d + ".json"), {})
-            for c in mem:
-                v = rec.get(c)
-                if v and len(v) >= 8:
-                    fl += (v[5] or 0) + (v[6] or 0)    # 기관합계 + 외국인
+        fl = sum(flc.get(c, 0) for c in mem)          # 기관합계 + 외국인
+        # 대장순: 최근 20거래일 평균 거래대금(돈이 가장 많이 몰린 종목)이 큰 순서
+        mems = sorted((stk(c) for c in mem), key=lambda x: -x[5])
         ma20 = sum(idx[-20:]) / 20
         ma10 = sum(idx[-10:]) / 10
         secs.append({"n": name, "cnt": len(mem), "idx": idx,
                      "tv": round(tv), "fl": round(fl), "so": round(so, 2),
                      "hot": 1 if (idx[-1] / ma20 - 1) * 100 >= LEAD_HOT else 0,
                      "st": 1 if idx[-1] >= ma10 else 0,
-                     "top": sorted(mem, key=lambda c: -(stocks.get(c, {}).get("p") or [0, 0, 0])[2])[:5]})
+                     "top": [x[0] for x in mems[:5]], "mem": mems})
     if len(secs) < 4:
         return
 
@@ -659,7 +671,7 @@ def build_lead(bars, ma_days, detail_days, stocks, today):
                          "a120": 1 if ix[-1] > sum(ix) / len(ix) else 0,
                          "a20p": 1 if ix[-6] > sum(ix[-25:-5]) / 20 else 0,
                          "a120p": 1 if ix[-6] > sum(ix[:-5]) / (n - 5) else 0,
-                         "top": [[c, stocks.get(c, {}).get("n", c)] for c in s["top"]]})
+                         "top": [[c, stocks.get(c, {}).get("n", c)] for c in s["top"]], "mem": s["mem"]})
     out_secs.sort(key=lambda x: (x["rank"], -x["rel1"]))
 
     # 주간 순위: 매주 마지막 거래일의 1개월(20거래일) 수익률 순위
