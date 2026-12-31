@@ -282,7 +282,7 @@ td.px{color:var(--ink);font-weight:500}
 .ld-hd{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ld-tg{color:var(--ink);font-weight:500;white-space:nowrap}
 .ld-mem{margin:10px -4px 0;background:var(--bg);border-radius:12px;padding:4px}
-.ld-st{display:grid;grid-template-columns:34px 1fr auto;gap:0 8px;align-items:baseline;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:10px;padding:10px 10px;margin:4px 0}
+.ld-st{cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;display:grid;grid-template-columns:34px 1fr auto;gap:0 8px;align-items:baseline;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:10px;padding:10px 10px;margin:4px 0}
 .ld-st .sr{font-size:13px;color:var(--sub);text-align:center}
 .ld-st .sn{font-size:15px;font-weight:500;min-width:0;overflow-wrap:anywhere}
 .ld-st .sv{font-size:14px;font-weight:700}
@@ -1678,12 +1678,14 @@ function ldJosa(w, a, b){
 }
 function ldMem(s){
   if (!s.mem || !s.mem.length) return "";
-  return `<div class="ld-mem">${s.mem.map((m, i) => `<button type="button" class="ld-st" data-code="${m[0]}">
+  const badges = c => { const st = DATA && DATA.stocks[c]; if (!st) return ""; const v = st.v || [];
+    return sgBadge(st) + (v[0] > 0 && v[1] > 0 && v[2] > 0 ? '<span class="allbuy">기관 3곳 매수</span>' : "") + rptLink(c); };
+  return `<div class="ld-mem">${s.mem.map((m, i) => `<div role="button" tabindex="0" class="ld-st" data-code="${m[0]}">
       <span class="sr">${i === 0 ? `<b class="ph 주도" style="margin:0">대장</b>` : i + 1}</span>
-      <span class="sn">${esc(m[1])}</span>
+      <span class="sn">${arBadge(DATA && DATA.stocks[m[0]])}${esc(m[1])}${badges(m[0])}</span>
       <span class="sv">${ldSg(m[2], "%", 2)}</span>
       <span class="sd">1주 ${ldSg(m[3], "%")} · 1개월 ${ldSg(m[4], "%")}<br>거래대금 ${ldEok(m[6])} (20일 평균 ${ldEok(m[5])}) · 외+기 20일 <span class="${m[7] > 0 ? "up" : m[7] < 0 ? "dn" : ""}">${ldEok(m[7], true)}</span></span>
-    </button>`).join("")}
+    </div>`).join("")}
     <p class="ld-note" style="margin:6px 4px 2px">대장순 = 최근 20거래일 평균 거래대금이 큰 순서예요. 종목을 누르면 차트와 일자별 수급이 열려요.</p></div>`;
 }
 function ldRow(s){
@@ -1819,6 +1821,10 @@ function markRpt(){
   if (!RPT) return;
   document.querySelectorAll(".row[data-code]").forEach(row => {
     const nm = row.querySelector(".name"); if (!nm || nm.querySelector("a.rpt")) return;
+    const h = rptLink(row.dataset.code); if (h) nm.insertAdjacentHTML("beforeend", h);
+  });
+  document.querySelectorAll(".ld-st[data-code]").forEach(row => {
+    const nm = row.querySelector(".sn"); if (!nm || nm.querySelector("a.rpt")) return;
     const h = rptLink(row.dataset.code); if (h) nm.insertAdjacentHTML("beforeend", h);
   });
   const sn = document.getElementById("sname");
