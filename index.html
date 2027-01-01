@@ -1844,7 +1844,7 @@ function renderLead(){
   const steady = [...S].filter(s => s.st && s.so > 0).sort((a, b) => b.so - a.so).slice(0, 8);
   const shown = LEADALL ? S : S.slice(0, 12);
   $("view").innerHTML = `
-    <p class="gdesc">${md} ${L.final ? "장 마감" : L.updated.slice(11) + " 장중"} 기준 · 섹터 ${n}개, 종목 ${L.nstk}개</p>
+    <p class="gdesc">${md} ${L.final ? "장 마감" : L.updated.slice(11) + " 장중"} 기준 · 섹터 ${n}개, 종목 ${L.nstk}개${L.final ? "" : L.flt ? " · 수급은 오늘 잠정 포함" : (L.date === new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) ? " · 수급은 어제까지" : "")}</p>
     <div class="ld-kpi">
       <div class="ld-k"><div class="l">코스피</div><div class="v">${Math.round(L.kospi[0]).toLocaleString()}</div><div class="s">${ldSg(L.kospi[1], "%", 2)}</div></div>
       <div class="ld-k"><div class="l">상대강도 1위</div><div class="v">${esc(top.n)}</div><div class="s">주도 국면 ${lead}개</div></div>
