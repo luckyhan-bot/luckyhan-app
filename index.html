@@ -1346,7 +1346,7 @@ function markMacroSeen(){
 }
 window.addEventListener("scroll", markMacroSeen, {passive: true});
 function renderTabs(){
-  const tabs = [["macro", "매크로"], ["morning", "아침체크"], ["eve", "저녁체크"], ["fav", "즐겨찾기"], ["sig", "매매신호"]].concat(GROUPS.map(g => [g.k, g.tab]), [["lead", "주도섹터"]]);
+  const tabs = [["macro", "매크로"], ["lead", "주도섹터"], ["morning", "아침체크"], ["eve", "저녁체크"], ["fav", "즐겨찾기"], ["sig", "매매신호"]].concat(GROUPS.map(g => [g.k, g.tab]));
   $("gtabs").innerHTML = tabs.map(([k, t]) => `<button role="tab" data-g="${k}" aria-selected="${k === TAB}" class="${k === "macro" && macroUnseen() ? "unseen" : ""}">${t}<span class="tt">${tabTime(k)}</span></button>`).join("");
   $("gtabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.g; EDIT = false; render(); });
 }

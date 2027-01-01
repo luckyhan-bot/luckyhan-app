@@ -660,7 +660,7 @@ def build_weekly(bars, today):
     print("주봉", len([w for w in arch if w < cur]), "주 보관", "(새로 씀)" if changed else "")
 
 
-def build_lead(bars, ma_days, detail_days, stocks, today):
+def build_lead(bars, ma_days, detail_days, stocks, today, kos_today=None):
     """주도섹터 탭 자료(lead.json): 섹터 지수 → 코스피 대비 1개월·6개월 상대강도, 국면, 수급, 주간 순위"""
     n = len(ma_days)
     if n < 30:
@@ -670,6 +670,8 @@ def build_lead(bars, ma_days, detail_days, stocks, today):
     for it in load("macro.json", {}).get("items", []):
         if it.get("k") == "kospi":
             kmap = {r[0].replace("-", ""): r[4] for r in it.get("c", [])}
+    if kos_today:
+        kmap[today] = kos_today
     kos, last = [], None
     for d in ma_days:
         last = kmap.get(d, last)
@@ -1363,10 +1365,56 @@ def run_morning():
     print("아침 체크 완료", len(items), "종목, 업종", len(secs), "개")
 
 
+def lead_intraday():
+    """아침 실행용: 오늘 장중 가격으로 주도섹터(lead.json)만 당일 버전으로 다시 만듦 (수급은 전일까지)"""
+    today = kst_now().strftime("%Y%m%d")
+    prices = fetch_prices(today)
+    if len(prices) < 1000:
+        print("주도섹터(장중) 건너뜀: 오늘 가격 없음(휴장일?)")
+        return
+    tb = {c: v[2] for c, v in prices.items()}
+    if sum(1 for b in tb.values() if b[4]) < 500:
+        print("주도섹터(장중) 건너뜀: 아직 거래 전")
+        return
+    files = sorted(f[:-5] for f in os.listdir(PX_DIR) if f.endswith(".json") and f[:-5] < today)
+    ma_days = (files + [today])[-MA_DAYS:]
+    bars = {d: load(os.path.join("px", d + ".json"), {}) for d in ma_days if d != today}
+    bars[today] = tb
+    detail_days = sorted(f[:-5] for f in os.listdir(DAYS_DIR) if f.endswith(".json"))[-DETAIL_DAYS:]
+    stocks = {}
+    for c, x in load("data.json", {}).get("stocks", {}).items():
+        stocks[c] = {"n": x.get("n", c)}
+    for c, v in prices.items():
+        stocks.setdefault(c, {"n": c})["p"] = [v[0], v[1], v[2][3] * v[2][4] / 1e8]
+    kos = None
+    try:
+        df = stock.get_index_ohlcv(today, today, "1001")
+        if len(df):
+            kos = float(df["종가"].iloc[-1])
+    except Exception as e:
+        print("코스피(장중) pykrx 실패", e)
+    if not kos:
+        try:
+            import yfinance as yf
+            h = yf.Ticker("^KS11").history(period="5d", interval="1d")
+            if len(h) and h.index[-1].strftime("%Y%m%d") == today:
+                kos = float(h["Close"].iloc[-1])
+        except Exception as e:
+            print("코스피(장중) yfinance 실패", e)
+    if not kos:
+        print("주도섹터(장중) 건너뜀: 오늘 코스피 없음")
+        return
+    build_lead(bars, ma_days, detail_days, stocks, today, kos_today=kos)
+
+
 def main():
     hm = kst_now().strftime("%H%M")
     if "0800" <= hm < "1100":      # 아침 실행: 개장 전 체크·시초가 점검·아침 업종만 하고 끝
         run_morning()
+        try:
+            lead_intraday()
+        except Exception as e:
+            print("주도섹터(장중) 실패", e)
         return
     try:
         fetch_macro()
