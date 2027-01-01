@@ -660,7 +660,7 @@ def build_weekly(bars, today):
     print("주봉", len([w for w in arch if w < cur]), "주 보관", "(새로 씀)" if changed else "")
 
 
-def build_lead(bars, ma_days, detail_days, stocks, today, kos_today=None):
+def build_lead(bars, ma_days, detail_days, stocks, today, kos_today=None, fl_today=None):
     """주도섹터 탭 자료(lead.json): 섹터 지수 → 코스피 대비 1개월·6개월 상대강도, 국면, 수급, 주간 순위"""
     n = len(ma_days)
     if n < 30:
@@ -689,6 +689,9 @@ def build_lead(bars, ma_days, detail_days, stocks, today, kos_today=None):
 
     L6 = n - 6           # 6개월(약 115거래일): 1주 전 순위와 같은 길이로 비교
     flc = {}             # 종목별 최근 20거래일 외국인+기관 순매수(억)
+    if fl_today:         # 장중: 오늘 잠정 수급 + 직전 19거래일
+        flc = dict(fl_today)
+        detail_days = [d for d in detail_days if d != today][-(DETAIL_DAYS - 1):]
     for d in detail_days:
         for c, v in load(os.path.join("days", d + ".json"), {}).items():
             if v and len(v) >= 8:
@@ -796,6 +799,7 @@ def build_lead(bars, ma_days, detail_days, stocks, today, kos_today=None):
     save("lead.json", {
         "date": f"{today[:4]}-{today[4:6]}-{today[6:]}",
         "updated": kst_now().strftime("%Y-%m-%d %H:%M"),
+        "flt": 1 if fl_today else 0,
         "final": not (today == kst_now().strftime("%Y%m%d") and kst_now().strftime("%H%M") < "1600"),
         "kospi": [round(kc, 2), round((kc / kos[-2] - 1) * 100, 2) if kos[-2] else 0],
         "nstk": len({c for s in secs for c in s["top"]} | {c for _, cs in LEAD_SECTORS for c in cs if c in bars[ma_days[-1]]}),
@@ -1404,7 +1408,17 @@ def lead_intraday():
     if not kos:
         print("주도섹터(장중) 건너뜀: 오늘 코스피 없음")
         return
-    build_lead(bars, ma_days, detail_days, stocks, today, kos_today=kos)
+    fl = None
+    try:                 # 오늘 장중 종목별 외국인·기관 순매수(잠정)
+        got = fetch_day(today, ["기관합계", "외국인"])
+        fl = {}
+        for inv in ("기관합계", "외국인"):
+            for c, v in got[inv].items():
+                fl[c] = fl.get(c, 0) + v[2]
+        print("주도섹터(장중) 오늘 수급 반영", len(fl), "종목")
+    except (Exception, SystemExit) as e:
+        print("주도섹터(장중) 오늘 수급 없음 → 전일까지 기준", e)
+    build_lead(bars, ma_days, detail_days, stocks, today, kos_today=kos, fl_today=fl)
 
 
 def main():
