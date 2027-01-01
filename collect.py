@@ -572,6 +572,94 @@ def fetch_detail(code, days, today):
     return rows[::-1]
 
 
+WK_DIR = os.path.join(DIR, "wk")   # 주봉 기록: wk/끝두자리.json (완성된 주만), wkcur.json (이번 주)
+WK_KEEP = 104                       # 보관 주 수 (2년)
+WK_BACKFILL_SEC = 300               # 한 번 실행에서 옛 주봉을 채우는 데 쓰는 최대 시간(초)
+
+
+def wk_key(d):
+    x = dt.datetime.strptime(d, "%Y%m%d")
+    return (x - dt.timedelta(days=x.weekday())).strftime("%Y%m%d")
+
+
+def wk_agg(day_maps):
+    """날짜순 [{종목: [시,고,저,종,량]}] → {종목: 한 주 봉}"""
+    out = {}
+    for m in day_maps:
+        for c, b in m.items():
+            if not b or not b[3]:
+                continue
+            w = out.get(c)
+            if w is None:
+                out[c] = list(b)
+            else:
+                w[1] = max(w[1], b[1]); w[2] = min(w[2], b[2]); w[3] = b[3]; w[4] += b[4]
+    return out
+
+
+def build_weekly(bars, today):
+    t0 = time.time()
+    arch = {}
+    if os.path.isdir(WK_DIR):
+        for f in os.listdir(WK_DIR):
+            if not f.endswith(".json"):
+                continue
+            sh = load(os.path.join("wk", f), {})
+            ws = sh.get("w", [])
+            for c, arr in sh.get("s", {}).items():
+                for i, b in enumerate(arr):
+                    if b and i < len(ws):
+                        arch.setdefault(ws[i], {})[c] = b
+    cur = wk_key(today)
+    byw = {}
+    for d in sorted(bars):
+        byw.setdefault(wk_key(d), []).append(d)
+    first_px = min(byw) if byw else cur
+    changed = False
+    # 1) 일봉 기록(px)에 온전히 들어 있는 지난 주 → 보관
+    for w, ds in byw.items():
+        if w < cur and w != first_px and w not in arch:
+            arch[w] = wk_agg([bars[d] for d in ds]); changed = True
+    # 2) 2년 치가 찰 때까지 옛 주를 조금씩 채움 (한 번에 WK_BACKFILL_SEC 초까지)
+    target = wk_key((dt.datetime.strptime(today, "%Y%m%d") - dt.timedelta(weeks=WK_KEEP - 1)).strftime("%Y%m%d"))
+    oldest = min(arch) if arch else cur
+    if oldest > target:
+        try:
+            end = (dt.datetime.strptime(oldest, "%Y%m%d") - dt.timedelta(days=1)).strftime("%Y%m%d")
+            df = stock.get_market_ohlcv(target, end, "005930")
+            time.sleep(SLEEP)
+            need = {}
+            for x in df.index:
+                d = x.strftime("%Y%m%d")
+                need.setdefault(wk_key(d), []).append(d)
+            for w in sorted(need, reverse=True):
+                if time.time() - t0 > WK_BACKFILL_SEC:
+                    break
+                maps = []
+                for d in sorted(need[w]):
+                    maps.append(bars.get(d) or {c: v[2] for c, v in fetch_prices(d).items()})
+                arch[w] = wk_agg(maps); changed = True
+                print("주봉 채움", w)
+        except Exception as e:
+            print("옛 주봉 채우기 실패", e)
+    if changed:
+        weeks = sorted(w for w in arch if w < cur)[-WK_KEEP:]
+        codes = set()
+        for w in weeks:
+            codes |= set(arch[w])
+        shards = {}
+        for c in codes:
+            shards.setdefault(c[-2:], {})[c] = [arch[w].get(c, 0) for w in weeks]
+        os.makedirs(WK_DIR, exist_ok=True)
+        for f in os.listdir(WK_DIR):
+            if f.endswith(".json") and f[:-5] not in shards:
+                os.remove(os.path.join(WK_DIR, f))
+        for k, m in shards.items():
+            save(os.path.join("wk", k + ".json"), {"w": weeks, "s": m})
+    save("wkcur.json", {"w": cur, "d": today, "s": wk_agg([bars[d] for d in byw.get(cur, [])])})
+    print("주봉", len([w for w in arch if w < cur]), "주 보관", "(새로 씀)" if changed else "")
+
+
 def build_lead(bars, ma_days, detail_days, stocks, today):
     """주도섹터 탭 자료(lead.json): 섹터 지수 → 코스피 대비 1개월·6개월 상대강도, 국면, 수급, 주간 순위"""
     n = len(ma_days)
@@ -996,6 +1084,10 @@ def run_flows():
     except Exception as e:
         print("주도섹터 건너뜀", e)
     print("업종", len(sectors), "개, 동반 강세:", [x["n"] for x in sectors if x["strong"]])
+    try:
+        build_weekly(bars, today)
+    except Exception as e:
+        print("주봉 건너뜀", e)
 
     # 저녁 확정 자료일 때만 오늘 신호를 기록하고 성적표 갱신
     is_final = not (today == kst_now().strftime("%Y%m%d") and kst_now().strftime("%H%M") < "1600")

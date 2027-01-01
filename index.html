@@ -1531,10 +1531,108 @@ async function openDetail(code){
   const cols = ["날짜","종가","등락률","연기금","사모","투신","기관","외국인","개인"];
   const body = rows.map(r => `<tr><td>${r[0]}</td><td class="px">${r[1] == null ? "–" : r[1].toLocaleString("ko-KR")}</td>
     <td class="${cls(r[2])}">${pctFmt(r[2])}</td>${r.slice(3).map(v => `<td class="${cls(v)}">${fmt(v)}</td>`).join("")}</tr>`).join("");
-  $("sbody").innerHTML = chips + `<div class="chartbox" id="chart"></div>
+  $("sbody").innerHTML = chips + `<div class="ctabs" id="ctype" style="margin:0 0 8px">${[["flow","수급 차트"],["wk","주봉 · 매물대"]].map(([k, t]) =>
+      `<button type="button" data-ct="${k}" aria-selected="${CT === k}">${t}</button>`).join("")}</div>
+    <div class="chartbox" id="chart"${CT === "wk" ? ' style="display:none"' : ""}></div><div class="chartbox" id="wkchart"${CT === "wk" ? "" : ' style="display:none"'}></div>
     <div class="tbl"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
     <p class="note">금액 단위는 억 원이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>`;
   renderChart(rows);
+  $("ctype").querySelectorAll("[data-ct]").forEach(b => b.onclick = () => {
+    CT = b.dataset.ct;
+    $("ctype").querySelectorAll("[data-ct]").forEach(x => x.setAttribute("aria-selected", x.dataset.ct === CT));
+    $("chart").style.display = CT === "wk" ? "none" : ""; $("wkchart").style.display = CT === "wk" ? "" : "none";
+    if (CT === "wk") renderWk(code);
+  });
+  if (CT === "wk") renderWk(code);
+}
+// ---------- 주봉 · 매물대 ----------
+let CT = "flow", WKN = 52;
+const WKSH = {}; let WKCUR = null;
+async function wkBars(code){
+  const k = code.slice(-2);
+  if (!(k in WKSH)) WKSH[k] = await fetch(`wk/${k}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!WKCUR) WKCUR = await fetch("wkcur.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const sh = WKSH[k], out = [];
+  if (sh && sh.s[code]) sh.w.forEach((w, i) => { const b = sh.s[code][i]; if (b) out.push([w, ...b]); });
+  const cb = WKCUR && WKCUR.s && WKCUR.s[code];
+  if (cb && (!out.length || WKCUR.w > out[out.length - 1][0])) out.push([WKCUR.w, ...cb]);
+  return out;
+}
+function wkProfile(bs, lo, hi, nb){
+  const bin = (hi - lo) / nb || 1, v = new Array(nb).fill(0);
+  bs.forEach(b => {
+    const l = b[3], hh = b[2], vol = b[5] * (b[2] + b[3] + b[4]) / 3; if (!vol) return;
+    if (hh <= l){ v[Math.min(nb - 1, Math.floor((l - lo) / bin))] += vol; return; }
+    for (let i = Math.max(0, Math.floor((l - lo) / bin)); i <= Math.min(nb - 1, Math.floor((hh - lo) / bin)); i++){
+      const a = Math.max(l, lo + i * bin), z = Math.min(hh, lo + (i + 1) * bin);
+      if (z > a) v[i] += vol * (z - a) / (hh - l);
+    }
+  });
+  return {v, bin};
+}
+const wkd = w => `${+w.slice(4, 6)}/${+w.slice(6, 8)}`;
+async function renderWk(code){
+  const box = $("wkchart");
+  if (!box.innerHTML) box.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  const all = await wkBars(code);
+  if (OPEN !== code || CT !== "wk") return;
+  if (all.length < 4){ box.innerHTML = `<div class="empty">주봉 자료가 아직 부족해요.</div>`; return; }
+  const bs = all.slice(-WKN), n = bs.length, last = bs[n - 1][4];
+  const W = 360, L = 4, PR = 236, VP0 = 240, VP1 = 306, T = 10, B = 168, VT = 180, VB = 214, H = 232;
+  const hi = Math.max(...bs.map(b => b[2])), lo = Math.min(...bs.map(b => b[3])), span = hi - lo || 1;
+  const y = v => B - (v - lo) / span * (B - T);
+  const step = (PR - L) / n, bw = Math.max(1.5, Math.min(8, step * 0.66)), x = i => L + step * (i + 0.5);
+  const NB = 24, pf = wkProfile(bs, lo, hi, NB), vmax = Math.max(...pf.v, 1);
+  const poc = pf.v.indexOf(vmax);
+  const curBin = Math.min(NB - 1, Math.floor((last - lo) / pf.bin));
+  const prof = pf.v.map((v, i) => {
+    const y1 = y(lo + (i + 1) * pf.bin), y0 = y(lo + i * pf.bin), w = v / vmax * (VP1 - VP0);
+    const above = lo + i * pf.bin > last, col = i === curBin ? "#E08A00" : above ? "var(--sell)" : "var(--buy)";
+    return `<rect x="${VP0}" y="${(y1 + 0.5).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, y0 - y1 - 1).toFixed(1)}" fill="${col}" opacity="${i === poc ? ".85" : ".35"}"/>`;
+  }).join("");
+  const candles = bs.map((b, i) => {
+    const up = b[4] >= b[1], col = up ? "var(--buy)" : "var(--sell)";
+    const top = y(Math.max(b[1], b[4])), h = Math.max(1, Math.abs(y(b[1]) - y(b[4])));
+    return `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(b[2]).toFixed(1)}" y2="${y(b[3]).toFixed(1)}" stroke="${col}"/>`
+      + `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`;
+  }).join("");
+  const ma = [], MA = 20; for (let i = 0; i < n; i++){ const j = all.length - n + i; if (j >= MA - 1){ let s = 0; for (let k = j - MA + 1; k <= j; k++) s += all[k][4]; ma.push(`${x(i).toFixed(1)},${y(s / MA).toFixed(1)}`); } }
+  const vmx = Math.max(...bs.map(b => b[5]), 1);
+  const vols = bs.map((b, i) => { const hh = b[5] / vmx * (VB - VT); return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(VB - hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, hh).toFixed(1)}" fill="var(--sub)" opacity=".45"/>`; }).join("");
+  const di = [0, Math.floor((n - 1) / 2), n - 1];
+  const f0 = v => num(Math.round(v), 0);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="주봉과 매물대">
+    <line x1="${L}" x2="${VP1}" y1="${T}" y2="${T}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <line x1="${L}" x2="${VP1}" y1="${B}" y2="${B}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    ${prof}${candles}
+    ${ma.length > 1 ? `<polyline points="${ma.join(" ")}" fill="none" stroke="#8A5CF6" stroke-width="1.3" opacity=".9"/>` : ""}
+    <line x1="${L}" x2="${VP1}" y1="${y(last).toFixed(1)}" y2="${y(last).toFixed(1)}" stroke="#E08A00" stroke-width="1" stroke-dasharray="4 3"/>
+    <text class="ax" x="${VP1 + 3}" y="${T + 3}">${f0(hi)}</text>
+    <text class="ax" x="${VP1 + 3}" y="${B + 3}">${f0(lo)}</text>
+    <text class="ax" x="${VP1 + 3}" y="${(y(last) + 3).toFixed(1)}" style="fill:#E08A00;font-weight:700">${f0(last)}</text>
+    <text class="lbl" x="${VP0}" y="${T + 9}" style="font-size:9.5px">매물대</text>
+    ${vols}
+    ${di.map((i, k) => `<text class="ax" x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}">${k === 0 || bs[i][0].slice(0, 4) !== bs[0][0].slice(0, 4) ? bs[i][0].slice(2, 4) + "년 " : ""}${wkd(bs[i][0])}</text>`).join("")}
+  </svg>`;
+  // 요약: 가장 두꺼운 매물대, 위(저항)·아래(지지) 가까운 큰 매물대
+  const r3 = v => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(v) || 1)) - 2)); return num(Math.round(v / p) * p, 0); };
+  const rng = i => `${r3(lo + i * pf.bin)}~${r3(lo + (i + 1) * pf.bin)}원`;
+  const p1 = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+  const pct = i => { const m = lo + (i + 0.5) * pf.bin; return ((m / last - 1) * 100); };
+  let up = -1, dn = -1;
+  for (let i = curBin + 1; i < NB; i++) if (pf.v[i] >= vmax * 0.5){ up = i; break; }
+  for (let i = curBin - 1; i >= 0; i--) if (pf.v[i] >= vmax * 0.5){ dn = i; break; }
+  const share = Math.round(pf.v.slice(curBin + 1).reduce((a, b) => a + b, 0) / pf.v.reduce((a, b) => a + b, 0) * 100);
+  const lines = [
+    `가장 두꺼운 매물대: <b>${rng(poc)}</b> ${poc === curBin ? "(지금 가격이 그 안에 있어요)" : `(현재가보다 ${p1(pct(poc))})`}`,
+    up >= 0 ? `위쪽 큰 매물대(저항): <b style="color:var(--sell)">${rng(up)}</b> · 현재가보다 ${p1(pct(up))}` : "위쪽엔 큰 매물대가 없어요. 올라가도 팔려는 물량 부담이 적은 편이에요.",
+    dn >= 0 ? `아래쪽 큰 매물대(지지): <b style="color:var(--buy)">${rng(dn)}</b> · 현재가보다 ${p1(pct(dn))}` : "아래쪽엔 큰 매물대가 없어요. 밀리면 받쳐 줄 자리가 약한 편이에요.",
+    `현재가 위에 쌓인 거래대금: 전체의 <b>${share}%</b>`];
+  const opts = [[26, "6개월"], [52, "1년"], [104, "2년"]].filter(([k], i) => i === 0 || all.length > [26, 52][i - 1]);
+  box.innerHTML = svg + `<div class="mnote" style="padding:4px 4px 2px;line-height:1.6">${lines.join("<br>")}</div>
+    <div class="ctabs">${opts.map(([k, t]) => `<button type="button" data-wn="${k}" aria-selected="${Math.min(WKN, all.length) <= k && (k === opts[0][0] || Math.min(WKN, all.length) > opts[opts.findIndex(o => o[0] === k) - 1][0])}">${t}</button>`).join("")}</div>
+    <div class="mnote" style="padding:4px 4px 0">주봉 ${n}개(한 봉 = 월~금 한 주) · 보라선 20주선 · 주황 점선 현재가. 매물대는 각 주 거래대금을 그 주 고가~저가에 고르게 나눠 쌓은 거예요. 빨강 = 현재가 아래(지지), 파랑 = 위(저항), 진한 칸 = 가장 두꺼운 곳.${all.length < 52 ? " 지난 자료는 매일 실행 때마다 조금씩 채워져 2년 치까지 늘어나요." : ""}</div>`;
+  box.querySelectorAll("[data-wn]").forEach(b => b.onclick = () => { WKN = +b.dataset.wn; renderWk(code); });
 }
 function closeSheet(){
   $("sheet").classList.remove("open");
